@@ -9,6 +9,7 @@ import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary } from '../api/types'
 import { useSession, useSessionStore } from '../auth/SessionContext'
 import { t } from '../i18n'
+import { EMPTY_LABS, useLabs } from '../labs/store'
 import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
@@ -23,6 +24,7 @@ export function AccountPage() {
   const store = useSessionStore()
   const { session } = useSession()
   const [, setDraft] = useDraft()
+  const [, setLabs] = useLabs()
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -51,6 +53,7 @@ export function AccountPage() {
     try {
       await api.deleteAccount()
       setDraft(EMPTY_DRAFT)
+      setLabs(EMPTY_LABS)
       store.end('account_deleted')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('auth.error'))
@@ -91,6 +94,14 @@ export function AccountPage() {
       ) : (
         <Overview assessments={assessments} />
       )}
+
+      <section className="card section" aria-labelledby="account-labs-title">
+        <h2 id="account-labs-title">{t('labs.history_title')}</h2>
+        <p>{t('labs.history_intro')}</p>
+        <Link className="btn btn--secondary" to="/labs/history">
+          {t('labs.history_open')}
+        </Link>
+      </section>
 
       <section className="card section" aria-labelledby="account-title">
         <h2 id="account-title">{t('history.account_title')}</h2>

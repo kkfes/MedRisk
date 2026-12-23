@@ -142,7 +142,7 @@ describe('the lines of a laboratory report', () => {
     [['CA 125 20,3 Ед/мл 0 - 35'], 'CA 125', '', 'Ед/мл', { low: 0, high: 35 }],
   ])('shows an unknown test as printed: %j', (lines, name, value, unit, printedRange) => {
     expect(read(...lines)).toEqual({
-      entries: [], unread: [], sex: '', others: [{ name, value, unit, printedRange, sample: 'blood' }],
+      entries: [], unread: [], sex: '', takenOn: '', others: [{ name, value, unit, printedRange, sample: 'blood' }],
     })
   })
 
@@ -256,6 +256,7 @@ describe('the PDF reader', () => {
   it('reads the example report', async () => {
     const report = parseReport(await readPdfLines(pdfFile()))
     expect(report.sex).toBe('female')
+    expect(report.takenOn).toBe('2026-12-12')
     expect(report.unread).toEqual([])
     expect(Object.fromEntries(report.entries.map(({ testId, value }) => [testId, value]))).toEqual({
       hemoglobin: '108', hematocrit: '38.2', erythrocytes: '4.31', leukocytes: '6.4',

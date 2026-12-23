@@ -8,6 +8,8 @@ import type {
   AssessmentSummary,
   AuthSession,
   Credentials,
+  LabReport,
+  LabReportInput,
   LetterLanguage,
   ModelInfo,
   RegistrationCodeSent,
@@ -67,6 +69,18 @@ export interface MedRiskApi {
 
   /** Deletes one assessment record (FR-06). */
   deleteAssessment(id: string): Promise<void>
+
+  /** The saved laboratory reports with their values, the newest sample first (FR-14). */
+  listLabReports(): Promise<LabReport[]>
+
+  /** Saves a laboratory report. Fails with status 409 if the same one is already saved. */
+  createLabReport(report: LabReportInput): Promise<LabReport>
+
+  /** Replaces the values of a saved report, for example after a correction. */
+  updateLabReport(id: string, report: LabReportInput): Promise<LabReport>
+
+  /** Deletes one saved laboratory report. */
+  deleteLabReport(id: string): Promise<void>
 
   /** Deletes the account with all its records (NFR-04, right to erasure). */
   deleteAccount(): Promise<void>

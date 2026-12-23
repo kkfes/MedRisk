@@ -1,6 +1,6 @@
 """Request and response bodies of the REST API."""
 
-from datetime import datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -11,6 +11,7 @@ from pydantic import (
     Field,
     field_validator,
     model_serializer,
+    model_validator,
 )
 
 # Heart and vessels, diabetes, chronic kidney disease, fatty liver disease.
@@ -130,6 +131,82 @@ class AssessmentSummary(BaseModel):
     model_version: str
     risks: list[RiskSummary]
     input: AssessmentInput
+
+
+# The tests that the site explains, the same as in frontend/src/labs/tests.ts.
+LabTestId = Literal[
+    "glucose", "hba1c", "total_cholesterol", "ldl", "hdl", "triglycerides", "hemoglobin",
+    "hematocrit", "erythrocytes", "mcv", "mch", "mchc", "rdw", "leukocytes", "platelets", "esr",
+    "crp", "alt", "ast", "bilirubin", "total_protein", "creatinine", "urea", "uric_acid",
+    "potassium", "iron", "ferritin", "vitamin_d", "tsh",
+]  # fmt: skip
+LabLimit = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
+class LabRange(BaseModel):
+    """The normal range printed in the report; a side without a limit is null."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    low: LabLimit | None
+    high: LabLimit | None
+
+
+class LabEntry(BaseModel):
+    """A test with its own rules on the site."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    test_id: LabTestId
+    value: str = Field(pattern=r"^[0-9]{1,9}(\.[0-9]{1,9})?$", description="As printed.")
+    unit: str = Field(max_length=30)
+    printed_range: LabRange | None = None
+
+
+class LabOther(BaseModel):
+    """A result of any other test, the way the report prints it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=200)
+    value: str = Field(
+        pattern=r"^([<>≤≥]=?)?[0-9]{1,9}(\.[0-9]{1,9})?$", description='May start with "<" or ">".'
+    )
+    unit: str = Field(max_length=30)
+    printed_range: LabRange | None = None
+    sample: Literal["blood", "urine", "stool"]
+
+
+class LabReportInput(BaseModel):
+    """The values of one laboratory report. The PDF itself is never sent (NFR-04)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    taken_on: date = Field(description="The day the sample was taken.")
+    sex: Literal["female", "male"] | None = None
+    entries: list[LabEntry] = Field(max_length=50)
+    others: list[LabOther] = Field(max_length=300)
+
+    @field_validator("taken_on")
+    @classmethod
+    def is_past(cls, value: date) -> date:
+        # Up to 14 hours ahead of UTC it is already tomorrow.
+        if not date(1950, 1, 1) <= value <= datetime.now(UTC).date() + timedelta(days=1):
+            raise ValueError("The date must be in the past, from 1950 on")
+        return value
+
+    @model_validator(mode="after")
+    def has_clear_results(self):
+        if not self.entries and not self.others:
+            raise ValueError("A report needs at least one result")
+        if len({entry.test_id for entry in self.entries}) < len(self.entries):
+            raise ValueError("A test can stand in a report only once")
+        return self
+
+
+class LabReportOut(LabReportInput):
+    id: str
+    created_at: datetime
 
 
 class ModelInfo(BaseModel):

@@ -1068,6 +1068,96 @@ body {
   margin-top: var(--space-6);
 }
 
+.labs-date { max-width: 26rem; }
+.labs-date .field__input { max-width: 13rem; }
+.labs-history-link { margin-bottom: var(--space-6); }
+.labs-history__add { margin: var(--space-6) 0 0; }
+/* A single card keeps the width of a column. */
+.labs-history__cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+
+.labs-history__single { margin-top: var(--space-5); }
+
+.labs-history__steady > summary {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.labs-history__values summary {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.labs-history__values ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  font-size: var(--font-size-md);
+  list-style: none;
+}
+
+.labs-history__values li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
+.lab-trend {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--space-2);
+}
+
+.lab-trend__range { fill: var(--color-risk-low-subtle); }
+
+.lab-trend__line {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.lab-trend__point {
+  fill: var(--color-fill-low);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.lab-trend__point.is-outside { fill: var(--color-fill-high); }
+.lab-trend__hit { fill: transparent; }
+
+.lab-trend__value {
+  fill: var(--color-text-heading);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.lab-trend__date {
+  fill: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.lab-trend__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lab-trend__legend span {
+  width: 18px;
+  height: 12px;
+  border: var(--border-width) solid var(--color-fill-low);
+  border-radius: 3px;
+  background: var(--color-risk-low-subtle);
+}
+
 /* --------------------------------------------------------- narrower windows */
 @media (max-width: 1100px) {
   .site-nav svg { display: none; }
