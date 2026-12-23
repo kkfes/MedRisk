@@ -53,7 +53,8 @@ const OTHER_TESTS = new RegExp(
     'соотнош', 'отношен', 'ratio', 'коэфф', 'атероген', 'mch', 'mcv', 'mpv', 'rdw', 'pdw', 'p-lcr',
     'нагрузк', 'через', 'после', '\\d ?h(?!\\p{L})', 'postprandial', 'tolerance',
     'связыва', 'binding', 'ожсс', 'tibc', 'антител', 'antibod', 'незрел', 'immature',
-    'скф', 'gfr', 'клиренс', 'clearance', 'прям', 'direct', 'связанн', 'conjugated',
+    'скф', 'gfr', 'nitrogen', '(?<!\\p{L})bun(?!\\p{L})',
+    'ретикулоцит', 'reticulocyte', 'дельта', 'гаптоглобин', 'haptoglobin', 'гипохром', 'hypochrom', 'клиренс', 'clearance', 'прям', 'direct', 'связанн', 'conjugated',
     'не.?лпвп', 'non.?hdl', 'очень низкой', 'very low', 'лпонп', 'vldl', 'остаточн', 'remnant',
     '(?<!\\p{L})моч[аеиу](?!\\p{L})', 'urin',
   ].join('|'),
@@ -68,8 +69,8 @@ const BLOOD_SECTION = /кров|сыворот|плазм|гематолог|б�
 const UNIT_PATTERNS: Array<[string, string]> = [
   ['10⁹/L', '(?:[xх×*]\\s*)?10\\s*[*^e]{0,2}\\s*9\\s*(?:кл\\.?|cells)?/[лl]'],
   ['10¹²/L', '(?:[xх×*]\\s*)?10\\s*[*^e]{0,2}\\s*12\\s*(?:кл\\.?|cells)?/[лl]'],
-  ['10⁹/L', '(?:тыс\\.?|(?:[xх×*]\\s*)?10\\s*[*^e]{0,2}\\s*3|k)/(?:мкл|мм3|[μu]l|mm3)'],
-  ['10¹²/L', '(?:млн\\.?|(?:[xх×*]\\s*)?10\\s*[*^e]{0,2}\\s*6|m|т)/(?:мкл|мм3|[μu]l|mm3|л)'],
+  ['10⁹/L', '(?:тыс\\.?|thousand|(?:[xх×*]\\s*)?10\\s*[*^e]{0,2}\\s*3|k)/(?:мкл|мм3|[μu]l|mm3)'],
+  ['10¹²/L', '(?:млн\\.?|million|(?:[xх×*]\\s*)?10\\s*[*^e]{0,2}\\s*6|m|т)/(?:мкл|мм3|[μu]l|mm3|л)'],
   ['µmol/L', '(?:мкмоль|[μu]mol)/[лl]'],
   ['nmol/L', '(?:нмоль|nmol)/[лl]'],
   ['mmol/L', '(?:ммоль|mmol|мэкв|meq)/[лl]'],
@@ -100,7 +101,8 @@ const RANGES = new RegExp(
     `|(<=|>=|<|>|≤|≥|(?<!\\p{L})(?:не более|не менее|менее|более|до|от|up to|below|above|less than|more than))\\s*(${NUMBER})${BOUNDARY_AFTER}`,
   'gu',
 )
-const FREE_NUMBER = new RegExp(`(?<![\\p{L}\\d.\\-])${NUMBER}(?![\\p{L}\\d\\-]|\\.\\d)`, 'u')
+/** "01" is the code of a laboratory, not a value. */
+const FREE_NUMBER = new RegExp(`(?<![\\p{L}\\d.\\-])(?!0\\d)${NUMBER}(?![\\p{L}\\d\\-]|\\.\\d)`, 'u')
 const LOWER_LIMIT = /^(?:>|≥|не менее|более|от|above|more)/
 /** Flags and headings that may stand between a value and its range. */
 const FLAGS = /(?<!\p{L})(?:hh?|ll?|вн|в|н|n|high|low|выше|ниже|повышен\S*|понижен\S*|норм\S*|normal|ref\S*|реф\S*)(?!\p{L})|[↑↓▲▼*+!()[\]:;|,.\-\s]/gu
@@ -117,6 +119,7 @@ function normalise(line: string): string {
       .replace(/[‐‑‒–—−]/g, '-')
       .replace(/(\d),(?=\d)/g, '$1.')
       .replace(/\s*\/\s*/g, '/')
+      .replace(/([<>])\s*or\s*=/g, '$1=')
       .replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ')
       // 25-OH vitamin D: the number is a part of the name.
       .replace(/25\s*[-(]*\s*(?:oh|он|о[hн]|гидрокси|hydroxy)\)?/g, ' oh')

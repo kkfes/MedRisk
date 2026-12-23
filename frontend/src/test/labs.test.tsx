@@ -10,7 +10,7 @@ import { t } from '../i18n'
 import { en } from '../i18n/en'
 import { interpret, questionnaireAnswers, type LabEntry } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
-import { PdfError, readPdfLines } from '../labs/readPdf'
+import { PdfError, readPdfLines, toLines } from '../labs/readPdf'
 import { LAB_TESTS } from '../labs/tests'
 
 // jsdom has no workers: the library then reads the file in the same thread.
@@ -34,6 +34,13 @@ describe('the lines of a laboratory report', () => {
     ['3 Глюкоза 5.4 N (3.3-5.5) ммоль / л', 'glucose', '5.4', 'mmol/L', { low: 3.3, high: 5.5 }],
     ['Glucose, fasting 95 mg/dL 70 - 99', 'glucose', '95', 'mg/dL', { low: 70, high: 99 }],
     ['Лейкоциты (WBC) 6,2 10*9/л 4,0-9,0', 'leukocytes', '6.2', '10⁹/L', { low: 4, high: 9 }],
+    // Rows of the example reports that laboratories publish.
+    ['Гемоглобин 11.0* г/дл 11.7 – 15.5', 'hemoglobin', '11.0', 'g/dL', { low: 11.7, high: 15.5 }],
+    ['PLT (тромбоциты) 240,00 х109 /л 180,00 - 320,00', 'platelets', '240.00', '10⁹/L', { low: 180, high: 320 }],
+    ['Лейкоциты (WBC): 5,24 ×10⁹/л', 'leukocytes', '5.24', '10⁹/L', undefined],
+    ['WHITE BLOOD CELL COUNT 8.1 3.8-10.8 Thousand/uL MI', 'leukocytes', '8.1', '10⁹/L', { low: 3.8, high: 10.8 }],
+    ['HDL CHOLESTEROL 70 > OR = 46 mg/dL MI', 'hdl', '70', 'mg/dL', { low: 46, high: null }],
+    ['TSH 1.45 mIU/L 01', 'tsh', '1.45', 'mIU/L', undefined],
     ['Лейкоциты 6,2 10 9 /л 4,0-9,0', 'leukocytes', '6.2', '10⁹/L', { low: 4, high: 9 }],
     ['Лейкоциты 6,2 х10⁹/л 4,0-9,0', 'leukocytes', '6.2', '10⁹/L', { low: 4, high: 9 }],
     ['WBC 6.2 10^3/uL 4.0-10.0', 'leukocytes', '6.2', '10⁹/L', { low: 4, high: 10 }],
@@ -80,6 +87,8 @@ describe('the lines of a laboratory report', () => {
     'СКФ по креатинину 95 мл/мин/1,73 м2 > 90',
     'Глюкоза через 2 часа после нагрузки 7,1 ммоль/л < 7,8',
     'Коэффициент атерогенности 2,8 < 3,0',
+    'UREA NITROGEN (BUN) 13 7-25 mg/dL 01',
+    'Дельта-гемоглобин (Delta-He) 3,4 %',
     'Антитела к тромбоцитам 12 Ед/л < 20',
     'Общая железосвязывающая способность 60 мкмоль/л 45-77',
   ])('leaves out a different test: "%s"', (line) => {
@@ -177,6 +186,13 @@ describe('the PDF reader', () => {
       bilirubin: '9.8', vitamin_d: '17.4', crp: '0.6',
     })
     expect(report.entries.every((entry) => entry.printedRange)).toBe(true)
+  })
+
+  it('reads a text once that is printed twice to look bold', () => {
+    const piece = (text: string, x: number, y = 600) => ({ text, x, y, right: x + 10, height: 8 })
+    expect(toLines([piece('ALT', 41), piece('24', 210), piece('24', 210.3), piece('24', 300)])).toEqual([
+      'ALT 24 24',
+    ])
   })
 
   it('says that a file is not a PDF', async () => {

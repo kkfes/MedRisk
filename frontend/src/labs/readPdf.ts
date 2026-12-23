@@ -16,7 +16,7 @@ export class PdfError extends Error {
 const MAX_BYTES = 20 * 1024 * 1024
 const MAX_PAGES = 30
 
-interface Piece {
+export interface Piece {
   x: number
   y: number
   right: number
@@ -24,13 +24,22 @@ interface Piece {
   text: string
 }
 
+/** Some reports print a text twice at one place to make it bold: "24" would read as "2424". */
+function isRepeated(piece: Piece, row: Piece[]): boolean {
+  const near = 0.2 * piece.height
+  return row.some(
+    ({ text, x, y }) =>
+      text === piece.text && Math.abs(x - piece.x) <= near && Math.abs(y - piece.y) <= near,
+  )
+}
+
 /** Puts the pieces of a page back into lines, read from left to right. */
-function toLines(pieces: Piece[]): string[] {
+export function toLines(pieces: Piece[]): string[] {
   const rows: Piece[][] = []
   for (const piece of [...pieces].sort((a, b) => b.y - a.y)) {
     const row = rows.at(-1)
     if (row && Math.abs(row[0].y - piece.y) <= 0.4 * Math.min(row[0].height, piece.height)) {
-      row.push(piece)
+      if (!isRepeated(piece, row)) row.push(piece)
     } else {
       rows.push([piece])
     }
