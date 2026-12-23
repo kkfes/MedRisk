@@ -203,7 +203,6 @@ export const QUESTIONS: Question[] = [
 ]
 
 /** The questions of the first group — they have to be answered. */
-export const REQUIRED_QUESTIONS = QUESTIONS.filter((question) => question.required)
 
 /** The questions of the second group — they can be skipped. */
 export const OPTIONAL_QUESTIONS = QUESTIONS.filter((question) => !question.required)

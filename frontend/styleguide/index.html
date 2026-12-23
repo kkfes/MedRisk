@@ -16,7 +16,7 @@
       <h1 class="guide-header__title">MedRisk design system</h1>
       <p class="guide-header__meta">
         Style guide · task DIP-19 · author Sara Mukhammad (SE-2419) ·
-        version 1.0 (M1) · documentation:
+        version 2.0 (DIP-36) · documentation:
         <a href="../../docs/design/design-system.md">docs/design/design-system.md</a>
       </p>
       <nav class="guide-nav" aria-label="Style guide sections">
@@ -57,8 +57,8 @@
     <section class="guide-section" aria-labelledby="colour-heading">
       <h2 id="colour-heading">Colour</h2>
       <p class="guide-section__intro">
-        One hue family (teal) for the brand and a warm amber-to-red ramp for the risk
-        levels. Every token below has exactly one documented purpose; there are no
+        Teal for every action, one fixed colour per disease and a warm amber-to-red ramp for
+        the risk levels. Every token below has exactly one documented purpose; there are no
         "one-off" colours. The contrast ratio of each text pair is measured and
         published in <a href="../../docs/design/design-system.md">design-system.md §2.2</a>.
       </p>
@@ -69,7 +69,7 @@
           <div class="swatch__chip" style="background: var(--color-primary);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-primary</span>
-            <span class="swatch__value">#0a6b56</span>
+            <span class="swatch__value">#0a7668</span>
             <span class="swatch__use">Primary button, links, active navigation item</span>
           </div>
         </div>
@@ -77,7 +77,7 @@
           <div class="swatch__chip" style="background: var(--color-primary-hover);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-primary-hover</span>
-            <span class="swatch__value">#07503f</span>
+            <span class="swatch__value">#075e53</span>
             <span class="swatch__use">Hover state, secondary button label</span>
           </div>
         </div>
@@ -85,7 +85,7 @@
           <div class="swatch__chip" style="background: var(--color-primary-active);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-primary-active</span>
-            <span class="swatch__value">#053e31</span>
+            <span class="swatch__value">#05483f</span>
             <span class="swatch__use">Pressed state of a primary button</span>
           </div>
         </div>
@@ -93,7 +93,7 @@
           <div class="swatch__chip" style="background: var(--color-primary-subtle);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-primary-subtle</span>
-            <span class="swatch__value">#e3f4f0</span>
+            <span class="swatch__value">#dcf5ee</span>
             <span class="swatch__use">Selected option, subtle brand fill</span>
           </div>
         </div>
@@ -101,7 +101,7 @@
           <div class="swatch__chip" style="background: var(--color-bg);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-bg</span>
-            <span class="swatch__value">#f4f7f6</span>
+            <span class="swatch__value">#f3f9fa</span>
             <span class="swatch__use">Page background</span>
           </div>
         </div>
@@ -117,7 +117,7 @@
           <div class="swatch__chip" style="background: var(--color-surface-muted);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-surface-muted</span>
-            <span class="swatch__value">#eef2f1</span>
+            <span class="swatch__value">#e9f2f4</span>
             <span class="swatch__use">Table header row, inset areas, disabled button</span>
           </div>
         </div>
@@ -125,7 +125,7 @@
           <div class="swatch__chip" style="background: var(--color-border);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-border</span>
-            <span class="swatch__value">#d8e3e0</span>
+            <span class="swatch__value">#d9e6ea</span>
             <span class="swatch__use">Decorative dividers only — not a control boundary</span>
           </div>
         </div>
@@ -133,7 +133,7 @@
           <div class="swatch__chip" style="background: var(--color-border-strong);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-border-strong</span>
-            <span class="swatch__value">#6d8880</span>
+            <span class="swatch__value">#67828c</span>
             <span class="swatch__use">Border of an input, a button or a checkbox</span>
           </div>
         </div>
@@ -145,24 +145,24 @@
           <div class="swatch__chip" style="background: var(--color-text);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-text</span>
-            <span class="swatch__value">#15211f</span>
-            <span class="swatch__use">Body text — 16.55:1 on the surface</span>
+            <span class="swatch__value">#17292f</span>
+            <span class="swatch__use">Body text — 15.06:1 on the surface</span>
           </div>
         </div>
         <div class="swatch">
           <div class="swatch__chip" style="background: var(--color-text-muted);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-text-muted</span>
-            <span class="swatch__value">#4d5f5b</span>
-            <span class="swatch__use">Hints, captions, secondary text — 6.77:1 on the surface</span>
+            <span class="swatch__value">#49616b</span>
+            <span class="swatch__use">Hints, captions, secondary text — 6.55:1 on the surface</span>
           </div>
         </div>
         <div class="swatch">
           <div class="swatch__chip" style="background: var(--color-text-heading);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-text-heading</span>
-            <span class="swatch__value">#07503f</span>
-            <span class="swatch__use">Headings — 9.42:1 on the surface</span>
+            <span class="swatch__value">#0b2a33</span>
+            <span class="swatch__use">Headings — 15.07:1 on the surface</span>
           </div>
         </div>
         <div class="swatch">
@@ -181,7 +181,7 @@
           <div class="swatch__chip" style="background: var(--color-success-subtle);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-success / -subtle</span>
-            <span class="swatch__value">#0b5c3c / #e3f5ec</span>
+            <span class="swatch__value">#0b5c3c / #e0f6ea</span>
             <span class="swatch__use">Success message — 7.10:1</span>
           </div>
         </div>
@@ -197,16 +197,16 @@
           <div class="swatch__chip" style="background: var(--color-danger-subtle);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-danger / -subtle</span>
-            <span class="swatch__value">#8c1f1f / #fbe0e0</span>
-            <span class="swatch__use">Error message, destructive action — 7.22:1</span>
+            <span class="swatch__value">#8c1f1f / #fde4e4</span>
+            <span class="swatch__use">Error message, destructive action — 7.46:1</span>
           </div>
         </div>
         <div class="swatch">
           <div class="swatch__chip" style="background: var(--color-note-subtle);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-note / -subtle</span>
-            <span class="swatch__value">#5f5010 / #fffbe6</span>
-            <span class="swatch__use">Notice about mockup / illustrative data — 7.64:1</span>
+            <span class="swatch__value">#5f5010 / #fff7d6</span>
+            <span class="swatch__use">Notice about mockup / illustrative data — 7.39:1</span>
           </div>
         </div>
       </div>
@@ -230,7 +230,7 @@
           <div class="swatch__chip" style="background: var(--color-chart-series-1);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-chart-series-1</span>
-            <span class="swatch__value">#07503f</span>
+            <span class="swatch__value">#c22f4e</span>
             <span class="swatch__use">Cardiovascular risk — solid line</span>
           </div>
         </div>
@@ -238,7 +238,7 @@
           <div class="swatch__chip" style="background: var(--color-chart-series-2);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-chart-series-2</span>
-            <span class="swatch__value">#8a3b00</span>
+            <span class="swatch__value">#1763ab</span>
             <span class="swatch__use">Type 2 diabetes risk — dashed line</span>
           </div>
         </div>
@@ -246,7 +246,7 @@
           <div class="swatch__chip" style="background: var(--color-chart-grid);"></div>
           <div class="swatch__body">
             <span class="swatch__name">--color-chart-grid</span>
-            <span class="swatch__value">#d8e3e0</span>
+            <span class="swatch__value">#d9e6ea</span>
             <span class="swatch__use">Grid lines — decorative</span>
           </div>
         </div>
@@ -257,21 +257,21 @@
     <section class="guide-section" aria-labelledby="typography-heading">
       <h2 id="typography-heading">Typography</h2>
       <p class="guide-section__intro">
-        System font stack (<code>--font-family-base</code>): no web font is downloaded, so
-        the first paint is never blocked by a network request. The base size is 16 px and
+        Onest (<code>--font-family-base</code>) with Latin and Cyrillic letters. It is part of the
+        build of the site; this page shows it only when it is installed on the computer. The base size is 16 px and
         is never reduced — the layout must stay usable at 200 % browser zoom.
       </p>
 
       <div class="type-row">
-        <span class="type-row__meta">--font-size-2xl · 2.6 rem · 800</span>
+        <span class="type-row__meta">--font-size-2xl · up to 2.75 rem · 800</span>
         <span class="type-row__sample" style="font-size: var(--font-size-2xl); font-weight: var(--font-weight-extrabold); line-height: var(--line-height-tight);">18 %</span>
       </div>
       <div class="type-row">
-        <span class="type-row__meta">--font-size-xl · 1.75 rem · 700</span>
+        <span class="type-row__meta">--font-size-xl · up to 1.75 rem · 700</span>
         <span class="type-row__sample" style="font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight);">Your risk report</span>
       </div>
       <div class="type-row">
-        <span class="type-row__meta">--font-size-lg · 1.2 rem · 700</span>
+        <span class="type-row__meta">--font-size-lg · 1.15 rem · 700</span>
         <span class="type-row__sample" style="font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight);">Factors that raised the estimate</span>
       </div>
       <div class="type-row">
@@ -346,10 +346,10 @@
       <h3>Radius and elevation</h3>
       <div class="demo">
         <div class="card" style="margin:0; width: 220px;">
-          <h4 class="card__title">--radius-md · 12 px</h4>
+          <h4 class="card__title">--radius-lg · 32 px</h4>
           <p style="margin:0; font-size: var(--font-size-sm); color: var(--color-text-muted);">
-            Cards use --shadow-md. Buttons and inputs use --radius-sm (8 px),
-            badges and progress bars use --radius-full.
+            Cards use --shadow-md. Inputs use --radius-sm (14 px),
+            buttons, badges and bars use --radius-full.
           </p>
         </div>
       </div>
@@ -370,7 +370,7 @@
       <p class="guide-section__intro">
         The inventory below is the same list as in
         <a href="../../docs/design/design-system.md">design-system.md §6</a>. The React
-        versions are produced in M4 (DIP-35 … DIP-38) and must consume the same tokens.
+        components use the same classes.
       </p>
 
       <!-- 6.1 button -->
@@ -483,8 +483,8 @@
             <h4 class="card__title">Card title</h4>
             <p style="margin:0;">
               Cards are the only container for grouped content on the report and the
-              history screens. The background is the surface colour, the border is the
-              decorative divider, the radius is 12 px and the elevation is
+              history screens. The background is the surface colour, the radius is
+              32 px and the elevation is
               <code>--shadow-md</code>.
             </p>
           </div>
@@ -533,23 +533,21 @@
         <h3 id="disclaimer-heading">6.6 Disclaimer banner</h3>
         <div class="demo demo--stack">
           <div class="disclaimer-top">
-            <strong>This is a risk estimate, not a diagnosis.</strong>
-            The number is calculated from the answers and measurements you entered.
-            It cannot replace a consultation with a doctor.
+            <strong>Contact a doctor today.</strong>
+            A message that must not be overlooked, or an error.
           </div>
-          <div class="disclaimer">
-            This tool cannot tell you whether you are ill. Only a licensed physician can
-            diagnose you and decide what to do. If you feel unwell, contact a doctor or
-            an emergency service.
-          </div>
+          <p class="note">
+            This is a statistical estimate, not a diagnosis. Discuss questions about your
+            health with a doctor.
+          </p>
           <div class="notice">
             The numbers on this page are an illustrative example for the design review.
             They are not a result of the model.
           </div>
         </div>
         <p class="state-note">
-          Both disclaimer variants are mandatory on any screen that shows a risk number.
-          The disclaimer is never inside a collapsible element, never shortened to an icon
+          The <code>note</code> is mandatory on any screen that shows a risk number.
+          It is never inside a collapsible element, never shortened to an icon
           and never replaced by an image.
         </p>
       </section>
@@ -565,8 +563,7 @@
         </div>
         <p class="state-note">
           The symbol is hidden from the screen reader, because the text label already
-          carries the meaning. The border repeats the text colour, so the badge is still
-          recognisable without the fill.
+          carries the meaning. The words stay readable without the fill.
         </p>
       </section>
 
@@ -574,16 +571,15 @@
       <section aria-labelledby="progress-heading">
         <h3 id="progress-heading">6.8 Progress indicator</h3>
         <div class="demo demo--stack">
-          <progress class="progress" value="5" max="12" aria-valuetext="5 of 12 questions answered"></progress>
-          <p class="progress__label">
-            5 of 12 questions answered · 3 of 8 required questions are still missing ·
-            4 optional measurements can be skipped
-          </p>
+          <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="1"
+               aria-valuemax="12" aria-valuenow="5" aria-valuetext="Question 5 of 12">
+            <span style="transform: translateX(-58.3%);"></span>
+          </div>
+          <p style="margin: 0;">Question 5 of 12</p>
         </div>
         <p class="state-note">
-          The native <code>progress</code> element is used with <code>max</code>,
-          <code>value</code> and <code>aria-valuetext</code> — the raw number "5" means
-          nothing to a screen reader. The visible text repeats the same information in words.
+          <code>aria-valuetext</code> is needed, because the raw number "5" means nothing to a
+          screen reader. The visible text repeats the same information.
         </p>
       </section>
 
@@ -592,14 +588,20 @@
         <h3 id="factor-heading">6.9 Factor bar</h3>
         <div class="demo demo--stack">
           <div class="factor">
-            <span class="factor__name">High blood pressure</span>
-            <div class="factor__direction">▲ increases the estimate · 88 % of the largest contribution in this example</div>
+            <span class="factor__icon" aria-hidden="true"></span>
+            <div>
+            <p class="factor__name">High blood pressure</p>
+            <p class="factor__direction is-up">↗ raises the risk</p>
             <div class="factor__bar" aria-hidden="true"><span class="is-up" style="width: 88%;"></span></div>
+            </div>
           </div>
           <div class="factor" style="margin-bottom: 0;">
-            <span class="factor__name">Physical activity</span>
-            <div class="factor__direction">▼ decreases the estimate · 31 % of the largest contribution in this example</div>
+            <span class="factor__icon" aria-hidden="true"></span>
+            <div>
+            <p class="factor__name">Physical activity</p>
+            <p class="factor__direction is-down">↘ lowers the risk</p>
             <div class="factor__bar" aria-hidden="true"><span class="is-down" style="width: 31%;"></span></div>
+            </div>
           </div>
         </div>
         <p class="state-note">
@@ -628,6 +630,72 @@
           distinguishable in a greyscale print.
         </p>
       </section>
+
+      <!-- 6.11 ring -->
+      <section aria-labelledby="ring-heading">
+        <h3 id="ring-heading">6.11 Ring</h3>
+        <div class="demo">
+          <div class="ring ring--low">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring__track" cx="60" cy="60" r="52"/>
+              <circle class="ring__value" cx="60" cy="60" r="52" pathLength="100"
+                      stroke-dasharray="4 200" style="--ring-filled: 4;"/>
+            </svg>
+            <div class="ring__content"><p class="risk-value">4 %</p></div>
+          </div>
+          <div class="ring ring--moderate">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring__track" cx="60" cy="60" r="52"/>
+              <circle class="ring__value" cx="60" cy="60" r="52" pathLength="100"
+                      stroke-dasharray="12 200" style="--ring-filled: 12;"/>
+            </svg>
+            <div class="ring__content"><p class="risk-value">12 %</p></div>
+          </div>
+          <div class="ring ring--high">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring__track" cx="60" cy="60" r="52"/>
+              <circle class="ring__value" cx="60" cy="60" r="52" pathLength="100"
+                      stroke-dasharray="24 200" style="--ring-filled: 24;"/>
+            </svg>
+            <div class="ring__content"><p class="risk-value">24 %</p></div>
+          </div>
+          <div class="ring ring--very_high">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring__track" cx="60" cy="60" r="52"/>
+              <circle class="ring__value" cx="60" cy="60" r="52" pathLength="100"
+                      stroke-dasharray="42 200" style="--ring-filled: 42;"/>
+            </svg>
+            <div class="ring__content"><p class="risk-value">42 %</p></div>
+          </div>
+        </div>
+        <p class="state-note">
+          Filled to the risk in percent. The number is text, the drawing is hidden from screen
+          readers, and the badge with symbol and word stands next to it.
+        </p>
+      </section>
+
+      <!-- 6.12 range bar -->
+      <section aria-labelledby="range-heading">
+        <h3 id="range-heading">6.12 Range bar</h3>
+        <div class="demo demo--stack">
+          <p style="margin: 0 0 var(--space-3);">Glucose 7.3 mmol/L, above the range of 3.9 to 6.1</p>
+          <div class="range-bar" aria-hidden="true"
+               style="--range-start: 27%; --range-end: 73%; --range-middle: 50%; --range-value: 97%;">
+            <div class="range-bar__track">
+              <span class="range-bar__normal"></span>
+              <span class="range-bar__marker is-outside"></span>
+            </div>
+            <div class="range-bar__labels">
+              <span style="left: 27%;">3.9</span>
+              <span style="left: 50%;">normal range</span>
+              <span style="left: 73%;">6.1</span>
+            </div>
+          </div>
+        </div>
+        <p class="state-note">
+          The value, the range and the result always stand in words next to the drawing.
+        </p>
+      </section>
     </section>
 
     <!-- ================================================================ -->
@@ -646,14 +714,14 @@
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Text contrast ≥ 4.5:1</th><td>Measured for every token pair in design-system.md §2.2 — 30 of 30 pass.</td></tr>
-          <tr><th scope="row">UI boundary ≥ 3:1</th><td><code>--color-border-strong</code> on the surface (3.83:1) and on the page background (3.55:1).</td></tr>
+          <tr><th scope="row">Text contrast ≥ 4.5:1</th><td>Measured for every token pair in design-system.md §2.2 — 44 of 44 pass.</td></tr>
+          <tr><th scope="row">UI boundary ≥ 3:1</th><td><code>--color-border-strong</code> on the surface (4.08:1) and on the page background (3.83:1).</td></tr>
           <tr><th scope="row">Visible focus</th><td>3 px outline with a 2 px offset on every interactive element; never removed.</td></tr>
           <tr><th scope="row">No meaning by colour alone</th><td>Risk badge = symbol + text; deltas = word + number; chart legend = line style.</td></tr>
           <tr><th scope="row">Programmatic names</th><td><code>&lt;label for&gt;</code>, <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code>, <code>aria-label</code>.</td></tr>
-          <tr><th scope="row">Errors linked to the field</th><td><code>aria-describedby</code> + <code>aria-invalid</code> + an error summary above the form.</td></tr>
+          <tr><th scope="row">Errors linked to the field</th><td><code>aria-describedby</code> + <code>aria-invalid</code>, and the focus goes to the field.</td></tr>
           <tr><th scope="row">Landmarks</th><td><code>header</code>, <code>nav[aria-label]</code>, <code>main</code>, <code>footer</code> and a skip link.</td></tr>
-          <tr><th scope="row">Language</th><td><code>lang="en"</code> on the root element of every page.</td></tr>
+          <tr><th scope="row">Language</th><td><code>lang</code> on the root element follows the chosen language.</td></tr>
           <tr><th scope="row">Chart text equivalent</th><td><code>&lt;svg role="img"&gt;</code> with <code>&lt;title&gt;</code>/<code>&lt;desc&gt;</code> plus a data table.</td></tr>
           <tr><th scope="row">Reduced motion</th><td>All transitions are disabled under <code>prefers-reduced-motion: reduce</code>.</td></tr>
           <tr><th scope="row">Target size ≥ 44 × 44 px</th><td><code>--control-height-md</code> on every control.</td></tr>
