@@ -120,5 +120,5 @@ def test_log_names_the_model_but_no_answers(client, caplog):
         client.post(URL, json={**INPUT, "weight_kg": 71.5})
 
     (record,) = caplog.records
-    assert "model=0.1.0-baseline" in record.getMessage()
+    assert "model=0.2.0" in record.getMessage()
     assert "71.5" not in record.getMessage()

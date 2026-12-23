@@ -23,16 +23,17 @@ def risk(result, target):
     return next(item for item in result.risks if item.target == target)
 
 
-def test_contributions_add_up_to_the_predicted_log_odds(bundle):
+@pytest.mark.parametrize("target", ["cvd", "t2d"])
+def test_contributions_add_up_to_the_predicted_log_odds(bundle, target):
     result = run(bundle)
     signed = sum(
         factor.contribution * (1 if factor.direction == "increases" else -1)
         for factor in result.factors
-        if factor.target == "cvd"
+        if factor.target == target
     )
-    probability = risk(result, "cvd").probability
+    probability = risk(result, target).probability
 
-    assert bundle.models["cvd"].intercept + signed == pytest.approx(
+    assert bundle.models[target].intercept + signed == pytest.approx(
         math.log(probability / (1 - probability)), abs=1e-3
     )
 
@@ -46,9 +47,11 @@ def test_probability_and_category_grow_with_age(bundle):
 
 
 def test_full_answers_give_at_least_five_sorted_factors(bundle):
-    contributions = [factor.contribution for factor in run(bundle).factors]
+    factors = run(bundle).factors
+    contributions = [factor.contribution for factor in factors]
 
-    assert len(contributions) >= 5
+    for target in ("cvd", "t2d"):
+        assert sum(factor.target == target for factor in factors) >= 5
     assert contributions == sorted(contributions, reverse=True)
 
 
@@ -62,22 +65,19 @@ def test_skipped_measurement_is_imputed_and_not_shown_as_a_factor(bundle):
 def test_answers_the_model_ignores_are_listed(bundle):
     result = run(bundle)
 
-    assert "smoking_status" in result.unused_inputs
-    assert "fasting_glucose" in result.unused_inputs
-    assert not {"age", "sex", "height_cm", "weight_kg"} & set(result.unused_inputs)
+    assert result.unused_inputs == ["total_cholesterol", "fasting_glucose"]
 
 
 def test_no_ten_year_horizon_is_claimed(bundle):
     result = run(bundle)
 
     assert all(item.horizon_years is None for item in result.risks)
-    assert "year" not in " ".join(item.summary for item in result.risks).lower()
+    assert all("does not say what will happen" in item.summary for item in result.risks)
 
 
 def test_warns_outside_the_studied_population(bundle):
-    assert any("women" in text for text in risk(run(bundle, sex="male"), "t2d").warnings)
-    assert not any("women" in text for text in risk(run(bundle), "t2d").warnings)
-    assert any("Age" in text for text in risk(run(bundle, age=20), "cvd").warnings)
+    assert any("Age" in text for text in risk(run(bundle, age=18), "cvd").warnings)
+    assert risk(run(bundle), "cvd").warnings == []
 
 
 def test_warns_when_an_ignored_glucose_value_is_very_high(bundle):
@@ -93,10 +93,42 @@ def test_unknown_bundle_schema_is_rejected(tmp_path):
         load_bundle(path)
 
 
-def test_factor_is_explained_against_the_study_average(bundle):
+def test_ages_above_the_highest_recorded_one_are_treated_alike(bundle):
+    assert run(bundle, age=81).risks == run(bundle, age=90).risks
+
+
+def test_smoking_is_one_factor_and_raises_the_risk(bundle):
+    def smoking(status):
+        factors = run(bundle, smoking_status=status).factors
+        (factor,) = [f for f in factors if (f.target, f.name) == ("cvd", "Smoking")]
+        return factor
+
+    assert smoking("yes").direction == smoking("former").direction == "increases"
+    assert smoking("no").direction == "decreases"
+
+
+def test_factor_text_names_the_value_and_the_average(bundle):
     details = {(f.target, f.name): f.detail for f in run(bundle).factors}
 
-    assert details["t2d", "Body mass index"] == (
-        "Your value of 25.7 kg/m² is below the study average of 32.6 kg/m²."
+    assert details["cvd", "Body mass index"].startswith("Your value is 25.7 kg/m², the survey")
+    assert details["cvd", "Family history"] == (
+        "In the survey, people with this answer had the disease more often."
     )
-    assert details["cvd", "Sex"] == "Women in the study had heart disease less often than men."
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"family_history": "no"},
+        {"diagnosed_hypertension": "no"},
+        {"physical_activity_150min": "yes"},
+        {"hdl_cholesterol": 2.5},
+        {"age": 30},
+        {"weight_kg": 55},
+    ],
+)
+def test_healthier_answer_never_raises_a_risk(bundle, changes):
+    before, after = run(bundle), run(bundle, **changes)
+
+    for target in ("cvd", "t2d"):
+        assert risk(after, target).probability <= risk(before, target).probability

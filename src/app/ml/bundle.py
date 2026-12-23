@@ -11,8 +11,14 @@ class BundleError(RuntimeError):
     """The model file is missing or does not follow the contract."""
 
 
+FeatureName = Literal[
+    "age", "sex_male", "bmi", "systolic_bp", "hdl_cholesterol", "hypertension",
+    "smoking_current", "smoking_former", "family_history", "active",
+]  # fmt: skip
+
+
 class Feature(BaseModel):
-    name: Literal["age", "sex_male", "systolic_bp", "total_cholesterol", "bmi"]
+    name: FeatureName
     median: float
     mean: float
     scale: float

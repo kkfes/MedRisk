@@ -1,7 +1,10 @@
+import json
+
 import pandas as pd
 import pytest
 
-from ml.pipeline.datasets import DATASETS, load_cleveland, load_pima, split
+from ml.pipeline.datasets import DATASETS, EXPECTED_SIGN, load_cleveland, load_pima, split
+from ml.train.baseline import ROOT
 
 CLEVELAND_ROWS = """\
 63.0,1.0,1.0,145.0,233.0,1.0,2.0,150.0,0.0,2.3,3.0,0.0,6.0,0
@@ -53,8 +56,17 @@ def test_split_is_reproducible_stratified_and_disjoint():
     assert train.index.equals(train_again.index) and test.index.equals(test_again.index)
 
 
-def test_served_features_exist_in_the_questionnaire():
-    questionnaire = {"age", "sex_male", "systolic_bp", "total_cholesterol", "bmi"}
+def test_served_models_use_only_predictors_with_a_known_direction():
+    served = [dataset for dataset in DATASETS.values() if dataset.served]
 
-    for dataset in DATASETS.values():
-        assert set(dataset.served_features) <= questionnaire
+    assert len(served) == 2
+    for dataset in served:
+        assert set(dataset.features) <= set(EXPECTED_SIGN)
+
+
+def test_served_coefficients_have_the_medically_expected_sign():
+    bundle = json.loads((ROOT / "models" / "risk_model.json").read_text())
+
+    for model in bundle["models"].values():
+        for feature in model["features"]:
+            assert feature["coefficient"] * EXPECTED_SIGN[feature["name"]] > 0, feature["name"]

@@ -1,103 +1,202 @@
 {
   "schema_version": 1,
-  "version": "0.1.0-baseline",
-  "trained_at": "2026-12-23T04:06:44+00:00",
+  "version": "0.2.0",
+  "trained_at": "2026-12-23T04:31:41+00:00",
   "models": {
     "cvd": {
       "algorithm": "logistic_regression",
-      "dataset": "UCI Heart Disease, Cleveland (processed)",
-      "outcome": "heart disease present at coronary angiography",
+      "dataset": "NHANES 2011 to March 2020",
+      "outcome": "ever diagnosed heart failure, coronary disease, angina, heart attack or stroke",
       "horizon_years": null,
       "category_thresholds": [
-        0.2890384628479057,
-        0.46991911017860066,
-        0.6237583224819736
+        0.014879437221999614,
+        0.05330816744924673,
+        0.172557618863597
       ],
       "metrics": {
-        "roc_auc": 0.6686,
+        "roc_auc": 0.842,
         "roc_auc_ci95": [
-          0.5578,
-          0.7799
+          0.8302,
+          0.853
         ],
-        "brier": 0.2306
+        "brier": 0.083
       },
-      "intercept": -0.25574075473616914,
+      "intercept": -2.876304134007004,
       "features": [
         {
           "name": "age",
-          "median": 55.0,
-          "mean": 54.613207547169814,
-          "scale": 8.925869499125266,
-          "coefficient": 0.5758220560651583,
-          "min": 34.0,
-          "max": 77.0
+          "median": 50.0,
+          "mean": 50.04774257644332,
+          "scale": 17.66953534900662,
+          "coefficient": 1.18422209913868,
+          "min": 20.0,
+          "max": 80.0
         },
         {
           "name": "sex_male",
-          "median": 1.0,
-          "mean": 0.6886792452830188,
-          "scale": 0.4630336298795482,
-          "coefficient": 0.8681017980413626,
+          "median": 0.0,
+          "mean": 0.48896125400154544,
+          "scale": 0.4998781312347857,
+          "coefficient": 0.1758040085889639,
           "min": 0.0,
           "max": 1.0
         },
         {
-          "name": "systolic_bp",
-          "median": 130.0,
-          "mean": 130.02358490566039,
-          "scale": 16.482249181827328,
-          "coefficient": 0.0708674506359788,
-          "min": 94.0,
-          "max": 192.0
+          "name": "bmi",
+          "median": 28.2,
+          "mean": 29.380991279390663,
+          "scale": 7.028140625135789,
+          "coefficient": 0.06440535846863768,
+          "min": 13.4,
+          "max": 92.3
         },
         {
-          "name": "total_cholesterol",
-          "median": 6.335660718903543,
-          "mean": 6.457275153573293,
-          "scale": 1.41709227809183,
-          "coefficient": 0.2140401800398723,
-          "min": 3.2583397982932505,
-          "max": 14.584949573312645
+          "name": "hdl_cholesterol",
+          "median": 1.32,
+          "mean": 1.3690755050226295,
+          "scale": 0.3914060951953378,
+          "coefficient": -0.18380455325294456,
+          "min": 0.13,
+          "max": 5.84
+        },
+        {
+          "name": "hypertension",
+          "median": 0.0,
+          "mean": 0.3728888398277956,
+          "scale": 0.48357290345890575,
+          "coefficient": 0.4817459390597469,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "smoking_current",
+          "median": 0.0,
+          "mean": 0.1947234794127387,
+          "scale": 0.3959876841243114,
+          "coefficient": 0.3090180443864851,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "smoking_former",
+          "median": 0.0,
+          "mean": 0.23236560326746883,
+          "scale": 0.422340892746149,
+          "coefficient": 0.1474492584281491,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "family_history",
+          "median": 0.0,
+          "mean": 0.4768186334032454,
+          "scale": 0.49946233515922583,
+          "coefficient": 0.2503524594720087,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "active",
+          "median": 1.0,
+          "mean": 0.6056959929352026,
+          "scale": 0.48870068250150994,
+          "coefficient": -0.10552491156219276,
+          "min": 0.0,
+          "max": 1.0
         }
       ]
     },
     "t2d": {
       "algorithm": "logistic_regression",
-      "dataset": "Pima Indians Diabetes",
-      "outcome": "diabetes label in the Pima study",
+      "dataset": "NHANES 2011 to March 2020",
+      "outcome": "diagnosed diabetes, HbA1c of at least 6.5 % or fasting glucose of at least 7.0",
       "horizon_years": null,
       "category_thresholds": [
-        0.19980574239254684,
-        0.32472334083748666,
-        0.4697066343374596
+        0.044804166303962924,
+        0.1311627273033132,
+        0.30317998365832227
       ],
       "metrics": {
-        "roc_auc": 0.7356,
+        "roc_auc": 0.8149,
         "roc_auc_ci95": [
-          0.6738,
-          0.7928
+          0.804,
+          0.8271
         ],
-        "brier": 0.1986
+        "brier": 0.1258
       },
-      "intercept": -0.7310626393513239,
+      "intercept": -1.9445329394462534,
       "features": [
         {
           "name": "age",
-          "median": 30.0,
-          "mean": 33.5512104283054,
-          "scale": 11.783651973905453,
-          "coefficient": 0.5240071399357902,
-          "min": 21.0,
-          "max": 81.0
+          "median": 50.0,
+          "mean": 50.06109808166456,
+          "scale": 17.551717219056517,
+          "coefficient": 0.8618597488551938,
+          "min": 20.0,
+          "max": 80.0
+        },
+        {
+          "name": "sex_male",
+          "median": 0.0,
+          "mean": 0.4857778579589873,
+          "scale": 0.4997976897463265,
+          "coefficient": 0.11874537069083398,
+          "min": 0.0,
+          "max": 1.0
         },
         {
           "name": "bmi",
-          "median": 32.4,
-          "mean": 32.61731843575419,
-          "scale": 6.724361466303782,
-          "coefficient": 0.7544882948390883,
-          "min": 18.2,
-          "max": 67.1
+          "median": 28.3,
+          "mean": 29.462541343436165,
+          "scale": 7.0860203377157704,
+          "coefficient": 0.35428127937193576,
+          "min": 13.4,
+          "max": 92.3
+        },
+        {
+          "name": "systolic_bp",
+          "median": 122.0,
+          "mean": 124.2900555254876,
+          "scale": 17.91406187037479,
+          "coefficient": 0.061908736522632964,
+          "min": 70.66666666666667,
+          "max": 234.66666666666666
+        },
+        {
+          "name": "hdl_cholesterol",
+          "median": 1.32,
+          "mean": 1.3731168440675927,
+          "scale": 0.4083829727999288,
+          "coefficient": -0.44922459952992033,
+          "min": 0.13,
+          "max": 4.89
+        },
+        {
+          "name": "hypertension",
+          "median": 0.0,
+          "mean": 0.3813217872391605,
+          "scale": 0.48571131530559675,
+          "coefficient": 0.3290599184202899,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "family_history",
+          "median": 0.0,
+          "mean": 0.484154188465933,
+          "scale": 0.4997488471790873,
+          "coefficient": 0.5262550279959415,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "active",
+          "median": 1.0,
+          "mean": 0.6065908954236575,
+          "scale": 0.4885062753054283,
+          "coefficient": -0.14139068988404985,
+          "min": 0.0,
+          "max": 1.0
         }
       ]
     }

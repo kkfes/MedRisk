@@ -1,4 +1,4 @@
-"""Loading, cleaning and splitting of the two training datasets."""
+"""The training and benchmark datasets and their frozen split."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -7,6 +7,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
+
+from data.download import SOURCES, fetch, fetch_nhanes
+from ml.pipeline import nhanes
 
 SEED = 42
 TEST_SIZE = 0.3
@@ -51,22 +54,81 @@ def split(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 @dataclass(frozen=True)
 class Dataset:
     title: str
-    load: Callable[[Path], pd.DataFrame]
+    load: Callable[[], pd.DataFrame]
     outcome: str
-    # Predictors that the questionnaire really collects with the same meaning.
-    served_features: tuple[str, ...]
+    # Predictors of the main model: the questionnaire collects them with the same meaning.
+    features: tuple[str, ...]
+    # Other predictor sets, reported for comparison only. An empty set means all columns.
+    references: dict[str, tuple[str, ...]]
     # Subgroup name -> condition on the frame (NFR-09).
     subgroups: dict[str, Callable[[pd.DataFrame], pd.Series]]
+    # The models of the service. The others are benchmarks.
+    served: bool = False
 
+
+# The direction known from medicine. A predictor is served only if the training data agree:
+# in a survey treated people have lower cholesterol and pressure, which can turn the sign around,
+# and the report would then tell people that high cholesterol lowers their risk.
+EXPECTED_SIGN = {
+    "age": 1, "sex_male": 1, "bmi": 1, "systolic_bp": 1, "total_cholesterol": 1,
+    "hdl_cholesterol": -1, "hypertension": 1, "smoking_current": 1, "smoking_former": 1,
+    "family_history": 1, "active": -1,
+}  # fmt: skip
+ALL_ANSWERS = tuple(EXPECTED_SIGN)
+SURVEY = "NHANES 2011 to March 2020"
+SURVEY_SUBGROUPS = {
+    "female": lambda frame: frame["sex_male"] == 0,
+    "male": lambda frame: frame["sex_male"] == 1,
+    "age 20-39": lambda frame: frame["age"] < 40,
+    "age 40-59": lambda frame: frame["age"].between(40, 59),
+    "age 60+": lambda frame: frame["age"] >= 60,
+}
 
 DATASETS = {
     "cvd": Dataset(
+        title=SURVEY,
+        load=lambda: nhanes.load(fetch_nhanes(), "cvd"),
+        outcome="ever diagnosed heart failure, coronary disease, angina, heart attack or stroke",
+        features=(
+            "age",
+            "sex_male",
+            "bmi",
+            "hdl_cholesterol",
+            "hypertension",
+            "smoking_current",
+            "smoking_former",
+            "family_history",
+            "active",
+        ),  # fmt: skip
+        references={"age_only": ("age",), "all_answers": ALL_ANSWERS},
+        subgroups=SURVEY_SUBGROUPS,
+        served=True,
+    ),
+    # Fasting glucose is a part of the definition of the outcome, so it cannot be a predictor.
+    "t2d": Dataset(
+        title=SURVEY,
+        load=lambda: nhanes.load(fetch_nhanes(), "t2d"),
+        outcome="diagnosed diabetes, HbA1c of at least 6.5 % or fasting glucose of at least 7.0",
+        features=(
+            "age",
+            "sex_male",
+            "bmi",
+            "systolic_bp",
+            "hdl_cholesterol",
+            "hypertension",
+            "family_history",
+            "active",
+        ),  # fmt: skip
+        references={"age_only": ("age",), "all_answers": ALL_ANSWERS},
+        subgroups=SURVEY_SUBGROUPS,
+        served=True,
+    ),
+    "cleveland": Dataset(
         title="UCI Heart Disease, Cleveland (processed)",
-        load=load_cleveland,
+        load=lambda: load_cleveland(fetch(SOURCES["cleveland"])),
         outcome="heart disease present at coronary angiography",
-        # High fasting glucose is available too, but in this referral sample its coefficient is
-        # negative: the report would tell people that high glucose lowers their risk.
-        served_features=("age", "sex_male", "systolic_bp", "total_cholesterol"),
+        features=("age", "sex_male", "systolic_bp", "total_cholesterol"),
+        references={"all_study_features": ()},
         subgroups={
             "female": lambda frame: frame["sex_male"] == 0,
             "male": lambda frame: frame["sex_male"] == 1,
@@ -76,11 +138,12 @@ DATASETS = {
     ),
     # The study glucose is a 2-hour OGTT value while the questionnaire asks for a fasting one,
     # and the pedigree function is not a yes/no family history. Neither is interchangeable.
-    "t2d": Dataset(
+    "pima": Dataset(
         title="Pima Indians Diabetes",
-        load=load_pima,
+        load=lambda: load_pima(fetch(SOURCES["pima"])),
         outcome="diabetes label in the Pima study",
-        served_features=("age", "bmi"),
+        features=("age", "bmi"),
+        references={"all_study_features": ()},
         subgroups={
             "age < 30": lambda frame: frame["age"] < 30,
             "age >= 30": lambda frame: frame["age"] >= 30,
