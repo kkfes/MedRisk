@@ -14,6 +14,7 @@ import type {
   FactorContribution,
   ModelInfo,
   Recommendation,
+  RegistrationCodeSent,
   RiskCategory,
   RiskEstimate,
   RiskTarget,
@@ -167,6 +168,13 @@ export class MockMedRiskApi implements MedRiskApi {
     this.accounts = this.load()
   }
 
+  async requestRegistrationCode(email: string): Promise<RegistrationCodeSent> {
+    if (this.accounts.some((account) => account.user.email === normalizeEmail(email))) {
+      throw new ApiError(t('auth.email_taken'), 409)
+    }
+    return { code_required: false }
+  }
+
   async register({ email, password }: Credentials): Promise<AuthSession> {
     const address = normalizeEmail(email)
     if (this.accounts.some((account) => account.user.email === address)) {
@@ -242,6 +250,7 @@ export class MockMedRiskApi implements MedRiskApi {
           probability,
           category,
         })),
+        input: result.input,
       }))
   }
 

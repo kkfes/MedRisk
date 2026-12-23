@@ -97,6 +97,15 @@ def test_history_is_newest_first_and_delete_removes_one_record(client, sign_up):
     assert [item["id"] for item in client.get(URL, headers=headers).json()] == [ids[2], ids[0]]
 
 
+def test_history_carries_the_answers_for_the_charts_of_the_account(client, sign_up):
+    headers = sign_up()
+    old = {k: v for k, v in INPUT.items() if k not in ("systolic_bp", "diagnosed_diabetes")}
+    for answers in (old, INPUT):
+        client.post(URL, json=answers, headers=headers)
+
+    assert [item["input"] for item in client.get(URL, headers=headers).json()] == [INPUT, old]
+
+
 def test_saved_result_is_returned_unchanged(client, sign_up):
     headers = sign_up()
     created = client.post(URL, json=INPUT, headers=headers).json()

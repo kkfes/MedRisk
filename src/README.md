@@ -32,7 +32,7 @@ server uses SQLite and a temporary JWT secret.
 |---|---|
 | `GET /health` | public |
 | `GET /api/v1/models/current` | public |
-| `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | public |
+| `POST /api/v1/auth/register/code`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | public |
 | `POST /api/v1/auth/code`, `POST /api/v1/auth/code/login` | public |
 | `GET /api/v1/auth/me`, `DELETE /api/v1/account` | token |
 | `POST /api/v1/assessments` | guest or token; stored only with a token |
@@ -58,25 +58,29 @@ of their assessments, never the health data.
 
 ## Letters
 
-The server sends two letters, in English or Russian: a one-time code and the result of an assessment.
+The server sends one-time codes and results of assessments, in English or Russian.
 
-- **Code.** Six digits, valid for 10 minutes, for one use and five tries. It is a second way to sign
+- **Registration.** An account is created only with the code sent to its address. Before that the
+  database holds a keyed hash of the address and of the code, not the address or the password.
+  Accounts from before this rule keep working.
+- **Sign-in code.** Six digits, valid for 10 minutes, for one use and five tries. It is a second way to sign
   in next to the password, and it confirms that the address belongs to the person. The answer to a
   request is the same for an unknown address. The database holds a keyed hash of the code.
 - **Result.** Health data, so it goes only to the address of the account, only when the user asks for
   it, and only after the address was confirmed with a code. The subject names no result.
-- At most 5 letters of a kind in 15 minutes for one account, then the answer is 429.
+- At most 5 letters of a kind for one account and 20 from one address of the internet in 15 minutes,
+  then the answer is 429.
 
 `docker compose up` starts a test mailbox (Mailpit): every letter appears at http://localhost:8025 and
 nothing leaves the computer. For real letters fill in the `SMTP_*` lines of `.env`, see
-`.env.example`, and start again. Without Docker and without `SMTP_HOST` the server answers 503.
+`.env.example`, and start again. Without Docker and without `SMTP_HOST` the server answers 503,
+and a registration needs no code. In Docker an empty `SMTP_HOST=` does the same.
 
 Gmail: turn on 2-step verification, create an app password at
 https://myaccount.google.com/apppasswords and use it as `SMTP_PASSWORD`. The normal password of the
 mailbox does not work.
 
-Known limit: an account can be registered with somebody else's address, and signing in with a code
-does not change the password that was set then.
+Known limit: an account from before the code at the registration can carry somebody else's address.
 
 ## Protection of the sign-in
 

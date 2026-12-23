@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes, AppShell } from '../App'
 import { ApiError } from '../api'
+import type { MedRiskApi } from '../api'
 import { CREDENTIALS, connectedMock, signedInMock } from './signedIn'
 
 type Connected = ReturnType<typeof connectedMock>
@@ -119,5 +120,48 @@ describe('the result by e-mail (FR-15)', () => {
     await user.click(await screen.findByRole('button', { name: 'Send to my e-mail' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('cannot send e-mail now')
+  })
+})
+
+describe('the registration with a code (FR-15)', () => {
+  async function fillIn() {
+    const connected = connectedMock([])
+    const { api } = connected
+    const create = api.register.bind(api)
+    api.requestRegistrationCode = vi.fn(async () => ({ code_required: true }))
+    api.register = vi.fn(async (...[credentials, code]: Parameters<MedRiskApi['register']>) => {
+      if (code !== '123456') throw new ApiError('', 401)
+      return create(credentials)
+    })
+    const user = renderApp(connected, '/register')
+    await user.type(screen.getByLabelText('E-mail'), EMAIL)
+    await user.type(screen.getByLabelText('Password'), CREDENTIALS.password)
+    await user.click(button('Create account'))
+    return { user, api }
+  }
+
+  it('creates the account only after the right code', async () => {
+    const { user, api } = await fillIn()
+    const code = await screen.findByLabelText('Code from the letter')
+    expect(heading()).toHaveTextContent('Confirm your e-mail')
+    expect(api.register).not.toHaveBeenCalled()
+
+    await user.type(code, '000000')
+    await user.click(button('Confirm'))
+    expect(await screen.findByText(/wrong or has expired/)).toBeInTheDocument()
+
+    await user.clear(code)
+    await user.type(code, '123456')
+    await user.click(button('Confirm'))
+    await vi.waitFor(() => expect(heading()).toHaveTextContent('Health questionnaire'))
+    expect(api.register).toHaveBeenLastCalledWith(CREDENTIALS, '123456')
+  })
+
+  it('goes back to the form to correct the address', async () => {
+    const { user } = await fillIn()
+
+    await user.click(await screen.findByRole('button', { name: 'Use another e-mail' }))
+
+    expect(screen.getByLabelText('E-mail')).toHaveValue(EMAIL)
   })
 })

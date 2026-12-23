@@ -1,12 +1,23 @@
-import { useState } from 'react'
+import { ChartSpline, Info } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Comparison } from '../account/Comparison'
+import { LatestResult } from '../account/LatestResult'
+import { MeasureCharts } from '../account/MeasureCharts'
+import { RiskCharts } from '../account/RiskCharts'
 import { useApi } from '../api/ApiContext'
+import type { AssessmentSummary } from '../api/types'
 import { useSession, useSessionStore } from '../auth/SessionContext'
 import { t } from '../i18n'
 import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
-/** The account of the signed-in user and its deletion (FR-05, NFR-04). */
+/**
+ * The account of the signed-in user: the last result, the charts (FR-07), the
+ * comparison of two results and the deletion of the account (FR-05, NFR-04). The
+ * list of all records, with the deletion of a single one, is the history page.
+ */
 export function AccountPage() {
   const api = useApi()
   const store = useSessionStore()
@@ -15,7 +26,24 @@ export function AccountPage() {
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [assessments, setAssessments] = useState<AssessmentSummary[] | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   usePageTitle(t('account.title'))
+
+  useEffect(() => {
+    let active = true
+    api
+      .listAssessments()
+      .then((list) => {
+        if (active) setAssessments(list)
+      })
+      .catch((cause: unknown) => {
+        if (active) setLoadError(cause instanceof Error ? cause.message : t('history.load_error'))
+      })
+    return () => {
+      active = false
+    }
+  }, [api])
 
   async function handleDelete() {
     setError(null)
@@ -45,8 +73,24 @@ export function AccountPage() {
           <dd>{session.user.email}</dd>
           <dt>{t('account.created')}</dt>
           <dd>{formatDate(session.user.created_at)}</dd>
+          {assessments ? (
+            <>
+              <dt>{t('account.count')}</dt>
+              <dd>{assessments.length}</dd>
+            </>
+          ) : null}
         </dl>
       ) : null}
+
+      {loadError ? (
+        <p className="disclaimer-top section" role="alert">
+          {loadError}
+        </p>
+      ) : assessments === null ? (
+        <p className="loading section">{t('history.loading')}</p>
+      ) : (
+        <Overview assessments={assessments} />
+      )}
 
       <section className="card section" aria-labelledby="account-title">
         <h2 id="account-title">{t('history.account_title')}</h2>
@@ -85,6 +129,42 @@ export function AccountPage() {
           </button>
         )}
       </section>
+    </>
+  )
+}
+
+/** Everything that is made from the stored assessments, the newest first. */
+function Overview({ assessments }: { assessments: AssessmentSummary[] }) {
+  if (assessments.length === 0) {
+    return (
+      <section className="card section empty">
+        <span className="icon-tile icon-tile--large" aria-hidden="true">
+          <ChartSpline />
+        </span>
+        <p>{t('account.empty')}</p>
+        <Link className="btn" to="/assessment">
+          {t('history.start')}
+        </Link>
+      </section>
+    )
+  }
+
+  return (
+    <>
+      <p className="note section" role="note">
+        <Info aria-hidden="true" />
+        <span>{t('account.disclaimer')}</span>
+      </p>
+      <nav className="page-links" aria-label={t('account.sections')}>
+        <a href="#trend-title">{t('history.trend_title')}</a>
+        {assessments.length > 1 ? <a href="#compare-title">{t('compare.title')}</a> : null}
+        <a href="#measures-title">{t('measure.title')}</a>
+        <a href="#account-title">{t('history.account_title')}</a>
+      </nav>
+      <LatestResult assessments={assessments} />
+      <RiskCharts assessments={assessments} />
+      {assessments.length > 1 ? <Comparison assessments={assessments} /> : null}
+      <MeasureCharts assessments={assessments} />
     </>
   )
 }

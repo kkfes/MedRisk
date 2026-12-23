@@ -1,6 +1,7 @@
 """Walk through a running system: python tests/smoke_test.py http://localhost:8080
 
-A second address, http://localhost:8025, is the test mailbox: then the letters are checked too.
+A second address, http://localhost:8025, is the test mailbox: the registration needs the
+code from it, and the other letters are checked too.
 """
 
 import json
@@ -37,9 +38,13 @@ def letter_text(mailbox: str, to: str, subject: str) -> str:
     raise AssertionError(f"No letter: {subject}")
 
 
+def code_from(mailbox: str, email: str, subject: str) -> str:
+    return re.search(r"\b\d{6}\b", letter_text(mailbox, email, subject))[0]
+
+
 def check_letters(api: str, mailbox: str, email: str, assessment_id: str) -> None:
     call("POST", f"{api}/auth/code", {"email": email})
-    code = re.search(r"\b\d{6}\b", letter_text(mailbox, email, "Your MedRisk code"))[0]
+    code = code_from(mailbox, email, "Your MedRisk code")
     token = call("POST", f"{api}/auth/code/login", {"email": email, "code": code})["access_token"]
     call("POST", f"{api}/assessments/{assessment_id}/email", {"language": "en"}, token)
     assert "Cardiovascular disease" in letter_text(mailbox, email, "Your MedRisk result")
@@ -50,6 +55,9 @@ def main(base: str, mailbox: str = "") -> None:
         assert b"MedRisk" in page.read()
     api = f"{base}/api/v1"
     account = {"email": f"smoke-{uuid4().hex}@example.com", "password": "smoke-test-password"}
+    if mailbox:
+        call("POST", f"{api}/auth/register/code", {"email": account["email"]})
+        account["code"] = code_from(mailbox, account["email"], "Confirm your e-mail for MedRisk")
     token = call("POST", f"{api}/auth/register", account)["access_token"]
     created = call("POST", f"{api}/assessments", ANSWERS, token)
     assert {risk["target"] for risk in created["risks"]} == {"cvd", "t2d", "ckd", "fld"}

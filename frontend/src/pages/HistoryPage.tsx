@@ -3,19 +3,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary, RiskTarget } from '../api/types'
-import { TrendChart } from '../components/TrendChart'
 import { t } from '../i18n'
 import { RiskBadge } from '../components/RiskLevel'
 import { RISK_TARGETS, formatProbability } from '../risk/format'
-import { buildTrendPoints, formatDate } from '../risk/trend'
+import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
 /**
- * The history and the trend (FR-06, FR-07, NFR-04).
+ * The history (FR-06, NFR-04).
  *
  * The screen lists every assessment of the account with its date, every risk and
- * their category, allows the deletion of a single record and shows the trend of
- * the risk over time as soon as there are two assessments.
+ * their category, and allows the deletion of a single record. The charts and the
+ * comparison of two records are on the account page.
  */
 export function HistoryPage() {
   const api = useApi()
@@ -65,8 +64,6 @@ export function HistoryPage() {
     }
   }
 
-  const points = buildTrendPoints(assessments ?? [])
-
   return (
     <>
       <h1>{t('history.title')}</h1>
@@ -84,17 +81,14 @@ export function HistoryPage() {
         </p>
       ) : null}
 
-      <section className="card section" aria-labelledby="trend-title">
-        <h2 id="trend-title">
-          {t('history.trend_title')}
-        </h2>
-        <p>{t('history.trend_intro')}</p>
-        {assessments === null ? (
-          <p className="loading">{t('history.loading')}</p>
-        ) : (
-          <TrendChart points={points} />
-        )}
-      </section>
+      {assessments && assessments.length > 0 ? (
+        <p>
+          <Link className="btn btn--secondary" to="/account">
+            <ChartSpline aria-hidden="true" />
+            {t('history.charts')}
+          </Link>
+        </p>
+      ) : null}
 
       <section className="card section" aria-labelledby="list-title">
         <h2 id="list-title">

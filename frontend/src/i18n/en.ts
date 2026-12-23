@@ -100,9 +100,13 @@ export const en = {
   'email.send_result': 'Send to my e-mail',
   'email.sending': 'Sending …',
   'email.result_sent': 'The result was sent to {email}.',
+  'email.register_intro':
+    'We sent a code to {email}. The account is created when you enter it. The code works for 10 minutes.',
+  'email.refused': 'We could not send a letter to this address. Check it or try again later.',
   'email.confirm_title': 'Confirm your e-mail',
   'email.confirm_intro':
-    'The result is health data, so we first check that the address is yours. We sent a code to {email}.',
+    'The result is health data, so we first check that the address is yours. We sent a code ' +
+    'to {email}.',
 
   'session.signed_out': 'You are signed out.',
   'session.expired': 'Your session has ended. Sign in again to continue.',
@@ -113,6 +117,62 @@ export const en = {
   'account.title': 'Your account',
   'account.email': 'E-mail',
   'account.created': 'Created on',
+  'account.sections': 'On this page',
+  'account.count': 'Assessments made',
+  'account.empty':
+    'Make your first assessment. Your results, charts and comparisons will appear here.',
+  'account.disclaimer':
+    'The numbers are statistical estimates, not a diagnosis. Discuss questions about your ' +
+    'health with a doctor.',
+  'account.latest_title': 'Your latest result',
+  'account.latest_since': 'Assessment of {date}, compared with the one before it, of {previous}.',
+  'account.latest_first':
+    'Assessment of {date}. After the next one you will see here what changed.',
+  'account.all_records': 'All records: {count}',
+  'change.up': '{points} pp higher',
+  'change.down': '{points} pp lower',
+  'change.same': 'no change',
+  'change.new': 'not in the previous result',
+  'chart.label': 'Line chart. {label}: {from} on {from_date}, {to} on {to_date}',
+  'chart.one_point': 'The chart appears with the second value.',
+  'chart.show_table': 'Show the values as a table',
+  'compare.title': 'Compare two results',
+  'compare.intro': 'Pick two assessments. The older one is always shown as “before”.',
+  'compare.first': 'First assessment',
+  'compare.second': 'Second assessment',
+  'compare.other_model':
+    'These results come from different versions of the model. Part of the difference can ' +
+    'come from the model and not from your answers.',
+  'compare.caption':
+    'Before: {before}. After: {after}. The difference is in percentage points (pp).',
+  'compare.disease': 'Disease',
+  'compare.before': 'Before',
+  'compare.after': 'After',
+  'compare.difference': 'Difference',
+  'compare.not_comparable': 'only one of the results has it',
+  'compare.answers_title': 'Which answers changed',
+  'compare.answers_same': 'All answers are the same.',
+  'compare.drivers_title': 'What moved the estimate',
+  'compare.raised': 'raised the estimate',
+  'compare.lowered': 'lowered the estimate',
+  'compare.driver_share': '{share} % of the largest change',
+  'compare.unmatched':
+    'Answered in only one of the two results: {list}. This can explain part of the difference.',
+  'compare.note':
+    'The difference shows only how the estimate reacted to other answers. It does not mean ' +
+    'that a treatment helped or that a disease appeared or is gone.',
+  'measure.title': 'Your measurements',
+  'measure.intro':
+    'The values from your questionnaires. The dashed lines are common limits for adults. ' +
+    'Your doctor may set other ones for you.',
+  'measure.bmi': 'Body mass index',
+  'measure.limit.systolic_bp': 'Hypertension starts at {high}',
+  'measure.limit.between': 'Usually from {low} to {high}',
+  'measure.limit.up_to': 'Usually up to {high}',
+  'measure.limit.from': 'Usually from {low}',
+  'measure.skipped':
+    'Not given yet: {list}. Enter it in the questionnaire and it appears here.',
+  'measure.table': 'The measurements of every assessment, newest first.',
 
   /* ---------------------------------------------------------------- home */
   'home.title': 'Estimate your risk of disease from your health data',
@@ -287,7 +347,8 @@ export const en = {
   'report.imputed_inputs':
     'You skipped these measurements, so the model used a typical value: {list}.',
   'report.guest_note':
-    'This result is not saved to an account. Sign in before your next assessment to keep a history.',
+    'This result is not saved to an account. Sign in before your next assessment to keep a ' +
+    'history.',
   'report.print': 'Print the report',
   'report.factor_increases': 'increases your risk',
   'report.factor_decreases': 'decreases your risk',
@@ -327,27 +388,27 @@ export const en = {
   'unit.years': 'years',
   'unit.cm': 'cm',
   'unit.kg': 'kg',
+  'unit.bmi': 'kg/m²',
   'unit.mmhg': 'mmHg',
   'unit.mmol': 'mmol/L',
 
   /* ------------------------------------------------------------- history */
   'history.title': 'Assessment history',
-  'history.intro': 'Every assessment you made while signed in, and how your risks changed.',
+  'history.intro': 'Every assessment you made while signed in.',
+  'history.charts': 'Charts and comparison',
   'history.loading': 'Loading the assessments …',
   'history.load_error': 'The assessments could not be loaded.',
   'history.delete_error': 'The record could not be deleted. Please try again.',
   'history.empty': 'There is no assessment yet.',
   'history.start': 'Make an assessment',
   'history.trend_title': 'Trend of your risk over time',
-  'history.trend_intro':
-    'Each point is one assessment, the oldest on the left. Every disease has its own line.',
+  'history.trend_intro': 'Each point is one assessment. Point at it or tap it to see the value.',
+  'history.trend_models':
+    'The dotted vertical line marks a new version of the model: a step there can come from ' +
+    'the model and not from you.',
+  'history.trend_table': 'The estimates of every assessment, newest first.',
   'history.trend_hint':
     'Make at least two assessments to see the trend of your risk over time.',
-  'history.chart_label': 'Line chart of your risks over time: {summary}',
-  'history.chart_summary': '{parts} between {from} and {to}.',
-  'history.trend_rose': '{risk}: rose from {from} % to {to} %',
-  'history.trend_fell': '{risk}: fell from {from} % to {to} %',
-  'history.trend_same': '{risk}: stayed the same, {from} % and {to} %',
   'history.list_title': 'All assessments',
   'history.list_caption': 'The assessments of this account, newest first.',
   'history.column_date': 'Date',

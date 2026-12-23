@@ -69,6 +69,8 @@ simplest way to meet NFR-04, so there is no `session_id`. The account and the us
 The separate `answer` table was dropped because the snapshot already holds every answer.
 `login_attempts` has no link to `users`: failed sign-ins for unknown e-mails count as well.
 `email_codes` keeps one keyed hash per account, so a new code replaces the old one.
+`registration_codes` holds keyed hashes of people without an account yet; the account is created only
+with the right code.
 
 ## 5. Key interaction sequence (assessment flow)
 
