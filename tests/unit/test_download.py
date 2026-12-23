@@ -2,7 +2,7 @@ import hashlib
 
 import pytest
 
-from data.download import ChecksumError, Source, fetch
+from data.download import ChecksumError, Source, fetch, nhanes_source
 
 CONTENT = b"1,2,3\n"
 
@@ -36,3 +36,8 @@ def test_does_not_download_a_valid_file_again(tmp_path):
         raise AssertionError("must not be called")
 
     assert fetch(make_source("https://any.example"), tmp_path, read).exists()
+
+
+def test_nhanes_addresses_contain_the_first_year_of_the_cycle():
+    assert nhanes_source("DEMO_H.xpt").urls[0].endswith("/Public/2013/DataFiles/DEMO_H.xpt")
+    assert nhanes_source("P_DEMO.xpt").urls[0].endswith("/Public/2017/DataFiles/P_DEMO.xpt")
