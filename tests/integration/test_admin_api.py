@@ -54,7 +54,15 @@ def test_users_are_listed_without_health_data(client, sign_up, admin):
 
     assert page["total"] == 2
     newest = page["items"][0]
-    assert set(newest) == {"id", "email", "role", "created_at", "is_active", "assessments"}
+    assert set(newest) == {
+        "id",
+        "email",
+        "role",
+        "email_confirmed",
+        "created_at",
+        "is_active",
+        "assessments",
+    }
     assert (newest["email"], newest["role"]) == ("user@example.com", "user")
     assert (newest["is_active"], newest["assessments"]) == (True, 1)
 

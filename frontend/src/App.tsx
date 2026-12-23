@@ -12,6 +12,7 @@ import { EMPTY_LABS, LabContext, useLabs } from './labs/store'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/AdminPage'
 import { AuthPage } from './pages/AuthPage'
+import { CodeLoginPage } from './pages/CodeLoginPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { LabsPage } from './pages/LabsPage'
@@ -193,6 +194,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+      <Route path="/login/code" element={<CodeLoginPage />} />
       <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       <Route path="/assessment" element={<QuestionnairePage />} />
       <Route path="/labs" element={<LabsPage />} />

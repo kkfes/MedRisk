@@ -2,12 +2,21 @@ import hashlib
 import hmac
 import logging
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import BundleDep, CurrentUser, OptionalUser, SessionDep, SettingsDep
+from app.api.deps import (
+    AddressDep,
+    BundleDep,
+    CurrentUser,
+    OptionalUser,
+    SessionDep,
+    SettingsDep,
+    require_mail,
+    too_many,
+)
 from app.db.models import Assessment, User
-from app.schemas import AssessmentInput, AssessmentResult, AssessmentSummary
-from app.services import history
+from app.schemas import AssessmentInput, AssessmentResult, AssessmentSummary, LetterRequest
+from app.services import history, letters, login_guard, mail
 from app.services.risk import assess
 
 logger = logging.getLogger("app.assessment")
@@ -51,6 +60,43 @@ def get_one(assessment_id: str, user: CurrentUser, session: SessionDep) -> Asses
 def delete_one(assessment_id: str, user: CurrentUser, session: SessionDep) -> None:
     session.delete(find_or_404(session, user, assessment_id))
     session.commit()
+
+
+@router.post(
+    "/{assessment_id}/email",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_mail)],
+    responses={
+        409: {"description": "The address of the account is not confirmed"},
+        429: {"description": "Too many letters, see the Retry-After header"},
+        502: {"description": "The mail server did not accept the letter"},
+        503: {"description": "The server is not set up to send e-mail"},
+    },
+)
+def send_by_email(
+    assessment_id: str,
+    body: LetterRequest,
+    user: CurrentUser,
+    address: AddressDep,
+    session: SessionDep,
+    settings: SettingsDep,
+) -> None:
+    """Sends the result to the address of the account, never to another one (NFR-04)."""
+    result = history.to_result(find_or_404(session, user, assessment_id))
+    # Health data must not reach a stranger because of a typing mistake at the registration.
+    if not user.email_confirmed:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Confirm the e-mail address first")
+    try:
+        login_guard.count_letter(session, f"result:{user.email}", address, settings)
+    except login_guard.TooManyAttemptsError as error:
+        raise too_many(error) from None
+    try:
+        mail.send(settings, user.email, letters.result_letter(result, body.language, settings))
+    except mail.MailError as error:
+        logger.error("A letter with a result was not sent: %s", error)
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, "The letter could not be sent. Try again later"
+        ) from None
 
 
 def find_or_404(session: SessionDep, user: User, assessment_id: str) -> Assessment:

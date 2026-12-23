@@ -15,6 +15,8 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, RiskEstimate } from '../api/types'
 import { useSession } from '../auth/SessionContext'
+import { SendButton, SendStatus } from '../components/SendResult'
+import { useSendResult } from '../components/useSendResult'
 import { QUESTION_ICONS, factorIcon } from '../components/icons'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
 import { useInView } from '../components/useInView'
@@ -48,6 +50,7 @@ export function ReportPage() {
   const [loaded, setLoaded] = useState<AssessmentResult | null>(null)
   const result = passed ?? loaded
   const [error, setError] = useState<string | null>(null)
+  const sending = useSendResult(result?.id)
   usePageTitle(t('report.title'))
 
   useEffect(() => {
@@ -196,7 +199,9 @@ export function ReportPage() {
           <Printer aria-hidden="true" />
           {t('report.print')}
         </button>
+        {session ? <SendButton state={sending} /> : null}
       </p>
+      {session ? <SendStatus state={sending} email={session.user.email} /> : null}
 
       {session ? null : <p className="notice">{t('report.guest_note')}</p>}
 

@@ -8,6 +8,7 @@ import type {
   AssessmentSummary,
   AuthSession,
   Credentials,
+  LetterLanguage,
   ModelInfo,
 } from './types'
 
@@ -32,6 +33,18 @@ export interface MedRiskApi {
 
   /** Signs in (FR-05). Fails with status 401 for a wrong e-mail or password. */
   login(credentials: Credentials): Promise<AuthSession>
+
+  /**
+   * Sends a one-time code to the address (FR-15). Succeeds for an unknown address as
+   * well. Fails with status 503 when the server sends no e-mail.
+   */
+  requestCode(email: string, language: LetterLanguage): Promise<void>
+
+  /** Signs in with that code and confirms the address. Fails with status 401 for a wrong one. */
+  loginWithCode(email: string, code: string): Promise<AuthSession>
+
+  /** Sends a stored result to the confirmed address of the account (FR-15). */
+  emailAssessment(id: string, language: LetterLanguage): Promise<void>
 
   /** Computes a new assessment (FR-01, FR-02). */
   createAssessment(input: AssessmentInput): Promise<AssessmentResult>

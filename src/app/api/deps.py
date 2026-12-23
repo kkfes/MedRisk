@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.db.models import User
 from app.ml.bundle import ModelBundle
-from app.services import auth
+from app.services import auth, login_guard
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -65,6 +65,28 @@ def get_admin(user: CurrentUser) -> User:
 
 
 AdminUserDep = Annotated[User, Depends(get_admin)]
+
+
+def client_address(request: Request) -> str:
+    return request.client.host if request.client else ""
+
+
+AddressDep = Annotated[str, Depends(client_address)]
+
+
+def require_mail(settings: SettingsDep) -> None:
+    if not settings.smtp_host:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "This server is not set up to send e-mail"
+        )
+
+
+def too_many(error: login_guard.TooManyAttemptsError) -> HTTPException:
+    return HTTPException(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "Too many attempts. Try again later",
+        headers={"Retry-After": str(error.retry_after)},
+    )
 
 
 def unauthorized(detail: str) -> HTTPException:

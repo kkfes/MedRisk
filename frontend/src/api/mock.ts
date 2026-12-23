@@ -215,6 +215,19 @@ export class MockMedRiskApi implements MedRiskApi {
     return authSession(account)
   }
 
+  /** The demo mode has no server, so it says that instead of pretending to send a letter. */
+  async requestCode(): Promise<void> {
+    throw new ApiError(t('email.demo'), 503)
+  }
+
+  async loginWithCode(): Promise<AuthSession> {
+    throw new ApiError(t('email.demo'), 503)
+  }
+
+  async emailAssessment(): Promise<void> {
+    throw new ApiError(t('email.demo'), 503)
+  }
+
   async createAssessment(input: AssessmentInput): Promise<AssessmentResult> {
     const account = this.options.getAccessToken?.() ? this.requireAccount() : null
     const created = exampleResult(

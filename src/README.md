@@ -33,11 +33,13 @@ server uses SQLite and a temporary JWT secret.
 | `GET /health` | public |
 | `GET /api/v1/models/current` | public |
 | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | public |
+| `POST /api/v1/auth/code`, `POST /api/v1/auth/code/login` | public |
 | `GET /api/v1/auth/me`, `DELETE /api/v1/account` | token |
 | `POST /api/v1/assessments` | guest or token; stored only with a token |
 | `GET /api/v1/admin/users`, `POST /api/v1/admin/users/{id}/deactivate` and `/activate` | administrator |
 | `GET /api/v1/admin/models` | administrator |
 | `GET /api/v1/assessments`, `GET` and `DELETE /api/v1/assessments/{id}` | token |
+| `POST /api/v1/assessments/{id}/email` | token, confirmed address |
 
 After changing a schema or a route, run `python -m app.export_openapi` in `src/` and commit the
 result. After changing a table, run `alembic revision --autogenerate -m "..."`.
@@ -53,6 +55,28 @@ python -m app.set_role name@example.com admin                           # locall
 
 `user` instead of `admin` takes the rights back. An administrator sees the accounts and the number
 of their assessments, never the health data.
+
+## Letters
+
+The server sends two letters, in English or Russian: a one-time code and the result of an assessment.
+
+- **Code.** Six digits, valid for 10 minutes, for one use and five tries. It is a second way to sign
+  in next to the password, and it confirms that the address belongs to the person. The answer to a
+  request is the same for an unknown address. The database holds a keyed hash of the code.
+- **Result.** Health data, so it goes only to the address of the account, only when the user asks for
+  it, and only after the address was confirmed with a code. The subject names no result.
+- At most 5 letters of a kind in 15 minutes for one account, then the answer is 429.
+
+`docker compose up` starts a test mailbox (Mailpit): every letter appears at http://localhost:8025 and
+nothing leaves the computer. For real letters fill in the `SMTP_*` lines of `.env`, see
+`.env.example`, and start again. Without Docker and without `SMTP_HOST` the server answers 503.
+
+Gmail: turn on 2-step verification, create an app password at
+https://myaccount.google.com/apppasswords and use it as `SMTP_PASSWORD`. The normal password of the
+mailbox does not work.
+
+Known limit: an account can be registered with somebody else's address, and signing in with a code
+does not change the password that was set then.
 
 ## Protection of the sign-in
 

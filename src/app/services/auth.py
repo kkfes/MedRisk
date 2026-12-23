@@ -41,6 +41,10 @@ def authenticate(session: Session, email: str, password: str) -> User | None:
     return user if matches else None
 
 
+def find_active(session: Session, email: str) -> User | None:
+    return session.scalar(select(User).where(User.email == email, User.is_active))
+
+
 def create_token(user: User, settings: Settings) -> str:
     issued = now()
     expires = issued + timedelta(minutes=settings.access_token_expire_minutes)

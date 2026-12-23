@@ -1,0 +1,195 @@
+"""The texts of the letters in the two languages of the site."""
+
+from dataclasses import dataclass
+from html import escape
+
+from app.config import Settings
+from app.schemas import AssessmentResult, Language
+from app.services.risk import DISCLAIMER, percent_text
+
+
+@dataclass(frozen=True)
+class Letter:
+    subject: str
+    text: str
+    html: str
+
+
+TEXTS = {
+    "en": {
+        "code_subject": "Your MedRisk code",
+        "code_title": "Your code",
+        "code_intro": "Enter this code on the MedRisk site:",
+        "code_note": "It works once, for 10 minutes. Do not tell it to anybody.",
+        "code_ignore": "If you did not ask for a code, ignore this letter.",
+        "result_subject": "Your MedRisk result",
+        "result_title": "Your result of {date}",
+        "factors": "What influenced the estimates most",
+        "open": "Open the full report",
+        "result_ignore": "You received this letter because your MedRisk account requested it.",
+        "disclaimer": DISCLAIMER,
+    },
+    "ru": {
+        "code_subject": "Ваш код MedRisk",
+        "code_title": "Ваш код",
+        "code_intro": "Введите этот код на сайте MedRisk:",
+        "code_note": "Он действует один раз в течение 10 минут. Никому его не сообщайте.",
+        "code_ignore": "Если вы не запрашивали код, просто не обращайте внимания на это письмо.",
+        "result_subject": "Ваш результат MedRisk",
+        "result_title": "Ваш результат от {date}",
+        "factors": "Что сильнее всего повлияло на оценки",
+        "open": "Открыть полный отчёт",
+        "result_ignore": "Письмо отправлено по запросу из вашего аккаунта MedRisk.",
+        "disclaimer": (
+            "Это статистическая оценка из учебного исследовательского проекта, а не диагноз и не "
+            "медицинский совет. Вопросы о своём здоровье обсудите с врачом."
+        ),
+    },
+}
+RISKS = {
+    "en": {
+        "cvd": "Cardiovascular disease",
+        "t2d": "Type 2 diabetes",
+        "ckd": "Chronic kidney disease",
+        "fld": "Fatty liver disease",
+    },
+    "ru": {
+        "cvd": "Болезни сердца и сосудов",
+        "t2d": "Диабет 2 типа",
+        "ckd": "Хроническая болезнь почек",
+        "fld": "Жировая болезнь печени",
+    },
+}
+
+CATEGORIES = {
+    "en": {
+        "low": "Low risk",
+        "moderate": "Moderate risk",
+        "high": "High risk",
+        "very_high": "Very high risk",
+    },
+    "ru": {
+        "low": "Низкий риск",
+        "moderate": "Умеренный риск",
+        "high": "Высокий риск",
+        "very_high": "Очень высокий риск",
+    },
+}
+# The text colour and the background, as on the site.
+COLORS = {
+    "low": ("#0b5c3c", "#e0f6ea"),
+    "moderate": ("#7a5200", "#fdf1d6"),
+    "high": ("#8a3b00", "#fde8dc"),
+    "very_high": ("#8c1f1f", "#fde4e4"),
+}
+# The service names the factors in English.
+FACTORS_RU = {
+    "Age": "возраст",
+    "Sex": "пол",
+    "Body mass index": "индекс массы тела",
+    "Systolic blood pressure": "верхнее давление",
+    "HDL cholesterol": "холестерин ЛПВП",
+    "Diagnosed high blood pressure": "диагноз «гипертония»",
+    "Smoking": "курение",
+    "Family history": "семейная история",
+    "Physical activity": "физическая активность",
+}
+FACTORS_SHOWN = 3
+
+
+def code_letter(code: str, language: Language) -> Letter:
+    texts = TEXTS[language]
+    body = (
+        paragraph(texts["code_intro"])
+        + '<p style="margin:0 0 20px;padding:18px;border-radius:16px;background:#dcf5ee;'
+        'color:#0b2a33;font-size:34px;font-weight:700;letter-spacing:8px;text-align:center">'
+        f"{code}</p>" + paragraph(texts["code_note"]) + small(texts["code_ignore"])
+    )
+    text = "\n\n".join(
+        (texts["code_intro"], code, texts["code_note"], texts["code_ignore"], "MedRisk")
+    )
+    return Letter(texts["code_subject"], text, page(texts["code_title"], body, language))
+
+
+def result_letter(result: AssessmentResult, language: Language, settings: Settings) -> Letter:
+    texts = TEXTS[language]
+    title = texts["result_title"].format(date=date_text(result, language))
+    link = f"{settings.site_url.rstrip('/')}/history"
+    factors = ", ".join(main_factors(result, language))
+    lines, rows = [], ""
+    for risk in result.risks:
+        name = RISKS[language].get(risk.target, risk.target)
+        value = percent(risk.probability, language)
+        category = CATEGORIES[language][risk.category]
+        color, background = COLORS[risk.category]
+        lines.append(f"{name}: {value}, {category.lower()}")
+        rows += (
+            '<tr><td style="padding:14px 0;border-bottom:1px solid #d9e6ea">'
+            f'<div style="font-weight:600;color:#0b2a33">{escape(name)}</div>'
+            f'<span style="display:inline-block;margin-top:6px;padding:3px 10px;'
+            f'border-radius:12px;background:{background};color:{color};font-size:13px">'
+            f"{escape(category)}</span></td>"
+            '<td style="padding:14px 0;border-bottom:1px solid #d9e6ea;text-align:right;'
+            f'font-size:26px;font-weight:700;color:#0b2a33;white-space:nowrap">{escape(value)}'
+            "</td></tr>"
+        )
+    body = (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+        f'style="margin:0 0 20px">{rows}</table>'
+        + paragraph(f"{texts['factors']}: {factors}.")
+        + f'<p style="margin:0 0 24px"><a href="{escape(link)}" style="display:inline-block;'
+        "padding:12px 22px;border-radius:24px;background:#0a7668;color:#ffffff;"
+        f'font-weight:600;text-decoration:none">{escape(texts["open"])}</a></p>'
+        + small(texts["disclaimer"])
+        + small(texts["result_ignore"])
+    )
+    text = "\n\n".join(
+        (
+            title,
+            "\n".join(lines),
+            f"{texts['factors']}: {factors}.",
+            f"{texts['open']}: {link}",
+            texts["disclaimer"],
+            texts["result_ignore"],
+        )
+    )
+    return Letter(texts["result_subject"], text, page(title, body, language))
+
+
+def main_factors(result: AssessmentResult, language: Language) -> list[str]:
+    """The names of the largest contributions over all risks, each once."""
+    names = list(dict.fromkeys(factor.name for factor in result.factors))[:FACTORS_SHOWN]
+    if language == "ru":
+        return [FACTORS_RU.get(name, name) for name in names]
+    return [name if name.startswith("HDL") else name[0].lower() + name[1:] for name in names]
+
+
+def percent(probability: float, language: Language) -> str:
+    text = percent_text(probability)
+    return text.replace("less than", "менее") if language == "ru" else text
+
+
+def date_text(result: AssessmentResult, language: Language) -> str:
+    return result.created_at.strftime("%d.%m.%Y" if language == "ru" else "%Y-%m-%d")
+
+
+def paragraph(text: str) -> str:
+    return f'<p style="margin:0 0 16px">{escape(text)}</p>'
+
+
+def small(text: str) -> str:
+    return f'<p style="margin:0 0 10px;font-size:13px;color:#49616b">{escape(text)}</p>'
+
+
+def page(title: str, body: str, language: Language) -> str:
+    return (
+        f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width"></head>'
+        '<body style="margin:0;padding:24px 12px;background:#e6f5f5;'
+        'font:16px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17292f">'
+        '<div style="max-width:480px;margin:0 auto;padding:28px;border-radius:24px;'
+        'background:#ffffff">'
+        '<p style="margin:0 0 18px;font-weight:700;color:#0a7668">MedRisk</p>'
+        f'<h1 style="margin:0 0 18px;font-size:24px;line-height:1.25;color:#0b2a33">'
+        f"{escape(title)}</h1>{body}</div></body></html>"
+    )

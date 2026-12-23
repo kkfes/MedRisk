@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     TypeDecorator,
     UniqueConstraint,
+    false,
     true,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -58,6 +59,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(60))
     role: Mapped[str] = mapped_column(String(10), default="user")
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Set once a code from a letter was entered. Results are sent to confirmed addresses only.
+    email_confirmed: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(default=now)
     # The database deletes the records of an account: loading them one by one took seconds.
     assessments: Mapped[list["Assessment"]] = relationship(
@@ -126,8 +129,21 @@ class FactorRow(Base):
     rank: Mapped[int]
 
 
+class EmailCode(Base):
+    """The one-time code of the last letter to an account, as a keyed hash."""
+
+    __tablename__ = "email_codes"
+
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime]
+
+
 class LoginAttempt(Base):
-    """A sign-in that has not succeeded. Holds keyed hashes, never an e-mail or an address."""
+    """A failed sign-in or a requested letter. Holds keyed hashes, never an e-mail or an address."""
 
     __tablename__ = "login_attempts"
 

@@ -688,3 +688,14 @@ code, .mono {
     scroll-behavior: auto !important;
   }
 }
+
+/* The one-time code of a letter */
+.field__input--code {
+  font-size: var(--font-size-xl);
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.code-form__resend { max-width: none; margin: var(--space-4) 0 0; text-align: center; }
+
+.confirm-email { max-width: var(--layout-auth-max-width); margin-bottom: var(--space-5); }

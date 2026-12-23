@@ -34,6 +34,7 @@ def admin_user(user: User, assessments: int) -> AdminUser:
         id=user.id,
         email=user.email,
         role=user.role,
+        email_confirmed=user.email_confirmed,
         created_at=user.created_at,
         is_active=user.is_active,
         assessments=assessments,
