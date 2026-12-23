@@ -98,6 +98,9 @@ export const en = {
   'email.send_result': 'Send to my e-mail',
   'email.sending': 'Sending …',
   'email.result_sent': 'The result was sent to {email}.',
+  'email.register_intro':
+    'We sent a code to {email}. The account is created when you enter it. The code works for 10 minutes.',
+  'email.refused': 'We could not send a letter to this address. Check it or try again later.',
   'email.confirm_title': 'Confirm your e-mail',
   'email.confirm_intro':
     'The result is health data, so we first check that the address is yours. We sent a code to {email}.',

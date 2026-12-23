@@ -57,7 +57,10 @@ export function CodeLoginPage() {
 
       {sentTo ? (
         <div className="card">
-          <CodeForm email={sentTo} />
+          <CodeForm
+            submitCode={(code) => api.loginWithCode(sentTo, code)}
+            requestCode={() => api.requestCode(sentTo, getLocale())}
+          />
         </div>
       ) : (
         <form className="card" noValidate onSubmit={handleSubmit} aria-busy={submitting}>

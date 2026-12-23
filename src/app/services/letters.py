@@ -20,6 +20,9 @@ TEXTS = {
         "code_subject": "Your MedRisk code",
         "code_title": "Your code",
         "code_intro": "Enter this code on the MedRisk site:",
+        "register_subject": "Confirm your e-mail for MedRisk",
+        "register_title": "Confirm your e-mail",
+        "register_intro": "Enter this code on the MedRisk site to create your account:",
         "code_note": "It works once, for 10 minutes. Do not tell it to anybody.",
         "code_ignore": "If you did not ask for a code, ignore this letter.",
         "result_subject": "Your MedRisk result",
@@ -33,6 +36,9 @@ TEXTS = {
         "code_subject": "Ваш код MedRisk",
         "code_title": "Ваш код",
         "code_intro": "Введите этот код на сайте MedRisk:",
+        "register_subject": "Подтвердите почту для MedRisk",
+        "register_title": "Подтвердите почту",
+        "register_intro": "Введите этот код на сайте MedRisk, чтобы создать аккаунт:",
         "code_note": "Он действует один раз в течение 10 минут. Никому его не сообщайте.",
         "code_ignore": "Если вы не запрашивали код, просто не обращайте внимания на это письмо.",
         "result_subject": "Ваш результат MedRisk",
@@ -100,17 +106,26 @@ FACTORS_SHOWN = 3
 
 
 def code_letter(code: str, language: Language) -> Letter:
+    """The code to sign in and to confirm the address of an account."""
+    return letter_with_code("code", code, language)
+
+
+def registration_letter(code: str, language: Language) -> Letter:
+    return letter_with_code("register", code, language)
+
+
+def letter_with_code(kind: str, code: str, language: Language) -> Letter:
     texts = TEXTS[language]
     body = (
-        paragraph(texts["code_intro"])
+        paragraph(texts[f"{kind}_intro"])
         + '<p style="margin:0 0 20px;padding:18px;border-radius:16px;background:#dcf5ee;'
         'color:#0b2a33;font-size:34px;font-weight:700;letter-spacing:8px;text-align:center">'
         f"{code}</p>" + paragraph(texts["code_note"]) + small(texts["code_ignore"])
     )
     text = "\n\n".join(
-        (texts["code_intro"], code, texts["code_note"], texts["code_ignore"], "MedRisk")
+        (texts[f"{kind}_intro"], code, texts["code_note"], texts["code_ignore"], "MedRisk")
     )
-    return Letter(texts["code_subject"], text, page(texts["code_title"], body, language))
+    return Letter(texts[f"{kind}_subject"], text, page(texts[f"{kind}_title"], body, language))
 
 
 def result_letter(result: AssessmentResult, language: Language, settings: Settings) -> Letter:

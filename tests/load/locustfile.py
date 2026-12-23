@@ -6,6 +6,10 @@ locust -f tests/load/locustfile.py --headless --users 50 --spawn-rate 5 --run-ti
 
 The exit code is 1 when the 95th percentile of any request is above 500 ms or when 0.1 % of
 the requests or more fail. Every user registers an account and deletes it at the end.
+
+A registration needs a code from a letter, so start the system for this test without letters:
+
+SMTP_HOST= docker compose up --build
 """
 
 import random

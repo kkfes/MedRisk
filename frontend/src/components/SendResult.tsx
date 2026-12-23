@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react'
-import { t } from '../i18n'
+import { useApi } from '../api/ApiContext'
+import { getLocale, t } from '../i18n'
 import { CodeForm } from './CodeForm'
 import type { SendResultState } from './useSendResult'
 
@@ -20,6 +21,7 @@ export function SendButton({ state }: { state: SendResultState }) {
 
 /** What happened after the click, and the code while the address is not confirmed. */
 export function SendStatus({ state, email }: { state: SendResultState; email: string }) {
+  const api = useApi()
   if (state.error) {
     return (
       <p className="disclaimer-top" role="alert">
@@ -39,7 +41,11 @@ export function SendStatus({ state, email }: { state: SendResultState; email: st
       <section className="card confirm-email" aria-labelledby="confirm-title">
         <h2 id="confirm-title">{t('email.confirm_title')}</h2>
         <p>{t('email.confirm_intro', { email })}</p>
-        <CodeForm email={email} onDone={state.send} />
+        <CodeForm
+          submitCode={(code) => api.loginWithCode(email, code)}
+          requestCode={() => api.requestCode(email, getLocale())}
+          onDone={state.send}
+        />
       </section>
     )
   }

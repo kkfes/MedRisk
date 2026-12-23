@@ -1,13 +1,20 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api'
-import { useApi } from '../api/ApiContext'
+import type { AuthSession } from '../api'
 import { letterError } from '../auth/letterError'
 import { useSessionStore } from '../auth/SessionContext'
-import { getLocale, t } from '../i18n'
+import { t } from '../i18n'
 
 /** The code of a letter that is already on its way (FR-15). A right code starts the session. */
-export function CodeForm({ email, onDone }: { email: string; onDone?: () => void }) {
-  const api = useApi()
+export function CodeForm({
+  submitCode,
+  requestCode,
+  onDone,
+}: {
+  submitCode: (code: string) => Promise<AuthSession>
+  requestCode: () => Promise<unknown>
+  onDone?: () => void
+}) {
   const store = useSessionStore()
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -32,7 +39,7 @@ export function CodeForm({ email, onDone }: { email: string; onDone?: () => void
     setError(null)
     setBusy(true)
     try {
-      store.start(await api.loginWithCode(email, digits))
+      store.start(await submitCode(digits))
     } catch (cause) {
       const wrong = cause instanceof ApiError && cause.status === 401
       refuse(wrong ? t('email.code_wrong') : letterError(cause))
@@ -47,7 +54,7 @@ export function CodeForm({ email, onDone }: { email: string; onDone?: () => void
     setResent(false)
     setBusy(true)
     try {
-      await api.requestCode(email, getLocale())
+      await requestCode()
       setCode('')
       setResent(true)
     } catch (cause) {

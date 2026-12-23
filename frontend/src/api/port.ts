@@ -10,6 +10,7 @@ import type {
   Credentials,
   LetterLanguage,
   ModelInfo,
+  RegistrationCodeSent,
 } from './types'
 
 /**
@@ -28,8 +29,17 @@ export interface MedRiskApi {
    */
   readonly mode: 'mock' | 'live'
 
-  /** Creates an account and signs in (FR-05). Fails with status 409 for a known e-mail. */
-  register(credentials: Credentials): Promise<AuthSession>
+  /**
+   * Sends the code that a registration needs (FR-15). Fails with status 409 for a known
+   * e-mail and with 502 when the letter cannot be sent.
+   */
+  requestRegistrationCode(email: string, language: LetterLanguage): Promise<RegistrationCodeSent>
+
+  /**
+   * Creates an account and signs in (FR-05). Fails with status 409 for a known e-mail and
+   * with 401 for a wrong code.
+   */
+  register(credentials: Credentials, code?: string): Promise<AuthSession>
 
   /** Signs in (FR-05). Fails with status 401 for a wrong e-mail or password. */
   login(credentials: Credentials): Promise<AuthSession>

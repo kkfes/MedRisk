@@ -1,6 +1,7 @@
 import logging
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 from app.api.deps import (
     AddressDep,
@@ -13,7 +14,16 @@ from app.api.deps import (
 )
 from app.config import Settings
 from app.db.models import User
-from app.schemas import CodeLogin, CodeRequest, CodeSent, Login, Registration, Token, UserOut
+from app.schemas import (
+    CodeLogin,
+    CodeRequest,
+    CodeSent,
+    Login,
+    Registration,
+    RegistrationCodeSent,
+    Token,
+    UserOut,
+)
 from app.services import auth, email_codes, letters, login_guard, mail
 
 logger = logging.getLogger("app.accounts")
@@ -39,15 +49,78 @@ def token_for(user: User, settings: Settings) -> Token:
     )
 
 
-@router.post("/auth/register", status_code=status.HTTP_201_CREATED)
-def register(body: Registration, session: SessionDep, settings: SettingsDep) -> Token:
+EMAIL_TAKEN = "An account with this e-mail already exists"
+
+
+@router.post(
+    "/auth/register/code",
+    responses={
+        409: {"description": EMAIL_TAKEN},
+        429: {"description": "Too many letters, see the Retry-After header"},
+        502: {"description": "The mail server did not accept the letter"},
+    },
+)
+def request_registration_code(
+    body: CodeRequest, address: AddressDep, session: SessionDep, settings: SettingsDep
+) -> RegistrationCodeSent:
+    """Sends the code that is needed to register the address."""
+    lifetime = int(email_codes.LIFETIME.total_seconds())
+    if auth.is_taken(session, body.email):
+        raise HTTPException(status.HTTP_409_CONFLICT, EMAIL_TAKEN)
+    if not settings.smtp_host:
+        return RegistrationCodeSent(code_required=False, expires_in=lifetime)
     try:
-        user = auth.register(session, body.email, body.password)
-    except auth.EmailTakenError:
+        login_guard.count_letter(session, body.email, address, settings)
+    except login_guard.TooManyAttemptsError as error:
+        raise too_many(error) from None
+    code = email_codes.create_for_registration(session, body.email, settings)
+    try:
+        mail.send(settings, body.email, letters.registration_letter(code, body.language))
+    except mail.MailError as error:
+        logger.error("A letter with a registration code was not sent: %s", error)
         raise HTTPException(
-            status.HTTP_409_CONFLICT, "An account with this e-mail already exists"
+            status.HTTP_502_BAD_GATEWAY, "The letter could not be sent. Check the address"
         ) from None
+    return RegistrationCodeSent(code_required=True, expires_in=lifetime)
+
+
+@router.post(
+    "/auth/register",
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        401: {"description": "The code from the letter is missing, wrong or expired"},
+        409: {"description": EMAIL_TAKEN},
+        429: {"description": "Too many failed attempts, see the Retry-After header"},
+    },
+)
+def register(
+    body: Registration, address: AddressDep, session: SessionDep, settings: SettingsDep
+) -> Token:
+    """Creates the account. Nothing is stored before the code proves that the address is real."""
+    if auth.is_taken(session, body.email):
+        raise HTTPException(status.HTTP_409_CONFLICT, EMAIL_TAKEN)
+    needs_code = bool(settings.smtp_host)
+    if needs_code:
+        check_registration_code(body, address, session, settings)
+    try:
+        user = auth.register(session, body.email, body.password, email_confirmed=needs_code)
+    except auth.EmailTakenError:  # another request was faster
+        raise HTTPException(status.HTTP_409_CONFLICT, EMAIL_TAKEN) from None
     return token_for(user, settings)
+
+
+def check_registration_code(
+    body: Registration, address: str, session: Session, settings: Settings
+) -> None:
+    if body.code is None:
+        raise unauthorized("Enter the code from the letter")
+    try:
+        attempt = login_guard.begin(session, body.email, address, settings)
+    except login_guard.TooManyAttemptsError as error:
+        raise too_many(error) from None
+    if not email_codes.use_for_registration(session, body.email, body.code, settings):
+        raise unauthorized("Wrong or expired code")
+    login_guard.succeed(session, attempt)
 
 
 @router.post(

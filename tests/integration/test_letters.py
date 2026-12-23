@@ -5,9 +5,10 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
 
 from app.main import create_app
-from app.services import email_codes, mail
+from app.services import auth, email_codes, login_guard, mail
 from tests.conftest import INPUT
 
 EMAIL = "user@example.com"
@@ -17,6 +18,21 @@ CODE = "/api/v1/auth/code"
 @pytest.fixture
 def settings(settings):
     return settings.model_copy(update={"smtp_host": "mail.test", "site_url": "https://site.test/"})
+
+
+@pytest.fixture
+def sign_up(client):
+    """An account from the time before the registration asked for a code."""
+
+    def register(email: str = EMAIL) -> dict[str, str]:
+        with Session(client.app.state.engine) as session:
+            auth.register(session, email, "correct horse", email_confirmed=False)
+        answer = client.post(
+            "/api/v1/auth/login", json={"email": email, "password": "correct horse"}
+        )
+        return {"Authorization": f"Bearer {answer.json()['access_token']}"}
+
+    return register
 
 
 class FakeServer:
@@ -63,6 +79,31 @@ def enter(client):
         return via.post(f"{CODE}/login", json={"email": email, "code": code})
 
     return attempt
+
+
+REGISTER = "/api/v1/auth/register"
+
+
+@pytest.fixture
+def ask_to_register(client, mailbox):
+    def request(email: str = EMAIL, language: str = "en"):
+        return client.post(f"{REGISTER}/code", json={"email": email, "language": language})
+
+    return request
+
+
+@pytest.fixture
+def register(client):
+    def attempt(code: str | None = None, email: str = EMAIL, password: str = "correct horse"):
+        body = {"email": email, "password": password, "code": code}
+        return client.post(REGISTER, json=body)
+
+    return attempt
+
+
+def accounts(settings) -> int:
+    with create_engine(settings.database_url).connect() as connection:
+        return connection.execute(text("select count(*) from users")).scalar()
 
 
 def other(code: str) -> str:
@@ -247,3 +288,80 @@ def test_a_server_without_mail_says_so(settings, client, sign_up):
     without = settings.model_copy(update={"smtp_host": ""})
     with TestClient(create_app(without)) as server:
         assert server.post(CODE, json={"email": EMAIL}).status_code == 503
+
+
+def test_an_account_exists_only_after_the_right_code(
+    client, ask_to_register, register, mailbox, settings
+):
+    assert ask_to_register("User@Example.com").json() == {"code_required": True, "expires_in": 600}
+    code = mailbox.code()
+    for wrong in (None, other(code)):
+        assert register(wrong).status_code == 401
+    assert accounts(settings) == 0
+
+    answer = register(code)
+
+    assert answer.status_code == 201
+    assert answer.json()["user"]["email_confirmed"] is True
+    assert accounts(settings) == 1
+    login = {"email": EMAIL, "password": "correct horse"}
+    assert client.post("/api/v1/auth/login", json=login).status_code == 200
+
+
+def test_a_registration_code_works_for_its_address_only(ask_to_register, register, mailbox):
+    ask_to_register()
+
+    assert register(mailbox.code(), "other@example.com").status_code == 401
+
+
+def test_a_registration_code_expires(ask_to_register, register, mailbox, monkeypatch):
+    ask_to_register()
+    later = email_codes.now() + timedelta(minutes=10, seconds=1)
+    monkeypatch.setattr(email_codes, "now", lambda: later)
+
+    assert register(mailbox.code()).status_code == 401
+
+
+def test_a_taken_address_gets_no_registration_code(sign_up, ask_to_register, register, mailbox):
+    sign_up()
+
+    assert ask_to_register().status_code == 409
+    assert register("123456").status_code == 409
+    assert mailbox.letters == []
+
+
+def test_a_visitor_cannot_send_letters_to_many_strangers(ask_to_register, mailbox, monkeypatch):
+    monkeypatch.setattr(login_guard, "LETTER_ADDRESS_LIMIT", 3)
+
+    codes = [ask_to_register(f"user{n}@example.com").status_code for n in range(4)]
+
+    assert codes == [200, 200, 200, 429]
+    assert len(mailbox.letters) == 3
+
+
+def test_an_address_that_the_mail_server_refuses_is_reported(ask_to_register, mailbox):
+    mailbox.error = smtplib.SMTPRecipientsRefused({EMAIL: (550, b"unknown")})
+
+    assert ask_to_register().status_code == 502
+
+
+def test_the_address_of_an_unfinished_registration_is_not_stored(
+    ask_to_register, mailbox, settings
+):
+    ask_to_register()
+
+    with create_engine(settings.database_url).connect() as connection:
+        row = str(connection.execute(text("select * from registration_codes")).one())
+    assert EMAIL not in row
+    assert mailbox.code() not in row
+
+
+def test_a_server_without_mail_registers_without_a_code(settings, client):
+    without = settings.model_copy(update={"smtp_host": ""})
+    with TestClient(create_app(without)) as server:
+        sent = server.post(f"{REGISTER}/code", json={"email": EMAIL})
+        answer = server.post(REGISTER, json={"email": EMAIL, "password": "correct horse"})
+
+    assert sent.json()["code_required"] is False
+    assert answer.status_code == 201
+    assert answer.json()["user"]["email_confirmed"] is False

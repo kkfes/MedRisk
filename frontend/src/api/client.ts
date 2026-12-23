@@ -12,6 +12,7 @@ import type {
   Credentials,
   LetterLanguage,
   ModelInfo,
+  RegistrationCodeSent,
 } from './types'
 
 /**
@@ -71,8 +72,15 @@ export class HttpMedRiskApi implements MedRiskApi {
     return `${this.baseUrl}${path}`
   }
 
-  async register(credentials: Credentials): Promise<AuthSession> {
-    return this.request<AuthSession>('POST', '/api/v1/auth/register', credentials, false)
+  async requestRegistrationCode(
+    email: string,
+    language: LetterLanguage,
+  ): Promise<RegistrationCodeSent> {
+    return this.request('POST', '/api/v1/auth/register/code', { email, language }, false)
+  }
+
+  async register(credentials: Credentials, code?: string): Promise<AuthSession> {
+    return this.request('POST', '/api/v1/auth/register', { ...credentials, code }, false)
   }
 
   async login(credentials: Credentials): Promise<AuthSession> {
