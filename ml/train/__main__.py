@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from ml.pipeline.datasets import DATASETS
 from ml.train import baseline, candidate
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 BUNDLE_PATH = baseline.ROOT / "models" / "risk_model.json"
 
 if __name__ == "__main__":

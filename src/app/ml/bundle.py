@@ -2,9 +2,11 @@
 
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import AwareDatetime, BaseModel, ValidationError
+
+from app.schemas import Target
 
 
 class BundleError(RuntimeError):
@@ -12,8 +14,9 @@ class BundleError(RuntimeError):
 
 
 FeatureName = Literal[
-    "age", "sex_male", "bmi", "systolic_bp", "hdl_cholesterol", "hypertension",
-    "smoking_current", "smoking_former", "family_history", "active",
+    "age", "sex_male", "bmi", "systolic_bp", "total_cholesterol", "hdl_cholesterol",
+    "hypertension", "smoking_current", "smoking_former", "family_history", "active",
+    "diagnosed_diabetes",
 ]  # fmt: skip
 
 
@@ -52,7 +55,7 @@ class ModelBundle(BaseModel):
     schema_version: Literal[1]
     version: str
     trained_at: AwareDatetime
-    models: dict[Literal["cvd", "t2d"], LogisticModel]
+    models: dict[Target, LogisticModel]
 
 
 def load_bundle(path: Path) -> ModelBundle:
@@ -60,6 +63,6 @@ def load_bundle(path: Path) -> ModelBundle:
         bundle = ModelBundle.model_validate(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError, ValidationError) as error:
         raise BundleError(f"The model bundle {path} cannot be used: {error}") from error
-    if set(bundle.models) != {"cvd", "t2d"}:
-        raise BundleError(f"The model bundle {path} must contain the cvd and t2d models")
+    if set(bundle.models) != set(get_args(Target)):
+        raise BundleError(f"The model bundle {path} must contain a model for {get_args(Target)}")
     return bundle

@@ -69,6 +69,8 @@ These are **research targets** rather than clinical validation. Some are already
 | Pima diabetes label — AUC/Brier | 0.736 / 0.199 | 0.781 / 0.182 | [Evaluation report](../evaluation/evaluation-report.md) | Baseline **FAIL**, candidate **PASS** on AUC |
 | NHANES existing cardiovascular disease — AUC/Brier | 0.842 / 0.083 | 0.841 / 0.083 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
 | NHANES existing diabetes — AUC/Brier | 0.815 / 0.126 | 0.823 / 0.123 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
+| NHANES kidney disease — AUC/Brier | 0.775 / 0.126 | 0.785 / 0.122 | [Evaluation report](../evaluation/evaluation-report.md) | Served logistic model **FAIL** on AUC by 0.005 |
+| NHANES fatty liver — AUC/Brier | 0.810 / 0.171 | 0.818 / 0.166 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
 | Framingham ten-year incident CVD comparison | `TBD — DIP-16` | `TBD — compatible data` | Longitudinal cohort and outcome contract needed | **BLOCKED: dataset/outcome** |
 | Calibration, 95% CIs, subgroup results | see report | see report | [Evaluation report](../evaluation/evaluation-report.md) | Run on 23 December 2026 |
 
@@ -94,7 +96,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | Req | Verification method | Evidence artifact |
 |---|---|---|
 | FR-01 | API contract tests (≥15 valid/invalid/boundary cases) | test report |
-| FR-02 | API integration tests for both scores **and** separate review of endpoint definition, predictors, intended population and prediction horizon | test report + outcome/dataset decision (FR-02 without a horizon, supervisor confirmation pending) |
+| FR-02 | API integration tests for every score **and** separate review of endpoint definition, predictors, intended population and prediction horizon | test report + outcome/dataset decision (FR-02 without a horizon, supervisor confirmation pending) |
 | FR-03 | E2E DOM assertions on numeric label, category, summary and diagnostic disclaimer | Playwright report |
 | FR-04 | Explanation unit tests and E2E: factors array shape, ordering and consistency with output; user comprehension check | test report + explanation limitations |
 | FR-05 | Authentication integration + negative tests (401 errors) | test report |
@@ -115,7 +117,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 ## 7. Usability evaluation (NFR-05)
 
 - **Method:** think-aloud task test, n ≥ 5 (mixed: students + non-technical adults).
-- **Tasks:** (1) complete questionnaire as guest; (2) find the two risk numbers; (3) identify the leading model factor; (4) save the assessment with an account; (5) explain why the score is *not* a medical diagnosis.
+- **Tasks:** (1) complete questionnaire as guest; (2) find the risk numbers; (3) identify the leading model factor; (4) save the assessment with an account; (5) explain why the score is *not* a medical diagnosis.
 - **Metrics:** task success rate target ≥ 90%, time on task, SUS target ≥ 70, comprehension target ≥ 80% correct.
 - **Conditions:** same prototype version for all participants; consent and anonymized results recorded in `docs/verification/usability-report.md`; no invented responses or personal medical records committed.
 

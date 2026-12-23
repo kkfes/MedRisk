@@ -6,14 +6,14 @@ import type { AssessmentSummary, RiskTarget } from '../api/types'
 import { TrendChart } from '../components/TrendChart'
 import { t } from '../i18n'
 import { RiskBadge } from '../components/RiskLevel'
-import { formatProbability } from '../risk/format'
+import { RISK_TARGETS, formatProbability } from '../risk/format'
 import { buildTrendPoints, formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
 /**
  * The history and the trend (FR-06, FR-07, NFR-04).
  *
- * The screen lists every assessment of the account with its date, both risks and
+ * The screen lists every assessment of the account with its date, every risk and
  * their category, allows the deletion of a single record and shows the trend of
  * the risk over time as soon as there are two assessments.
  */
@@ -119,23 +119,28 @@ export function HistoryPage() {
             <thead>
               <tr>
                 <th scope="col">{t('history.column_date')}</th>
-                <th scope="col">{t('history.column_cvd')}</th>
-                <th scope="col">{t('history.column_t2d')}</th>
-                <th scope="col">{t('history.column_model')}</th>
+                {RISK_TARGETS.map((target) => (
+                  <th key={target} scope="col">
+                    {t(`risk_short.${target}`)}
+                  </th>
+                ))}
                 <th scope="col">{t('history.column_actions')}</th>
               </tr>
             </thead>
             <tbody>
               {assessments.map((assessment) => (
                 <tr key={assessment.id}>
-                  <th scope="row">{formatDate(assessment.created_at)}</th>
-                  <td data-label={t('history.column_cvd')}>
-                    <RiskCell assessment={assessment} target="cvd" />
-                  </td>
-                  <td data-label={t('history.column_t2d')}>
-                    <RiskCell assessment={assessment} target="t2d" />
-                  </td>
-                  <td data-label={t('history.column_model')}>{assessment.model_version}</td>
+                  <th scope="row">
+                    {formatDate(assessment.created_at)}
+                    <span className="history__model">
+                      {t('history.model', { version: assessment.model_version })}
+                    </span>
+                  </th>
+                  {RISK_TARGETS.map((target) => (
+                    <td key={target} data-label={t(`risk_short.${target}`)}>
+                      <RiskCell assessment={assessment} target={target} />
+                    </td>
+                  ))}
                   <td>
                     {pendingDelete === assessment.id ? (
                       <div className="history__confirm">

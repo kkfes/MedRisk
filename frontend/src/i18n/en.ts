@@ -89,10 +89,10 @@ export const en = {
   'account.created': 'Created on',
 
   /* ---------------------------------------------------------------- home */
-  'home.title': 'See what shapes your risk of heart disease and diabetes',
+  'home.title': 'Estimate your risk of disease from your health data',
   'home.intro':
-    'Answer 12 questions about your health. MedRisk estimates two risks and shows which ' +
-    'of your answers raise or lower each one.',
+    'Answer 13 questions about your health. MedRisk estimates your risk of four common ' +
+    'diseases and shows which of your answers raise or lower each one.',
   'home.start': 'Start the assessment',
   'home.history': 'View my assessment history',
   'home.example_title': 'Example report',
@@ -111,13 +111,23 @@ export const en = {
   'home.latest_title': 'Your latest result',
   'home.latest_date': 'Assessment of {date}',
   'home.latest_open': 'Open the report',
+  'home.diseases_title': 'Which diseases MedRisk assesses',
+  'home.diseases_intro':
+    'One questionnaire, four separate estimates. Each has its own model, trained and tested ' +
+    'on data from a large health survey.',
+  'home.disease_cvd': 'Coronary disease, angina, heart attack, heart failure and stroke.',
+  'home.disease_t2d': 'High blood sugar, also when nobody has diagnosed it yet.',
+  'home.disease_ckd': 'Kidneys that filter the blood more slowly or let protein through.',
+  'home.disease_fld': 'Too much fat in the liver, which often causes no symptoms for years.',
   'home.steps_title': 'How it works',
   'home.step_answer': 'Answer the questions',
   'home.step_answer_text':
-    'Eight are about you and your lifestyle. Four are measurements, and you can skip any you do not know.',
+    'Nine are about you and your lifestyle. Four are measurements, and you can skip any you ' +
+    'do not know.',
   'home.step_read': 'Read your report',
   'home.step_read_text':
-    'You see both risks, their level and the answers that influenced them most.',
+    'You see the overall picture, the risk of each disease and the answers that influenced it ' +
+    'most.',
   'home.step_follow': 'Follow the change',
   'home.step_follow_text':
     'With an account every result is saved, and a chart shows how your risk moves.',
@@ -195,6 +205,7 @@ export const en = {
     'Physical activity of at least 150 minutes per week?',
   'question.hypertension.label':
     'Have you been diagnosed with high blood pressure (hypertension)?',
+  'question.diabetes.label': 'Have you been diagnosed with diabetes?',
   'question.family_history.label':
     'Do any of your parents or siblings have heart disease or diabetes?',
 
@@ -202,6 +213,7 @@ export const en = {
   'input.smoking_status': 'Smoking',
   'input.physical_activity': 'Physical activity',
   'input.hypertension': 'Diagnosed hypertension',
+  'input.diabetes': 'Diagnosed diabetes',
   'input.family_history': 'Family history',
 
   /* ---------------------------------------------------------- answer options */
@@ -228,6 +240,15 @@ export const en = {
     'The assessment could not be found. It may have been deleted.',
   'report.entered_title': 'What you entered',
   'report.risk_title': 'Estimated risk',
+  'report.overview_title': 'Overall picture',
+  'report.overview_raised':
+    '{count} of {total} estimates are higher than for half of the survey participants. Start ' +
+    'with these: {list}.',
+  'report.overview_none':
+    'None of the {total} estimates is higher than for half of the survey participants.',
+  'report.overview_note':
+    'Each disease is estimated on its own. There is no single number for all diseases, ' +
+    'because one person can have several of them.',
   'report.risk_value_label': 'Estimated risk',
   'report.not_answered': 'not answered',
   'report.factors_title': 'What drives your risk',
@@ -267,6 +288,12 @@ export const en = {
   /* --------------------------------------------------------- risk levels */
   'risk.cvd': 'Cardiovascular disease',
   'risk.t2d': 'Type 2 diabetes',
+  'risk.ckd': 'Chronic kidney disease',
+  'risk.fld': 'Fatty liver disease',
+  'risk_short.cvd': 'Heart and vessels',
+  'risk_short.t2d': 'Diabetes',
+  'risk_short.ckd': 'Kidneys',
+  'risk_short.fld': 'Liver',
   'risk_category.low': 'Low risk',
   'risk_category.moderate': 'Moderate risk',
   'risk_category.high': 'High risk',
@@ -281,7 +308,7 @@ export const en = {
 
   /* ------------------------------------------------------------- history */
   'history.title': 'Assessment history',
-  'history.intro': 'Every assessment you made while signed in, and how both risks changed.',
+  'history.intro': 'Every assessment you made while signed in, and how your risks changed.',
   'history.loading': 'Loading the assessments …',
   'history.load_error': 'The assessments could not be loaded.',
   'history.delete_error': 'The record could not be deleted. Please try again.',
@@ -289,26 +316,18 @@ export const en = {
   'history.start': 'Make an assessment',
   'history.trend_title': 'Trend of your risk over time',
   'history.trend_intro':
-    'Each point is one assessment, the oldest on the left. The solid line is the ' +
-    'cardiovascular risk, the dashed line is the type 2 diabetes risk.',
+    'Each point is one assessment, the oldest on the left. Every disease has its own line.',
   'history.trend_hint':
     'Make at least two assessments to see the trend of your risk over time.',
-  'history.chart_label': 'Line chart of the two risks over time: {summary}',
+  'history.chart_label': 'Line chart of your risks over time: {summary}',
   'history.chart_summary': '{parts} between {from} and {to}.',
-  'history.trend_cvd_rose': 'the cardiovascular risk rose from {from} % to {to} %',
-  'history.trend_cvd_fell': 'the cardiovascular risk fell from {from} % to {to} %',
-  'history.trend_cvd_same': 'the cardiovascular risk stayed the same from {from} % to {to} %',
-  'history.trend_t2d_rose': 'the type 2 diabetes risk rose from {from} % to {to} %',
-  'history.trend_t2d_fell': 'the type 2 diabetes risk fell from {from} % to {to} %',
-  'history.trend_t2d_same': 'the type 2 diabetes risk stayed the same from {from} % to {to} %',
-  'history.legend_cvd': 'Cardiovascular disease (solid line)',
-  'history.legend_t2d': 'Type 2 diabetes (dashed line)',
+  'history.trend_rose': '{risk}: rose from {from} % to {to} %',
+  'history.trend_fell': '{risk}: fell from {from} % to {to} %',
+  'history.trend_same': '{risk}: stayed the same, {from} % and {to} %',
   'history.list_title': 'All assessments',
   'history.list_caption': 'The assessments of this account, newest first.',
   'history.column_date': 'Date',
-  'history.column_cvd': 'Cardiovascular disease',
-  'history.column_t2d': 'Type 2 diabetes',
-  'history.column_model': 'Model',
+  'history.model': 'Model {version}',
   'history.column_actions': 'Actions',
   'history.open_report': 'Open the report',
   'history.delete': 'Delete this record',

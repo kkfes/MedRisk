@@ -21,8 +21,21 @@ describe('the application shell', () => {
   it('shows the start page with the heading of the application', () => {
     renderApp()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'See what shapes your risk of heart disease and diabetes',
+      'Estimate your risk of disease from your health data',
     )
+  })
+
+  it('names every disease that the service assesses', () => {
+    renderApp()
+    const list = within(
+      screen.getByRole('region', { name: 'Which diseases MedRisk assesses' }),
+    )
+    expect(list.getAllByRole('heading', { level: 3 }).map((title) => title.textContent)).toEqual([
+      'Cardiovascular disease',
+      'Type 2 diabetes',
+      'Chronic kidney disease',
+      'Fatty liver disease',
+    ])
   })
 
   it('has a skip link that points to the main landmark', () => {

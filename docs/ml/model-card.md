@@ -1,13 +1,13 @@
-# Model Card: MedRisk 0.2.0
+# Model Card: MedRisk 0.3.0
 
 | | |
 |---|---|
-| Models | two logistic regressions: cardiovascular disease (`cvd`) and diabetes (`t2d`) |
+| Models | four logistic regressions: cardiovascular disease (`cvd`), diabetes (`t2d`), chronic kidney disease (`ckd`) and fatty liver disease (`fld`) |
 | File | `models/risk_model.json`, readable without scikit-learn |
 | Live metadata | `GET /api/v1/models/current` |
-| Training data | NHANES 2011 to March 2020: 18,118 and 16,629 adults of the USA |
-| Predictors of both | age, sex, BMI, HDL cholesterol, diagnosed hypertension, family history, activity |
-| Additional | `cvd`: smoking · `t2d`: systolic pressure |
+| Training data | NHANES 2011 to March 2020: 18,118, 16,629 and 16,102 adults of the USA; `fld`: 5,176 adults, 2017 to March 2020 only |
+| Predictors of all | age, BMI, HDL cholesterol, activity |
+| Additional | `cvd`: sex, hypertension, family history, smoking · `t2d`: sex, hypertension, family history, systolic pressure · `ckd`: hypertension, systolic pressure, diagnosed diabetes · `fld`: sex, total cholesterol, diagnosed diabetes |
 
 ## Intended use
 
@@ -28,6 +28,8 @@ clinical thresholds.
 |---|---|---|---|
 | `cvd` | 0.842 (0.830 to 0.853) | 0.083 | 1.03 |
 | `t2d` | 0.815 (0.804 to 0.827) | 0.126 | 0.97 |
+| `ckd` | 0.775 (0.761 to 0.791), below the target of 0.78 | 0.126 | 0.95 |
+| `fld` | 0.810 (0.792 to 0.827) | 0.171 | 1.02 |
 
 Subgroups, the LightGBM comparison and the benchmarks:
 [evaluation report](../evaluation/evaluation-report.md).
@@ -37,7 +39,13 @@ Subgroups, the LightGBM comparison and the benchmarks:
 - Trained on people in the USA and not tested on people from Kazakhstan.
 - Weaker for people aged 60 and older (AUC 0.73 and 0.74). Age explains a large part of the
   cardiovascular result.
-- Total cholesterol and fasting glucose influence no estimate; the
+- `ckd` is hardly better than chance below 40 years (AUC 0.56); the API warns about it. It is weaker
+  for women (0.74) than for men (0.81).
+- Kidney signs were measured once. The diagnosis needs them for three months, so some of the counted
+  people have no chronic disease.
+- `fld` means fat in the liver from any cause. The questionnaire does not ask about alcohol.
+- `t2d` does not use the answer about diagnosed diabetes; the API warns people with a diagnosis.
+- Fasting glucose influences no estimate, total cholesterol only `fld`; the
   [data-quality report](data-quality-report.md) explains why. The API warns about a fasting glucose
   of 7.0 mmol/L or more.
 - Diagnoses are self-reported, and type 1 diabetes is not separated from type 2.

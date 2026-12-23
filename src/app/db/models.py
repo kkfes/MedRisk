@@ -89,7 +89,7 @@ class Assessment(Base):
     imputed_inputs: Mapped[list] = mapped_column(JSON)
     disclaimer: Mapped[str] = mapped_column(Text)
     results: Mapped[list["RiskResult"]] = relationship(
-        cascade="all, delete-orphan", order_by="RiskResult.target", lazy="selectin"
+        cascade="all, delete-orphan", order_by="RiskResult.id", lazy="selectin"
     )
 
 
@@ -122,7 +122,7 @@ class FactorRow(Base):
     direction: Mapped[str] = mapped_column(String(10))
     contribution: Mapped[float]
     detail: Mapped[str] = mapped_column(String(200), server_default="")
-    # Position in the whole report, over both targets.
+    # Position in the whole report, over all targets.
     rank: Mapped[int]
 
 

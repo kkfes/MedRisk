@@ -69,7 +69,7 @@ def models(session: Session, bundle: ModelBundle) -> list[AdminModel]:
             is_current=True,
             results=stored.pop((bundle.version, target), (None, 0))[1],
         )
-        for target, model in sorted(bundle.models.items())
+        for target, model in bundle.models.items()
     ]
     older = [
         AdminModel(

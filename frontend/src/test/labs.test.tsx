@@ -321,7 +321,7 @@ describe('the lab results page', () => {
     await next(user)
     await typeAnswer(user, 'weight', '70')
     await next(user)
-    for (const id of ['smoking', 'physical_activity', 'hypertension', 'family_history'] as const) {
+    for (const id of ['smoking', 'physical_activity', 'hypertension', 'diabetes', 'family_history'] as const) {
       await choose(user, id, 'no')
     }
     await skipToLast(user)

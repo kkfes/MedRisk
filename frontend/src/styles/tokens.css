@@ -34,11 +34,15 @@
   --color-primary-subtle: #dcf5ee;
   --color-primary-ring: #0a7668;
 
-  /* The two risks and the lab results keep their colour on every page. */
+  /* The diseases and the lab results keep their colour on every page. */
   --color-heart: #c22f4e;
   --color-heart-subtle: #fde6eb;
   --color-sugar: #1763ab;
   --color-sugar-subtle: #ddedfc;
+  --color-kidney: #7a45b5;
+  --color-kidney-subtle: #efe6fa;
+  --color-liver: #8a5a12;
+  --color-liver-subtle: #f7ebd8;
 
   /* Surfaces */
   --color-bg: #f3f9fa;
@@ -89,6 +93,8 @@
   --color-chart-grid: #d9e6ea;
   --color-chart-series-1: var(--color-heart);
   --color-chart-series-2: var(--color-sugar);
+  --color-chart-series-3: var(--color-kidney);
+  --color-chart-series-4: var(--color-liver);
 
   /* ----------------------------------------------------------- typography */
   --font-family-base: "Onest Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

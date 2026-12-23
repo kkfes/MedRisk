@@ -72,10 +72,13 @@ class Dataset:
 EXPECTED_SIGN = {
     "age": 1, "sex_male": 1, "bmi": 1, "systolic_bp": 1, "total_cholesterol": 1,
     "hdl_cholesterol": -1, "hypertension": 1, "smoking_current": 1, "smoking_former": 1,
-    "family_history": 1, "active": -1,
+    "family_history": 1, "active": -1, "diagnosed_diabetes": 1,
 }  # fmt: skip
 ALL_ANSWERS = tuple(EXPECTED_SIGN)
+# A diagnosis of diabetes is a part of the diabetes outcome.
+ALL_BUT_DIABETES = tuple(name for name in ALL_ANSWERS if name != "diagnosed_diabetes")
 SURVEY = "NHANES 2011 to March 2020"
+LIVER_SURVEY = "NHANES 2017 to March 2020"  # the only cycle with elastography
 SURVEY_SUBGROUPS = {
     "female": lambda frame: frame["sex_male"] == 0,
     "male": lambda frame: frame["sex_male"] == 1,
@@ -118,6 +121,41 @@ DATASETS = {
             "hypertension",
             "family_history",
             "active",
+        ),  # fmt: skip
+        references={"age_only": ("age",), "all_answers": ALL_BUT_DIABETES},
+        subgroups=SURVEY_SUBGROUPS,
+        served=True,
+    ),
+    # Smoking is left out of both models below: former smokers would look healthier than average.
+    "ckd": Dataset(
+        title=SURVEY,
+        load=lambda: nhanes.load(fetch_nhanes(), "ckd"),
+        outcome="eGFR below 60 ml/min/1.73 m2 or urine albumin of at least 30 mg/g, measured once",
+        features=(
+            "age",
+            "bmi",
+            "systolic_bp",
+            "hdl_cholesterol",
+            "hypertension",
+            "active",
+            "diagnosed_diabetes",
+        ),  # fmt: skip
+        references={"age_only": ("age",), "all_answers": ALL_ANSWERS},
+        subgroups=SURVEY_SUBGROUPS,
+        served=True,
+    ),
+    "fld": Dataset(
+        title=LIVER_SURVEY,
+        load=lambda: nhanes.load(fetch_nhanes(), "fld"),
+        outcome="liver fat at elastography, controlled attenuation parameter of at least 285 dB/m",
+        features=(
+            "age",
+            "sex_male",
+            "bmi",
+            "total_cholesterol",
+            "hdl_cholesterol",
+            "active",
+            "diagnosed_diabetes",
         ),  # fmt: skip
         references={"age_only": ("age",), "all_answers": ALL_ANSWERS},
         subgroups=SURVEY_SUBGROUPS,

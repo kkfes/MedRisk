@@ -5,7 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_serializer
 
-Target = Literal["cvd", "t2d"]
+# Heart and vessels, diabetes, chronic kidney disease, fatty liver disease.
+Target = Literal["cvd", "t2d", "ckd", "fld"]
 Category = Literal["low", "moderate", "high", "very_high"]
 YesNo = Literal["yes", "no"]
 
@@ -30,6 +31,8 @@ class AssessmentInput(BaseModel):
     smoking_status: Literal["no", "yes", "former"]
     physical_activity_150min: YesNo
     diagnosed_hypertension: YesNo
+    # Optional, because the records made before version 0.3.0 do not have it.
+    diagnosed_diabetes: YesNo | None = None
     family_history: YesNo
 
     @model_serializer(mode="wrap")

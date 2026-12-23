@@ -556,7 +556,9 @@
             "type": "string",
             "enum": [
               "cvd",
-              "t2d"
+              "t2d",
+              "ckd",
+              "fld"
             ],
             "title": "Target"
           },
@@ -792,6 +794,21 @@
             ],
             "title": "Diagnosed Hypertension"
           },
+          "diagnosed_diabetes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnosed Diabetes"
+          },
           "family_history": {
             "type": "string",
             "enum": [
@@ -921,7 +938,9 @@
             "type": "string",
             "enum": [
               "cvd",
-              "t2d"
+              "t2d",
+              "ckd",
+              "fld"
             ],
             "title": "Target"
           },
@@ -1074,7 +1093,9 @@
             "type": "string",
             "enum": [
               "cvd",
-              "t2d"
+              "t2d",
+              "ckd",
+              "fld"
             ],
             "title": "Target"
           },
@@ -1136,7 +1157,9 @@
             "type": "string",
             "enum": [
               "cvd",
-              "t2d"
+              "t2d",
+              "ckd",
+              "fld"
             ],
             "title": "Target"
           },
