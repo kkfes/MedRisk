@@ -20,9 +20,11 @@ class EmailTakenError(Exception):
     pass
 
 
-def register(session: Session, email: str, password: str) -> User:
+def register(session: Session, email: str, password: str, email_confirmed: bool) -> User:
     user = User(
-        email=email, password_hash=bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        email=email,
+        password_hash=bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode(),
+        email_confirmed=email_confirmed,
     )
     session.add(user)
     try:
@@ -39,6 +41,10 @@ def authenticate(session: Session, email: str, password: str) -> User | None:
     secret = password.encode()
     matches = len(secret) <= 72 and bcrypt.checkpw(secret, stored.encode())
     return user if matches else None
+
+
+def is_taken(session: Session, email: str) -> bool:
+    return session.scalar(select(User.id).where(User.email == email)) is not None
 
 
 def find_active(session: Session, email: str) -> User | None:

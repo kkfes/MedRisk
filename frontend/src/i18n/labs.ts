@@ -125,6 +125,7 @@ export const labs = {
   'labs.date_error': 'Enter the date of the sample, not later than today.',
   'labs.history_title': 'History of lab results',
   'labs.history_intro': 'Your saved reports and how every value changed between them.',
+  'labs.history_open': 'Open the history',
   'labs.history_link': 'See the changes',
   'labs.history_loading': 'Loading your results …',
   'labs.history_error': 'The results could not be loaded.',

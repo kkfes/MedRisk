@@ -124,6 +124,7 @@ export const labsRu: Record<keyof typeof labs, string> = {
   'labs.date_error': 'Укажите дату взятия анализа, не позже сегодняшнего дня.',
   'labs.history_title': 'История анализов',
   'labs.history_intro': 'Ваши сохранённые бланки и то, как менялся каждый показатель.',
+  'labs.history_open': 'Открыть историю',
   'labs.history_link': 'Посмотреть изменения',
   'labs.history_loading': 'Загружаем анализы …',
   'labs.history_error': 'Не удалось загрузить анализы.',

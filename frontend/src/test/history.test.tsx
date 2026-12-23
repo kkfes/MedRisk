@@ -48,40 +48,22 @@ describe('the assessment history', () => {
     expect(links[0]).toHaveAttribute('href', '/report/mock-assessment-2')
   })
 
-  it('shows the trend chart when there are two assessments (FR-07)', async () => {
-    await renderHistory()
-
-    await waitFor(() => expect(screen.getByRole('img')).toBeInTheDocument())
-    const chart = screen.getByRole('img')
-    expect(chart).toHaveAccessibleName(
-      /Cardiovascular disease: rose from 7 % to 9 %; Type 2 diabetes: rose from 4 % to 5 %; Chronic kidney disease: stayed the same, 3 % and 3 %; Fatty liver disease: fell from 18 % to 15 %/,
-    )
-    // One series per disease, each with a point per assessment.
-    expect(document.querySelectorAll('.chart__point--cvd')).toHaveLength(2)
-    expect(document.querySelectorAll('.chart__point--t2d')).toHaveLength(2)
-    expect(document.querySelectorAll('.chart__point--fld')).toHaveLength(2)
-  })
-
   it('keeps the records that were made before a disease was added', async () => {
     const [first, second] = EXAMPLE_RECORDS
     const old = { ...first, risks: first.risks.slice(0, 2) }
     await renderHistory([old, second])
 
-    await waitFor(() => expect(screen.getByRole('img')).toBeInTheDocument())
-    expect(screen.getByRole('img')).not.toHaveAccessibleName(/Fatty liver/)
-    expect(document.querySelectorAll('.chart__point--fld')).toHaveLength(1)
+    await waitFor(() => expect(screen.getByRole('table')).toBeInTheDocument())
     expect(within(screen.getAllByRole('row')[2]).getAllByText('—')).toHaveLength(2)
   })
 
-  it('shows a hint instead of the chart with less than two assessments (FR-07)', async () => {
-    await renderHistory([])
+  it('leads to the charts of the account', async () => {
+    await renderHistory()
 
-    await waitFor(() =>
-      expect(
-        screen.getByText('Make at least two assessments to see the trend of your risk over time.'),
-      ).toBeInTheDocument(),
+    expect(await screen.findByRole('link', { name: 'Charts and comparison' })).toHaveAttribute(
+      'href',
+      '/account',
     )
-    expect(screen.queryByRole('img')).toBeNull()
   })
 
   it('asks before a record is deleted and deletes it after the confirmation (FR-06)', async () => {

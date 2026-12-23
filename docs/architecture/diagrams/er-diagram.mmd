@@ -32,6 +32,12 @@ erDiagram
         json entries "tests with rules on the site"
         json others "other tests as printed"
     }
+    REGISTRATION_CODES {
+        varchar email_key PK "keyed hash of the e-mail"
+        varchar code_hash "keyed hash of the code"
+        int attempts "at most 5"
+        timestamptz created_at "valid for 10 minutes"
+    }
     LOGIN_ATTEMPTS {
         int id PK
         varchar account_key "keyed hash of the e-mail"

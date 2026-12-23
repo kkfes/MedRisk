@@ -70,6 +70,8 @@ The separate `answer` table was dropped because the snapshot already holds every
 `lab_reports` keeps the values of a laboratory report in two JSON columns: they are read and
 replaced only as a whole. The PDF is never sent to the server.
 `email_codes` keeps one keyed hash per account, so a new code replaces the old one.
+`registration_codes` holds keyed hashes of people without an account yet; the account is created only
+with the right code.
 
 ## 5. Key interaction sequence (assessment flow)
 

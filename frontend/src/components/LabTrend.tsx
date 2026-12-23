@@ -33,7 +33,7 @@ export function LabTrend({ points, unit, summary }: { points: Point[]; unit: str
   const last = points.length - 1
 
   return (
-    <svg className="chart__canvas lab-trend" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={summary}>
+    <svg className="lab-trend" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={summary}>
       {points.map(({ reportId, range }, index) =>
         range ? (
           <rect
@@ -74,7 +74,7 @@ export function LabTrend({ points, unit, summary }: { points: Point[]; unit: str
                 {formatNumber(value)}
               </text>
               <text
-                className="chart__axis-label"
+                className="lab-trend__date"
                 x={index === 0 ? 4 : WIDTH - 4}
                 y={HEIGHT - 8}
                 textAnchor={index === 0 ? 'start' : 'end'}

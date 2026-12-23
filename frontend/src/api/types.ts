@@ -134,6 +134,8 @@ export interface AssessmentSummary {
     probability: number;
     category: RiskCategory;
   }>;
+  /** The answers, for the charts of the measurements on the account page. */
+  input: AssessmentInput;
 }
 
 /** The normal range printed in a laboratory report; a side without a limit is `null`. */
@@ -195,6 +197,12 @@ export interface UserAccount {
   /** A code sent to the address was entered: results can be sent there (FR-15). */
   email_confirmed?: boolean;
   created_at: string;
+}
+
+/** The answer to the first step of a registration (FR-15). */
+export interface RegistrationCodeSent {
+  /** False when the server sends no e-mail: the account can be created at once. */
+  code_required: boolean;
 }
 
 /** The languages of the letters. */
