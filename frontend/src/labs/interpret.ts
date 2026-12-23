@@ -39,12 +39,13 @@ export function parseValue(text: string): number | null {
   return /^\d+(\.\d+)?$/.test(value) ? Number(value) : null
 }
 
-function factorOf(entry: LabEntry): number {
+/** Multiplied by this, the value is in the first unit of its test. */
+export function factorOf(entry: LabEntry): number {
   return labTest(entry.testId).units.find((unit) => unit.label === entry.unit)?.factor ?? 1
 }
 
 /** Three significant digits hide the noise of a converted limit, 5.5 / 0.0555 = 99.099… */
-function convertLimit(limit: number | null, factor: number): number | null {
+export function convertLimit(limit: number | null, factor: number): number | null {
   return limit === null ? null : factor === 1 ? limit : Number((limit / factor).toPrecision(3))
 }
 

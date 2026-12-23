@@ -1,5 +1,6 @@
 import type { Sex } from '../api/types'
 import type { LabEntry, OtherResult } from './interpret'
+import { findTakenOn } from './takenOn'
 import { LAB_TESTS, labTest, type LabTest, type LabTestId, type Range } from './tests'
 
 /**
@@ -18,6 +19,8 @@ export interface ParsedReport {
   /** Tests that were recognised without a clear value. */
   unread: LabTestId[]
   sex: Sex | ''
+  /** The day the sample was taken as `YYYY-MM-DD`, empty when the report does not say it clearly. */
+  takenOn: string
 }
 
 /** The first match wins: "glycated haemoglobin" stands before "haemoglobin". */
@@ -462,5 +465,6 @@ export function parseReport(rawLines: string[]): ParsedReport {
     others: [...others.values()],
     unread: LAB_TESTS.map(({ id }) => id).filter((id) => unread.has(id) && !entries.has(id)),
     sex: findSex(lines),
+    takenOn: findTakenOn(rawLines),
   }
 }

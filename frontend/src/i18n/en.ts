@@ -361,7 +361,7 @@ export const en = {
   'history.deleted': 'The record was deleted.',
   'history.account_title': 'Your data',
   'history.account_intro':
-    'You can delete your account with all its assessment records. This cannot be undone.',
+    'You can delete your account with all its assessments and lab results. This cannot be undone.',
   'history.delete_account': 'Delete my account',
   'history.delete_account_confirm':
     'Delete the account and all its records? This cannot be undone.',

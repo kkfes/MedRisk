@@ -55,6 +55,12 @@ def main(base: str, mailbox: str = "") -> None:
     assert {risk["target"] for risk in created["risks"]} == {"cvd", "t2d", "ckd", "fld"}
     assert [row["id"] for row in call("GET", f"{api}/assessments", token=token)] == [created["id"]]
     assert call("GET", f"{api}/assessments/{created['id']}", token=token) == created
+    lab_report = {
+        "taken_on": "2026-01-15", "sex": "female", "others": [],
+        "entries": [{"test_id": "glucose", "value": "5.4", "unit": "mmol/L"}],
+    }  # fmt: skip
+    saved = call("POST", f"{api}/lab-reports", lab_report, token)
+    assert call("GET", f"{api}/lab-reports", token=token) == [saved]
     if mailbox:
         check_letters(api, mailbox, account["email"], created["id"])
     call("DELETE", f"{api}/account", token=token)

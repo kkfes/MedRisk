@@ -60,7 +60,7 @@ same build works without CORS.
 | Route | Who can open it |
 |---|---|
 | `/`, `/assessment`, `/labs`, `/report/:id`, `/login`, `/register` | everybody |
-| `/history`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
+| `/history`, `/labs/history`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
 | `/admin` | administrators (FR-08); in demo mode the account `admin@example.com` |
 
 - `src/auth/sessionStore.ts` keeps the access token in `sessionStorage`: it survives
@@ -105,8 +105,9 @@ Behaviour of the form:
 
 ## The lab results
 
-`/labs` reads a PDF from a laboratory (FR-14). Everything happens in the browser: the file
-and the values are neither sent nor stored.
+`/labs` reads a PDF from a laboratory (FR-14). The file is read in the browser and never
+sent. A signed-in user can save the values with the date of the sample; `/labs/history` then shows
+how every test changed. Without a press on "Save" nothing leaves the browser.
 
 | File | What it does |
 |---|---|
@@ -114,6 +115,8 @@ and the values are neither sent nor stored.
 | `src/labs/parse.ts` | Finds the test, the value, the unit and the printed range in a line. What is not clear is reported as unread, never guessed. A test without its own rules is shown with the name and the range of the report, and without an explanation. |
 | `src/labs/tests.ts` | The 29 tests with their units, general ranges, urgent limits and sources. |
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
+| `src/labs/takenOn.ts` | Finds the date of the sample. A date that can be read in two ways, or two different dates, leave the field empty. |
+| `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. Unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
 
 The page starts with an overall verdict and a ring with the number of normal values. Every value

@@ -1,6 +1,6 @@
 """Database tables (see docs/architecture/diagrams/er-diagram.mmd)."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from uuid import uuid4
 
 from sqlalchemy import (
@@ -66,6 +66,9 @@ class User(Base):
     assessments: Mapped[list["Assessment"]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True
     )
+    lab_reports: Mapped[list["LabReport"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class ModelVersion(Base):
@@ -127,6 +130,21 @@ class FactorRow(Base):
     detail: Mapped[str] = mapped_column(String(200), server_default="")
     # Position in the whole report, over all targets.
     rank: Mapped[int]
+
+
+class LabReport(Base):
+    """Blood test values that a user chose to keep. The PDF they come from never gets here."""
+
+    __tablename__ = "lab_reports"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # The day the sample was taken, not the day of the upload.
+    taken_on: Mapped[date]
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    sex: Mapped[str | None] = mapped_column(String(6))
+    entries: Mapped[list] = mapped_column(JSON)
+    others: Mapped[list] = mapped_column(JSON)
 
 
 class EmailCode(Base):

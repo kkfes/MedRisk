@@ -2,6 +2,7 @@
 %% Editable source: render with `mmdc`
 erDiagram
     USERS ||--o{ ASSESSMENTS : "submits"
+    USERS ||--o{ LAB_REPORTS : "saves"
     USERS ||--o| EMAIL_CODES : "receives"
     ASSESSMENTS ||--|{ RISK_RESULTS : "produces"
     RISK_RESULTS ||--o{ FACTOR_CONTRIBUTIONS : "explains"
@@ -21,6 +22,15 @@ erDiagram
         varchar code_hash "keyed hash of the code"
         int attempts "at most 5"
         timestamptz created_at "valid for 10 minutes"
+    }
+    LAB_REPORTS {
+        varchar id PK "random UUID"
+        varchar user_id FK
+        date taken_on "day of the sample"
+        timestamptz created_at
+        varchar sex "female | male, optional"
+        json entries "tests with rules on the site"
+        json others "other tests as printed"
     }
     LOGIN_ATTEMPTS {
         int id PK

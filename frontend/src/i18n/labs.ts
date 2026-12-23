@@ -10,7 +10,8 @@ export const labs = {
     'Choose the PDF from your laboratory, in Russian or English. MedRisk finds your blood tests, ' +
     'shows which values are outside the normal range and suggests what to do next.',
   'labs.privacy':
-    'The file is read inside your browser. It is not sent to a server and not saved.',
+    'The file is read inside your browser and is not sent anywhere. The values are saved only if ' +
+    'you press “Save”.',
   'labs.disclaimer':
     'This is general information, not a diagnosis. A single value outside the range is common in ' +
     'healthy people. Only a doctor who knows you can say what it means.',
@@ -106,6 +107,67 @@ export const labs = {
     'that field.',
   'labs.use_button': 'Continue to the questionnaire',
   'labs.print': 'Print this page',
+
+  'labs.save_title': 'Keep these results',
+  'labs.save_text':
+    'The values and the date are saved in your account, not the file. Save your next report too, ' +
+    'and you will see how every value changed. You can delete them at any time.',
+  'labs.save_guest':
+    'Sign in to save the values and see how they change from one report to the next. The values ' +
+    'on this page stay while you sign in.',
+  'labs.save_button': 'Save',
+  'labs.save_changes': 'Save the changes',
+  'labs.save_done': 'The results are saved in your account.',
+  'labs.save_copy': 'You have already saved this report.',
+  'labs.date_label': 'Date of the sample',
+  'labs.date_hint':
+    'The day the blood was taken. If the report shows it clearly, it is already filled in.',
+  'labs.date_error': 'Enter the date of the sample, not later than today.',
+  'labs.history_title': 'History of lab results',
+  'labs.history_intro': 'Your saved reports and how every value changed between them.',
+  'labs.history_link': 'See the changes',
+  'labs.history_loading': 'Loading your results …',
+  'labs.history_error': 'The results could not be loaded.',
+  'labs.history_empty': 'There are no saved results yet. Open a report and press “Save”.',
+  'labs.history_add': 'Add a report',
+  'labs.history_one': 'One report is saved. Add another one, and the changes will appear here.',
+  'labs.history_note':
+    'Small changes between two tests are normal. Laboratories use different methods and ranges, ' +
+    'so every value is compared with the range of its own report. Discuss the changes with a ' +
+    'doctor.',
+  'labs.history_mixed': 'The reports name different sexes: check that all of them are yours.',
+  'labs.history_nothing':
+    'The saved reports have no test in common, so there is nothing to compare yet.',
+  'labs.history_single':
+    'Tests with only one exact value so far, not shown here: {count}. Open the report to see ' +
+    'them.',
+  'labs.group_attention': 'Need attention: {count}',
+  'labs.group_returned': 'Back to normal: {count}',
+  'labs.group_steady': 'Other values: {count}',
+  'labs.change_left': 'Now outside the range',
+  'labs.change_further': 'Further from the range than last time',
+  'labs.change_outside': 'Still outside the range',
+  'labs.change_closer': 'Still outside the range, but closer to it',
+  'labs.change_returned': 'Back within the range',
+  'labs.change_normal': 'Still within the range',
+  'labs.change_unknown': 'No range to compare with',
+  'labs.change_up': 'Up by {step}: it was {before} on {date}.',
+  'labs.change_down': 'Down by {step}: it was {before} on {date}.',
+  'labs.change_same': 'The same value as on {date}.',
+  'labs.trend_label':
+    '{test}: chart of {count} values from {from} to {to}. The list below has all of them.',
+  'labs.trend_range': 'normal range of each report',
+  'labs.trend_values': 'All values',
+  'labs.trend_norm': 'range {range}',
+  'labs.reports_title': 'Saved reports',
+  'labs.reports_caption':
+    'Newest first. Open a report to read the explanations or to correct a value.',
+  'labs.reports_values': 'Values',
+  'labs.reports_outside': 'Outside the range',
+  'labs.report_open': 'Open',
+  'labs.report_delete_confirm': 'Delete this report? It cannot be undone.',
+  'labs.report_delete_yes': 'Yes, delete',
+  'labs.report_deleted': 'The report was deleted.',
 
   'labs.sources_title': 'Where the ranges come from',
   'labs.sources_text':

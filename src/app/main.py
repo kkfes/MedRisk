@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import accounts, admin, assessments, service
+from app.api import accounts, admin, assessments, lab_reports, service
 from app.config import Settings
 from app.db.session import build_engine
 from app.ml.bundle import load_bundle
@@ -34,10 +34,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET", "POST", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
         expose_headers=["Retry-After"],
     )
-    for module in (service, accounts, assessments, admin):
+    for module in (service, accounts, assessments, lab_reports, admin):
         app.include_router(module.router)
     return app

@@ -498,6 +498,183 @@
         }
       }
     },
+    "/api/v1/lab-reports": {
+      "get": {
+        "tags": [
+          "lab reports"
+        ],
+        "summary": "List All",
+        "description": "All reports with their values, the newest sample first.",
+        "operationId": "list_all_api_v1_lab_reports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LabReportOut"
+                  },
+                  "type": "array",
+                  "title": "Response List All Api V1 Lab Reports Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "lab reports"
+        ],
+        "summary": "Create",
+        "operationId": "create_api_v1_lab_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabReportOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account already has a report with this date and values"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab-reports/{report_id}": {
+      "put": {
+        "tags": [
+          "lab reports"
+        ],
+        "summary": "Replace",
+        "description": "Corrects a saved report, for example a value that was misread.",
+        "operationId": "replace_api_v1_lab_reports__report_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabReportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabReportOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account already has a report with this date and values"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "lab reports"
+        ],
+        "summary": "Delete One",
+        "operationId": "delete_one_api_v1_lab_reports__report_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "tags": [
@@ -1228,6 +1405,271 @@
           "model_version"
         ],
         "title": "Health"
+      },
+      "LabEntry": {
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "enum": [
+              "glucose",
+              "hba1c",
+              "total_cholesterol",
+              "ldl",
+              "hdl",
+              "triglycerides",
+              "hemoglobin",
+              "hematocrit",
+              "erythrocytes",
+              "mcv",
+              "mch",
+              "mchc",
+              "rdw",
+              "leukocytes",
+              "platelets",
+              "esr",
+              "crp",
+              "alt",
+              "ast",
+              "bilirubin",
+              "total_protein",
+              "creatinine",
+              "urea",
+              "uric_acid",
+              "potassium",
+              "iron",
+              "ferritin",
+              "vitamin_d",
+              "tsh"
+            ],
+            "title": "Test Id"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^[0-9]{1,9}(\\.[0-9]{1,9})?$",
+            "title": "Value",
+            "description": "As printed."
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 30,
+            "title": "Unit"
+          },
+          "printed_range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test_id",
+          "value",
+          "unit"
+        ],
+        "title": "LabEntry",
+        "description": "A test with its own rules on the site."
+      },
+      "LabOther": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^([<>\u2264\u2265]=?)?[0-9]{1,9}(\\.[0-9]{1,9})?$",
+            "title": "Value",
+            "description": "May start with \"<\" or \">\"."
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 30,
+            "title": "Unit"
+          },
+          "printed_range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sample": {
+            "type": "string",
+            "enum": [
+              "blood",
+              "urine",
+              "stool"
+            ],
+            "title": "Sample"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "sample"
+        ],
+        "title": "LabOther",
+        "description": "A result of any other test, the way the report prints it."
+      },
+      "LabRange": {
+        "properties": {
+          "low": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "LabRange",
+        "description": "The normal range printed in the report; a side without a limit is null."
+      },
+      "LabReportInput": {
+        "properties": {
+          "taken_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Taken On",
+            "description": "The day the sample was taken."
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LabEntry"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Entries"
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/LabOther"
+            },
+            "type": "array",
+            "maxItems": 300,
+            "title": "Others"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "taken_on",
+          "entries",
+          "others"
+        ],
+        "title": "LabReportInput",
+        "description": "The values of one laboratory report. The PDF itself is never sent (NFR-04)."
+      },
+      "LabReportOut": {
+        "properties": {
+          "taken_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Taken On",
+            "description": "The day the sample was taken."
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LabEntry"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Entries"
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/LabOther"
+            },
+            "type": "array",
+            "maxItems": 300,
+            "title": "Others"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "taken_on",
+          "entries",
+          "others",
+          "id",
+          "created_at"
+        ],
+        "title": "LabReportOut"
       },
       "LetterRequest": {
         "properties": {
