@@ -93,6 +93,7 @@ class AssessmentSummary(BaseModel):
     created_at: datetime
     model_version: str
     risks: list[RiskSummary]
+    input: AssessmentInput
 
 
 class ModelInfo(BaseModel):

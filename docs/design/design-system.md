@@ -69,10 +69,10 @@ disclaimer did not change. The prototype keeps the first look as a record of the
 | | `--color-risk-very-high` / `-subtle` | `#8c1f1f` / `#fde4e4` | risk level *very high* |
 | Fill | `--color-fill-low` / `-moderate` | `#12936a` / `#b27a00` | the filled part of a ring or a bar |
 | | `--color-fill-high` / `-very-high` | `#d95d0e` / `#d2334b` | the same, for the upper levels |
-| Chart | `--color-chart-series-1` | `#c22f4e` | cardiovascular risk (solid line) |
-| | `--color-chart-series-2` | `#1763ab` | diabetes risk (dashed line) |
-| | `--color-chart-series-3` | `#7a45b5` | kidney risk (dotted line) |
-| | `--color-chart-series-4` | `#8a5a12` | liver risk (dash-dot line) |
+| Chart | `--color-chart-series-1` | `#c22f4e` | cardiovascular risk |
+| | `--color-chart-series-2` | `#1763ab` | diabetes risk |
+| | `--color-chart-series-3` | `#7a45b5` | kidney risk |
+| | `--color-chart-series-4` | `#8a5a12` | liver risk |
 | | `--color-chart-grid` | `#d9e6ea` | grid lines |
 
 The palette uses **teal** for every action, **one fixed colour per disease** (rose for the
@@ -340,8 +340,8 @@ the report and history screens.
 | Caption | `--font-size-sm`, `--color-text-muted`, describes what the table contains |
 | Delta column | the change is written in words as well: "−1.3 pp (down)", never by colour alone |
 
-The table is the accessible equivalent of the trend chart and must always be present when
-the chart is shown.
+A table with the same values is the accessible equivalent of the charts and must always be present
+when charts are shown (on the account page under "Show the values as a table").
 
 ### 6.6 Disclaimer banner
 
@@ -374,10 +374,13 @@ A decorative 8 px bar. It is always `aria-hidden="true"` and is always accompani
 - the direction as a **word** ("raises the risk" / "lowers the risk") plus an arrow,
 - the magnitude in words for screen readers ("88 % of the largest factor").
 
-### 6.10 Chart legend
+### 6.10 Line chart
 
-The legend shows a sample of every line with its dash pattern, not only the colour: solid, dashed,
-dotted and dash-dot.
+`LineChart.tsx` shows one value over time. Every disease and every measurement has its own chart,
+because the blue and the violet line are hard to tell apart for people with colour blindness. The
+name stands above the chart, so no legend is needed. The last value is written above the line; the
+pointer picks another one. Dashed horizontal lines are the common limits, a dotted vertical line is
+a new model version.
 
 ### 6.11 Ring
 
@@ -419,7 +422,7 @@ has a fixed width.
 | Every text pair ≥ 4.5:1 | §2.2 table, all pairs measured from the token file |
 | Every UI boundary ≥ 3:1 | `--color-border-strong` |
 | Visible focus on every interactive element | `--focus-ring-width` outline, never removed |
-| No meaning by colour alone | risk badge = symbol + text; deltas = word + number; chart legend = line style |
+| No meaning by colour alone | risk badge = symbol + text; deltas = word + number; one chart per disease with its name |
 | Programmatic names for all controls | `<label for>`, `<fieldset>/<legend>`, `aria-label` |
 | Errors linked to their field | `aria-describedby` + `aria-invalid`, the focus goes to the field |
 | Landmark structure | `header`, `nav[aria-label]`, `main`, `footer` + skip link |
@@ -460,8 +463,6 @@ The React application imports the same files once in `frontend/src/main.tsx`.
    dark surface will need its own risk ramp.
 2. **Kazakh (FR-12).** Not translated yet. The font has the letters.
 3. **Usability.** The new look was not tested with users (DIP-39).
-4. **Chart palette.** Four series with four dash patterns. A fifth one would need another way to
-   tell the lines apart, for example a small chart per disease.
-5. **Supervisor review.** The palette and the risk ramp should be confirmed with the
+4. **Supervisor review.** The palette and the risk ramp should be confirmed with the
    supervisor and with the doctor-interview participant (DIP-44) — especially whether four
    risk levels are the right granularity for a lay audience.

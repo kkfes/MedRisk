@@ -610,24 +610,12 @@
         </p>
       </section>
 
-      <!-- 6.10 chart legend -->
+      <!-- 6.10 line chart -->
       <section aria-labelledby="legend-heading">
-        <h3 id="legend-heading">6.10 Chart legend</h3>
-        <div class="demo">
-          <ul class="chart-legend">
-            <li class="chart-legend__item">
-              <span class="chart-legend__swatch" aria-hidden="true"></span>
-              Cardiovascular disease — solid line
-            </li>
-            <li class="chart-legend__item">
-              <span class="chart-legend__swatch chart-legend__swatch--dashed" aria-hidden="true"></span>
-              Type 2 diabetes — dashed line
-            </li>
-          </ul>
-        </div>
+        <h3 id="legend-heading">6.10 Line chart</h3>
         <p class="state-note">
-          The legend states the line style, not only the colour, so the two series remain
-          distinguishable in a greyscale print.
+          Every disease and every measurement has its own chart with its name above it, so no
+          legend and no telling apart of colours is needed.
         </p>
       </section>
 
@@ -717,7 +705,7 @@
           <tr><th scope="row">Text contrast ≥ 4.5:1</th><td>Measured for every token pair in design-system.md §2.2 — 44 of 44 pass.</td></tr>
           <tr><th scope="row">UI boundary ≥ 3:1</th><td><code>--color-border-strong</code> on the surface (4.08:1) and on the page background (3.83:1).</td></tr>
           <tr><th scope="row">Visible focus</th><td>3 px outline with a 2 px offset on every interactive element; never removed.</td></tr>
-          <tr><th scope="row">No meaning by colour alone</th><td>Risk badge = symbol + text; deltas = word + number; chart legend = line style.</td></tr>
+          <tr><th scope="row">No meaning by colour alone</th><td>Risk badge = symbol + text; deltas = word + number; one chart per disease with its name.</td></tr>
           <tr><th scope="row">Programmatic names</th><td><code>&lt;label for&gt;</code>, <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code>, <code>aria-label</code>.</td></tr>
           <tr><th scope="row">Errors linked to the field</th><td><code>aria-describedby</code> + <code>aria-invalid</code>, and the focus goes to the field.</td></tr>
           <tr><th scope="row">Landmarks</th><td><code>header</code>, <code>nav[aria-label]</code>, <code>main</code>, <code>footer</code> and a skip link.</td></tr>

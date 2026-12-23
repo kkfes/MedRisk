@@ -232,6 +232,7 @@ export class MockMedRiskApi implements MedRiskApi {
           probability,
           category,
         })),
+        input: result.input,
       }))
   }
 
