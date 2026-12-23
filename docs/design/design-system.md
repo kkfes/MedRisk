@@ -180,7 +180,7 @@ only the alphabet that a page needs and shows the text in a system font until it
 
 | Token | Size | Used for |
 |---|---|---|
-| `--font-size-display` | 2.7 to 6.6 rem, with the window | the headline of the start page |
+| `--font-size-display` | 2.7 to 6 rem, with the window | the headline of the start page |
 | `--font-size-4xl` | 2.3 to 5.4 rem, with the window | large headings of the start page |
 | `--font-size-2xl` | 1.9 to 2.75 rem, with the window | page title (`h1`), the risk number |
 | `--font-size-xl` | 1.4 to 1.75 rem, with the window | section heading, the question |
