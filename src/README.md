@@ -40,6 +40,7 @@ server uses SQLite and a temporary JWT secret.
 | `GET /api/v1/admin/models` | administrator |
 | `GET /api/v1/assessments`, `GET` and `DELETE /api/v1/assessments/{id}` | token |
 | `POST /api/v1/assessments/{id}/email` | token, confirmed address |
+| `GET` and `POST /api/v1/lab-reports`, `PUT` and `DELETE /api/v1/lab-reports/{id}` | token |
 
 After changing a schema or a route, run `python -m app.export_openapi` in `src/` and commit the
 result. After changing a table, run `alembic revision --autogenerate -m "..."`.

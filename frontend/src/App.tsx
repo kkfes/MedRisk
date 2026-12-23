@@ -15,6 +15,7 @@ import { AuthPage } from './pages/AuthPage'
 import { CodeLoginPage } from './pages/CodeLoginPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
+import { LabHistoryPage } from './pages/LabHistoryPage'
 import { LabsPage } from './pages/LabsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { QuestionnairePage } from './pages/QuestionnairePage'
@@ -198,6 +199,14 @@ export function AppRoutes() {
       <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       <Route path="/assessment" element={<QuestionnairePage />} />
       <Route path="/labs" element={<LabsPage />} />
+      <Route
+        path="/labs/history"
+        element={
+          <RequireSession>
+            <LabHistoryPage />
+          </RequireSession>
+        }
+      />
       <Route path="/report/:id" element={<ReportPage />} />
       <Route
         path="/history"

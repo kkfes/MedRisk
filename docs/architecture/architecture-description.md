@@ -44,7 +44,7 @@ Note the `«include»`-style dependency: *view risk report* always follows *calc
 | API layer (FastAPI) | Routing, validation (Pydantic), auth middleware, OpenAPI | FR-01, FR-05, FR-13, NFR-03 |
 | Risk service | Orchestrates inference + explanation for one assessment | FR-02, FR-04 |
 | Explanation service | SHAP attribution → ranked factors + text templates | FR-04, NFR-06 |
-| History service | Persist/read assessments, trends, deletion | FR-06, FR-07, NFR-04 |
+| History service | Persist/read assessments and saved lab reports, trends, deletion | FR-06, FR-07, FR-14, NFR-04 |
 | Auth service | Registration, login, JWT, password hashing, limit of failed sign-ins | FR-05, NFR-03 |
 | Mail service | One-time codes and results by e-mail over SMTP; a test mailbox (Mailpit) in Docker | FR-15 |
 | Admin service | List, deactivate and activate accounts, view model versions; no health data | FR-08 |
@@ -67,6 +67,8 @@ Changes against the draft of pre-defense 0: guest assessments are not stored at 
 simplest way to meet NFR-04, so there is no `session_id`. The account and the user are one table.
 The separate `answer` table was dropped because the snapshot already holds every answer.
 `login_attempts` has no link to `users`: failed sign-ins for unknown e-mails count as well.
+`lab_reports` keeps the values of a laboratory report in two JSON columns: they are read and
+replaced only as a whole. The PDF is never sent to the server.
 `email_codes` keeps one keyed hash per account, so a new code replaces the old one.
 `registration_codes` holds keyed hashes of people without an account yet; the account is created only
 with the right code.

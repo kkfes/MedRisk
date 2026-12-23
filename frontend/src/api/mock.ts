@@ -12,6 +12,8 @@ import type {
   AuthSession,
   Credentials,
   FactorContribution,
+  LabReport,
+  LabReportInput,
   ModelInfo,
   RegistrationCodeSent,
   RiskCategory,
@@ -121,6 +123,8 @@ interface DemoAccount {
   salt: string
   passwordHash: string
   results: AssessmentResult[]
+  /** Missing in the accounts made before the reports could be saved. */
+  labReports?: LabReport[]
   deactivated?: boolean
 }
 
@@ -256,6 +260,51 @@ export class MockMedRiskApi implements MedRiskApi {
     const account = this.requireAccount()
     account.results = account.results.filter((result) => result.id !== id)
     this.save()
+  }
+
+  async listLabReports(): Promise<LabReport[]> {
+    return [...(this.requireAccount().labReports ?? [])].sort(
+      (a, b) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at),
+    )
+  }
+
+  async createLabReport(report: LabReportInput): Promise<LabReport> {
+    const account = this.requireAccount()
+    this.refuseCopy(account, report)
+    const created = { ...report, id: randomId(), created_at: new Date().toISOString() }
+    account.labReports = [...(account.labReports ?? []), created]
+    this.save()
+    return created
+  }
+
+  async updateLabReport(id: string, report: LabReportInput): Promise<LabReport> {
+    const account = this.requireAccount()
+    const current = account.labReports?.find((entry) => entry.id === id)
+    if (!current) {
+      throw new ApiError(t('error.not_found'), 404)
+    }
+    this.refuseCopy(account, report, id)
+    const updated = { ...current, ...report }
+    account.labReports = account.labReports?.map((entry) => (entry === current ? updated : entry))
+    this.save()
+    return updated
+  }
+
+  async deleteLabReport(id: string): Promise<void> {
+    const account = this.requireAccount()
+    account.labReports = account.labReports?.filter((report) => report.id !== id)
+    this.save()
+  }
+
+  private refuseCopy(account: DemoAccount, report: LabReportInput, exceptId?: string): void {
+    const content = ({ taken_on, entries, others }: LabReportInput) =>
+      JSON.stringify([taken_on, entries, others])
+    const isCopy = account.labReports?.some(
+      (entry) => entry.id !== exceptId && content(entry) === content(report),
+    )
+    if (isCopy) {
+      throw new ApiError(t('labs.save_copy'), 409)
+    }
   }
 
   async deleteAccount(): Promise<void> {

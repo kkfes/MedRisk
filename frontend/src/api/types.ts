@@ -138,6 +138,39 @@ export interface AssessmentSummary {
   input: AssessmentInput;
 }
 
+/** The normal range printed in a laboratory report; a side without a limit is `null`. */
+export interface LabRangeRecord {
+  low: number | null;
+  high: number | null;
+}
+
+/** The values of one laboratory report that the user saves (FR-14). */
+export interface LabReportInput {
+  /** The day the sample was taken, `YYYY-MM-DD`. */
+  taken_on: string;
+  sex: Sex | null;
+  entries: Array<{
+    test_id: string;
+    value: string;
+    unit: string;
+    printed_range: LabRangeRecord | null;
+  }>;
+  /** Results of tests without rules of their own, as the report prints them. */
+  others: Array<{
+    name: string;
+    value: string;
+    unit: string;
+    printed_range: LabRangeRecord | null;
+    sample: 'blood' | 'urine' | 'stool';
+  }>;
+}
+
+/** A saved laboratory report (FR-14). */
+export interface LabReport extends LabReportInput {
+  id: string;
+  created_at: string;
+}
+
 /** Metadata of the current model (FR-09). */
 export interface ModelInfo {
   version: string;

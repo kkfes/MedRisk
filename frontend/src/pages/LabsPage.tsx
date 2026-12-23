@@ -2,6 +2,7 @@ import {
   CircleCheckBig,
   FileUp,
   HeartHandshake,
+  History,
   Info,
   Lightbulb,
   LockKeyhole,
@@ -11,8 +12,10 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useState, type ChangeEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { Sex } from '../api/types'
+import { LabSave } from '../components/LabSave'
+import { LabStatusBadge } from '../components/LabStatusBadge'
 import { RangeBar } from '../components/RangeBar'
 import { Ring } from '../components/Ring'
 import { formatNumber, t, type TranslationKey } from '../i18n'
@@ -25,24 +28,17 @@ import {
   questionnaireAnswers,
   type Interpretation,
   type LabEntry,
-  type LabStatus,
   type OtherResult,
 } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
 import { PdfError, readPdfLines } from '../labs/readPdf'
 import { EMPTY_LABS, useLabs } from '../labs/store'
 import { LAB_TESTS, labTest, type LabTestId, type Range } from '../labs/tests'
+import { otherName, rangeText } from '../labs/text'
 import { useDraft } from '../questionnaire/draft'
 import { usePageTitle } from './usePageTitle'
 
 type Row = LabEntry & Interpretation
-
-const STATUS_SYMBOLS: Record<LabStatus, string> = { low: '▼', normal: '●', high: '▲' }
-const STATUS_CLASSES: Record<LabStatus, string> = {
-  low: 'risk-badge--high',
-  normal: 'risk-badge--low',
-  high: 'risk-badge--high',
-}
 
 const SOURCES: Array<[TranslationKey, string]> = [
   ['labs.source_abim', 'https://www.abim.org/Media/bfijryql/laboratory-reference-ranges.pdf'],
@@ -54,8 +50,9 @@ const SOURCES: Array<[TranslationKey, string]> = [
 
 /**
  * The lab results page: reads a PDF in the browser, compares every value with
- * its range and says what to do about the ones outside. Nothing is sent or
- * stored; the values can be taken over into the risk questionnaire.
+ * its range and says what to do about the ones outside. The file is never sent. The
+ * values are stored only when the person saves them, and can be taken over into the
+ * risk questionnaire.
  */
 export function LabsPage() {
   const navigate = useNavigate()
@@ -80,7 +77,7 @@ export function LabsPage() {
     try {
       const report = parseReport(await readPdfLines(file))
       const found = report.entries.length + report.others.length
-      setLabs((current) => ({ ...report, sex: report.sex || current.sex }))
+      setLabs((current) => ({ ...report, sex: report.sex || current.sex, saved: null }))
       setMessage({
         failed: false,
         text: found
@@ -89,7 +86,7 @@ export function LabsPage() {
       })
     } catch (cause) {
       // The values of another file would look like the ones of this file.
-      setLabs((current) => ({ ...current, entries: [], others: [], unread: [] }))
+      setLabs((current) => ({ ...EMPTY_LABS, sex: current.sex }))
       const problem = cause instanceof PdfError ? cause.problem : 'not_pdf'
       setMessage({ failed: true, text: t(`labs.error_${problem}`) })
     } finally {
@@ -143,6 +140,12 @@ export function LabsPage() {
     <>
       <h1>{t('labs.title')}</h1>
       <p className="lead">{t('labs.intro')}</p>
+      <p className="actions labs-history-link">
+        <Link className="btn btn--secondary" to="/labs/history">
+          <History aria-hidden="true" />
+          {t('labs.history_title')}
+        </Link>
+      </p>
 
       <div className="card labs-form">
         <div>
@@ -281,6 +284,8 @@ export function LabsPage() {
         ) : null}
       </section>
 
+      <LabSave sex={sex} />
+
       {answered.length > 0 ? (
         <section className="card section card--accent" aria-labelledby="labs-use-title">
           <h2 id="labs-use-title">{t('labs.use_title')}</h2>
@@ -322,17 +327,6 @@ function names(ids: LabTestId[]): string {
 /** A name inside a sentence; one that starts with an abbreviation keeps its letters. */
 function inSentence(name: string): string {
   return /^\p{Lu}{2}/u.test(name) ? name : name[0].toLowerCase() + name.slice(1)
-}
-
-function rangeText(range: Range | null): string {
-  if (!range) return t('labs.range_needs_sex')
-  const { low, high } = range
-  if (low !== null && high !== null) return t('labs.range_between', { low, high })
-  return low !== null ? t('labs.range_from', { low }) : t('labs.range_to', { high: high as number })
-}
-
-function otherName({ name, sample }: OtherResult): string {
-  return sample === 'blood' ? name : `${name} (${t(`labs.sample_${sample}`)})`
 }
 
 /** The value the way the report prints it, for example "<0.25 mg/L". */
@@ -445,7 +439,7 @@ function Finding({ row }: { row: Row }) {
     <article className="card finding" aria-labelledby={`finding-${row.testId}`}>
       <div className="finding__head">
         <h3 id={`finding-${row.testId}`}>{t(`labs.${row.testId}`)}</h3>
-        <StatusBadge status={row.status} />
+        <LabStatusBadge status={row.status} />
       </div>
       <p className="finding__about">{t(`labs.${row.testId}.about`)}</p>
       <p className="finding__value" aria-hidden="true">
@@ -486,7 +480,7 @@ function OtherFinding({ result }: { result: OtherResult }) {
     <li>
       <div className="finding__head">
         <h4>{otherName(result)}</h4>
-        <StatusBadge status={otherStatus(result)} />
+        <LabStatusBadge status={otherStatus(result)} />
       </div>
       <p className="finding__about">
         {t('labs.your_value', {
@@ -497,18 +491,6 @@ function OtherFinding({ result }: { result: OtherResult }) {
       </p>
       {value !== null ? <RangeBar value={value} range={range} /> : null}
     </li>
-  )
-}
-
-function StatusBadge({ status }: { status: LabStatus | null }) {
-  if (!status) return <>{t('labs.status_none')}</>
-  return (
-    <span className={`risk-badge ${STATUS_CLASSES[status]}`}>
-      <span className="risk-badge__symbol" aria-hidden="true">
-        {STATUS_SYMBOLS[status]}
-      </span>
-      {t(`labs.status_${status}`)}
-    </span>
   )
 }
 
@@ -567,7 +549,7 @@ function LabRow({
         ) : null}
       </td>
       <td data-label={t('labs.column_status')}>
-        <StatusBadge status={row.status} />
+        <LabStatusBadge status={row.status} />
       </td>
       <td>
         <button
@@ -606,7 +588,7 @@ function OtherRow({
         ) : null}
       </td>
       <td data-label={t('labs.column_status')}>
-        <StatusBadge status={otherStatus(result)} />
+        <LabStatusBadge status={otherStatus(result)} />
       </td>
       <td>
         <button

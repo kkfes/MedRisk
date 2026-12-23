@@ -395,6 +395,13 @@ drawing is hidden from screen readers, the number is text.
 value far outside stops at the edge. It is `aria-hidden="true"`; the value, the range and the
 words "Above the range" stand next to it.
 
+### 6.12a Lab trend (history of lab results)
+
+`LabTrend.tsx`: one test over time at the real distance of the dates. The green area is the normal
+range; each point has the range of its own report, so the area has steps where the laboratory
+changed. Points outside are orange. The badge, a sentence and the list "All values" say the same
+in words.
+
 ### 6.13 Question
 
 One question fills the screen: icon, question, hint, answer, "Back" and "Continue". A click on an
