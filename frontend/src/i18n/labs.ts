@@ -39,7 +39,6 @@ export const labs = {
   'labs.verdict_some_text':
     'Below you find in plain words what each of these values may mean and what to do next: {list}.',
   'labs.count_normal': 'normal',
-  'labs.count_attention': 'need attention',
   'labs.summary_title': 'What stands out',
   'labs.summary_none': 'All {total} values are within their ranges.',
   'labs.summary_some': '{count} of {total} values are outside their range.',
@@ -61,6 +60,14 @@ export const labs = {
 
   'labs.position_normal': 'normal range',
 
+  'labs.others_title': 'Other values outside the range',
+  'labs.others_text':
+    'MedRisk compares these values with the range printed in your report, but has no explanation ' +
+    'for them. Show them to a doctor.',
+  'labs.others_note':
+    'Tests without an explanation keep the name from your report. Results in words, such as ' +
+    '"not detected", are not shown.',
+
   'labs.table_title': 'All values',
   'labs.table_caption': 'You can correct a value here. The result changes at once.',
   'labs.column_test': 'Test',
@@ -74,6 +81,10 @@ export const labs = {
   'labs.range_from': '{low} or more',
   'labs.range_to': 'up to {high}',
   'labs.range_needs_sex': 'Select your sex above',
+  'labs.range_missing': 'not clear in the file',
+  'labs.value_missing': 'not clear in the file',
+  'labs.sample_urine': 'urine',
+  'labs.sample_stool': 'stool',
   'labs.range_printed': 'from your report',
   'labs.range_general': 'general, for adults',
   'labs.status_low': 'Below the range',
@@ -192,6 +203,42 @@ export const labs = {
   'labs.erythrocytes.low_advice': 'Look at haemoglobin as well, and discuss both with a doctor.',
   'labs.erythrocytes.high': 'Too little water, smoking or life at high altitude can raise it.',
   'labs.erythrocytes.high_advice': 'Repeat the test. If it stays high, see a doctor.',
+  'labs.mcv': 'Average size of red cells (MCV)',
+  'labs.mcv.about': 'Shows whether the red cells are small or large.',
+  'labs.mcv.low':
+    'The red cells are small. A lack of iron is the most common cause, an inherited trait a less ' +
+    'common one.',
+  'labs.mcv.low_advice':
+    'Look at haemoglobin and ferritin too, and discuss them with a doctor. Do not start iron on ' +
+    'your own.',
+  'labs.mcv.high':
+    'The red cells are large. A lack of vitamin B12 or folate, alcohol, liver or thyroid ' +
+    'diseases and some medicines can cause it.',
+  'labs.mcv.high_advice':
+    'Ask a doctor whether to check vitamin B12, folate and TSH, and cut down on alcohol.',
+  'labs.mch': 'Haemoglobin in one red cell (MCH)',
+  'labs.mch.about': 'How much oxygen-carrying protein one red cell holds.',
+  'labs.mch.low': 'There is little haemoglobin in each red cell. A lack of iron is the most common cause.',
+  'labs.mch.low_advice': 'Look at haemoglobin, MCV and ferritin too, and discuss them with a doctor.',
+  'labs.mch.high': 'It usually rises together with the size of the red cells (MCV).',
+  'labs.mch.high_advice':
+    'Look at MCV. If it is high too, ask a doctor about vitamin B12 and folate.',
+  'labs.mchc': 'Haemoglobin concentration in red cells (MCHC)',
+  'labs.mchc.about': 'How densely the red cells are filled with haemoglobin.',
+  'labs.mchc.low': 'The red cells hold less haemoglobin than usual, often because of a lack of iron.',
+  'labs.mchc.low_advice': 'Look at haemoglobin and ferritin too, and discuss them with a doctor.',
+  'labs.mchc.high':
+    'Often this comes from the blood sample itself. Some rare diseases of the red cells raise it too.',
+  'labs.mchc.high_advice': 'Repeat the test. If it stays high, show both results to a doctor.',
+  'labs.rdw': 'Variation in red cell size (RDW)',
+  'labs.rdw.about': 'Shows how much the red cells differ in size.',
+  'labs.rdw.low': 'The red cells are very equal in size. This is not a sign of a disease.',
+  'labs.rdw.low_advice': 'You do not need to do anything about this value.',
+  'labs.rdw.high':
+    'The red cells differ in size more than usual. This often goes with a lack of iron, vitamin ' +
+    'B12 or folate.',
+  'labs.rdw.high_advice':
+    'Look at haemoglobin and MCV too, and discuss them with a doctor.',
   'labs.leukocytes': 'White blood cells',
   'labs.leukocytes.about':
     'The cells that protect the body from infections.',

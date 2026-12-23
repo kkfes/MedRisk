@@ -66,6 +66,8 @@ const UNITS: Record<string, string> = {
   'g/dL': 'г/дл',
   'mg/dL': 'мг/дл',
   'mg/L': 'мг/л',
+  fL: 'фл',
+  pg: 'пг',
   'ng/mL': 'нг/мл',
   'µg/L': 'мкг/л',
   'µg/dL': 'мкг/дл',

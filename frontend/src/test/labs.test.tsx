@@ -9,7 +9,7 @@ import { choose, next, skipToLast, typeAnswer } from './answers'
 import { MockMedRiskApi } from '../api/mock'
 import { t } from '../i18n'
 import { en } from '../i18n/en'
-import { interpret, questionnaireAnswers, type LabEntry } from '../labs/interpret'
+import { interpret, otherStatus, questionnaireAnswers, type LabEntry } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
 import { PdfError, readPdfLines, toLines } from '../labs/readPdf'
 import { LAB_TESTS } from '../labs/tests'
@@ -81,7 +81,6 @@ describe('the lines of a laboratory report', () => {
   })
 
   it.each([
-    'Средняя концентрация гемоглобина в эритроците (MCHC) 330 г/л 320-360',
     'Билирубин прямой 2,1 мкмоль/л < 5,0',
     'Холестерин не-ЛПВП 3,1 ммоль/л < 3,8',
     'Холестерин ЛПОНП 0,6 ммоль/л < 1,0',
@@ -103,6 +102,73 @@ describe('the lines of a laboratory report', () => {
     expect(only('Холестерин липопротеинов 1,2 ммоль/л > 1,0', 'высокой плотности')).toEqual(hdl)
     expect(only('Билирубин 2,1 мкмоль/л < 5', 'прямой')).toEqual([])
     expect(only('Средняя концентрация', 'гемоглобина 130 г/л 120-140')).toEqual([])
+  })
+
+  it('reads every row of a blood count, also with a name that ends under the value', () => {
+    // The layout of a report that a user sent: 9 tests, of which only 4 were shown.
+    const report = read(
+      'Гематокрит 36.0 % 35.0 - 45.0',
+      'Гемоглобин 11.7 г/дл 11.7 - 15.5',
+      'Эритроциты 4.24 мнл/мкл 3.80 - 5.10',
+      'MCV (ср.объем эритр) 84.9 фл 81.0 - 100.0',
+      'RDW (шир.распред. 13.8 % 11.6 - 14.8',
+      'эритр)',
+      'MCH (ср. содер. Hb в 27.6 пг',
+      'эр.) 27.0 - 34.0',
+      'MCHC (ср. конц. Hb в 32.5 г/дл 32.0 - 36.0',
+      'эр.)',
+      'Тромбоциты 326 тыс/мкл 150 - 400',
+      'Лейкоциты 6.90 тыс/мкл 4.50 - 11.00',
+    )
+    expect(report).toMatchObject({ unread: [], others: [] })
+    expect(report.entries).toHaveLength(9)
+    expect(report.entries).toContainEqual({
+      testId: 'mch', value: '27.6', unit: 'pg', printedRange: { low: 27, high: 34 },
+    })
+    expect(report.entries).toContainEqual({
+      testId: 'rdw', value: '13.8', unit: '%', printedRange: { low: 11.6, high: 14.8 },
+    })
+  })
+
+  it.each([
+    [['Лимфоциты, % 28* % 19.0 – 37.0'], 'Лимфоциты', '28', '%', { low: 19, high: 37 }],
+    [['Кальций общий 2,50 ммоль/л 2,20 - 2,65'], 'Кальций общий', '2.50', 'mmol/L', { low: 2.2, high: 2.65 }],
+    [['Витамин В12 (цианокобаламин) 500 пг/мл'], 'Витамин В12 (цианокобаламин)', '500', 'пг/мл', undefined],
+    [['СКФ, CKD-EPI 118,02 мл/мин/1,73 м2 > 60,00'], 'СКФ, CKD-EPI', '118.02', 'мл/мин/1.73 м2', { low: 60, high: null }],
+    [['анти-ТПО < 0,25 МЕ/мл < 5,61'], 'анти-ТПО', '<0.25', 'МЕ/мл', { low: null, high: 5.61 }],
+    [['Гетерогенность эритроцитов (RDW-SD) 44,8 фл 35,3 - 48,7'], 'Гетерогенность эритроцитов (RDW-SD)', '44.8', 'fL', { low: 35.3, high: 48.7 }],
+    [['Сегментоядерные', '54 % 47 – 72', 'нейтрофилы'], 'Сегментоядерные нейтрофилы', '54', '%', { low: 47, high: 72 }],
+    // The name holds a number, or a column with an older result: do not guess.
+    [['CA 125 20,3 Ед/мл 0 - 35'], 'CA 125', '', 'Ед/мл', { low: 0, high: 35 }],
+  ])('shows an unknown test as printed: %j', (lines, name, value, unit, printedRange) => {
+    expect(read(...lines)).toEqual({
+      entries: [], unread: [], sex: '', others: [{ name, value, unit, printedRange, sample: 'blood' }],
+    })
+  })
+
+  it.each([
+    'Дата рождения: 01.01.2000 (24 г.) Пол: М',
+    'тел.: 8 727 100 - 200',
+    'Возраст: 35 лет 18 - 60',
+    'Стр. 2 из 11',
+    'Target for non-HDL cholesterol is 30 mg/dL higher than',
+    'Концентрация белка выше 400 нг/мл у мужчин и выше 200 нг/мл у женщин',
+    '20 - 30 нг/мл недостаточность',
+    'ABSOLUTE BLASTS DNR 0 cells/uL',
+  ])('takes no result from "%s"', (line) => {
+    expect(read(line)).toMatchObject({ entries: [], others: [] })
+  })
+
+  it('keeps the results of urine apart, and a repeated test with another value', () => {
+    const report = read(
+      'Глюкоза 5,0 ммоль/л 3,9 - 5,5', 'Глюкоза после нагрузки 7,1 ммоль/л < 7,8',
+      'Общий анализ мочи', 'Эритроциты 1,0 кл/мкл < 16,0', 'AMPHETAMINES 1000 ng/mL',
+    )
+    expect(report.entries).toHaveLength(1)
+    expect(report.others).toMatchObject([
+      { name: 'Глюкоза после нагрузки', value: '7.1', sample: 'blood' },
+      { name: 'Эритроциты', value: '1.0', sample: 'urine' },
+    ])
   })
 
   it('skips urine and goes on with the next blood section', () => {
@@ -148,6 +214,17 @@ describe('the comparison with the range', () => {
     expect(interpret(entry('glucose', '126.2', 'mg/dL'), '').diabetesRange).toBe(true)
   })
 
+  it('judges an unknown test only by its printed range', () => {
+    const other = { name: 'X', unit: '', sample: 'blood' } as const
+    const range = { low: 2, high: 5 }
+    expect(otherStatus({ ...other, value: '6', printedRange: range })).toBe('high')
+    expect(otherStatus({ ...other, value: '6' })).toBeNull()
+    expect(otherStatus({ ...other, value: '', printedRange: range })).toBeNull()
+    expect(otherStatus({ ...other, value: '<4', printedRange: range })).toBeNull()
+    expect(otherStatus({ ...other, value: '<4', printedRange: { low: null, high: 5 } })).toBe('normal')
+    expect(otherStatus({ ...other, value: '>90', printedRange: { low: 60, high: null } })).toBe('normal')
+  })
+
   it('gives no result for an unfinished number', () => {
     for (const value of ['', '5.', 'abc', '-3']) {
       expect(interpret(entry('glucose', value, 'mmol/L'), '').status).toBeNull()
@@ -184,7 +261,7 @@ describe('the PDF reader', () => {
       hemoglobin: '108', hematocrit: '38.2', erythrocytes: '4.31', leukocytes: '6.4',
       platelets: '265', esr: '12', glucose: '7.3', hba1c: '6.7', total_cholesterol: '6.42',
       hdl: '1.08', ldl: '4.31', triglycerides: '2.10', alt: '24', creatinine: '71',
-      bilirubin: '9.8', vitamin_d: '17.4', crp: '0.6',
+      mch: '25.1', bilirubin: '9.8', vitamin_d: '17.4', crp: '0.6',
     })
     expect(report.entries.every((entry) => entry.printedRange)).toBe(true)
   })
@@ -220,10 +297,13 @@ describe('the lab results page', () => {
     const { user, createAssessment } = renderPage()
     await user.upload(screen.getByLabelText('PDF with your results'), pdfFile())
 
-    expect(await screen.findByText('8 of 17 values are outside their range.')).toBeInTheDocument()
+    expect(await screen.findByText('9 of 20 values are outside their range.')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Several values need attention' }),
     ).toBeInTheDocument()
+    // Tests that MedRisk does not know stand in the table too.
+    expect(screen.getByRole('row', { name: /^Билирубин прямой 2.1 µmol\/L up to 5/ })).toHaveTextContent('Normal')
+    expect(screen.getByRole('row', { name: /^Глюкоза \(urine\) 0 mmol\/L/ })).toBeInTheDocument()
     const glucose = screen.getByRole('article', { name: 'Glucose' })
     expect(glucose).toHaveTextContent('Above the range')
     expect(glucose).toHaveTextContent('Your value: 7.3 mmol/L. Range: 3.9 to 6.1.')

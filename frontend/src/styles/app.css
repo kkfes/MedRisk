@@ -857,6 +857,16 @@ body {
 .finding__value { margin-bottom: var(--space-3); }
 .finding__value strong { color: var(--color-text-heading); font-size: var(--font-size-2xl); line-height: 1; }
 
+.finding__others {
+  display: grid;
+  gap: var(--space-6);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding__others h4 { margin: 0; }
+
 .finding__text {
   display: grid;
   grid-template-columns: auto 1fr;
