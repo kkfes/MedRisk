@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0-baseline",
+  "trained_at": "2026-12-23T04:06:44+00:00",
+  "models": {
+    "cvd": {
+      "algorithm": "logistic_regression",
+      "dataset": "UCI Heart Disease, Cleveland (processed)",
+      "outcome": "heart disease present at coronary angiography",
+      "horizon_years": null,
+      "category_thresholds": [
+        0.2890384628479057,
+        0.46991911017860066,
+        0.6237583224819736
+      ],
+      "metrics": {
+        "roc_auc": 0.6686,
+        "roc_auc_ci95": [
+          0.5578,
+          0.7799
+        ],
+        "brier": 0.2306
+      },
+      "intercept": -0.25574075473616914,
+      "features": [
+        {
+          "name": "age",
+          "median": 55.0,
+          "mean": 54.613207547169814,
+          "scale": 8.925869499125266,
+          "coefficient": 0.5758220560651583,
+          "min": 34.0,
+          "max": 77.0
+        },
+        {
+          "name": "sex_male",
+          "median": 1.0,
+          "mean": 0.6886792452830188,
+          "scale": 0.4630336298795482,
+          "coefficient": 0.8681017980413626,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "systolic_bp",
+          "median": 130.0,
+          "mean": 130.02358490566039,
+          "scale": 16.482249181827328,
+          "coefficient": 0.0708674506359788,
+          "min": 94.0,
+          "max": 192.0
+        },
+        {
+          "name": "total_cholesterol",
+          "median": 6.335660718903543,
+          "mean": 6.457275153573293,
+          "scale": 1.41709227809183,
+          "coefficient": 0.2140401800398723,
+          "min": 3.2583397982932505,
+          "max": 14.584949573312645
+        }
+      ]
+    },
+    "t2d": {
+      "algorithm": "logistic_regression",
+      "dataset": "Pima Indians Diabetes",
+      "outcome": "diabetes label in the Pima study",
+      "horizon_years": null,
+      "category_thresholds": [
+        0.19980574239254684,
+        0.32472334083748666,
+        0.4697066343374596
+      ],
+      "metrics": {
+        "roc_auc": 0.7356,
+        "roc_auc_ci95": [
+          0.6738,
+          0.7928
+        ],
+        "brier": 0.1986
+      },
+      "intercept": -0.7310626393513239,
+      "features": [
+        {
+          "name": "age",
+          "median": 30.0,
+          "mean": 33.5512104283054,
+          "scale": 11.783651973905453,
+          "coefficient": 0.5240071399357902,
+          "min": 21.0,
+          "max": 81.0
+        },
+        {
+          "name": "bmi",
+          "median": 32.4,
+          "mean": 32.61731843575419,
+          "scale": 6.724361466303782,
+          "coefficient": 0.7544882948390883,
+          "min": 18.2,
+          "max": 67.1
+        }
+      ]
+    }
+  }
+}
