@@ -58,6 +58,15 @@ def get_user(user: OptionalUser) -> User:
 CurrentUser = Annotated[User, Depends(get_user)]
 
 
+def get_admin(user: CurrentUser) -> User:
+    if user.role != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only an administrator can do this")
+    return user
+
+
+AdminUserDep = Annotated[User, Depends(get_admin)]
+
+
 def unauthorized(detail: str) -> HTTPException:
     return HTTPException(
         status.HTTP_401_UNAUTHORIZED, detail, headers={"WWW-Authenticate": "Bearer"}

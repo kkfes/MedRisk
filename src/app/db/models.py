@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     TypeDecorator,
     UniqueConstraint,
+    true,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -56,6 +57,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)
     password_hash: Mapped[str] = mapped_column(String(60))
     role: Mapped[str] = mapped_column(String(10), default="user")
+    is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(default=now)
     assessments: Mapped[list["Assessment"]] = relationship(cascade="all, delete-orphan")
 
@@ -119,3 +121,14 @@ class FactorRow(Base):
     detail: Mapped[str] = mapped_column(String(200), server_default="")
     # Position in the whole report, over both targets.
     rank: Mapped[int]
+
+
+class LoginAttempt(Base):
+    """A sign-in that has not succeeded. Holds keyed hashes, never an e-mail or an address."""
+
+    __tablename__ = "login_attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_key: Mapped[str] = mapped_column(String(64), index=True)
+    address_key: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(default=now, index=True)

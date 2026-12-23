@@ -129,3 +129,24 @@ class Health(BaseModel):
 
     status: Literal["ok"]
     model_version: str
+
+
+class AdminUser(UserOut):
+    is_active: bool
+    assessments: int = Field(description="Number of stored assessments.")
+
+
+class AdminUserPage(BaseModel):
+    total: int = Field(description="Accounts that match the search, over all pages.")
+    items: list[AdminUser]
+
+
+class AdminModel(BaseModel):
+    version: str
+    target: Target
+    algorithm: str
+    training_data: str
+    trained_at: datetime
+    metrics: dict[str, float | tuple[float, float]]
+    is_current: bool = Field(description="Whether the server uses this model now.")
+    results: int = Field(description="Number of stored results of this model.")
