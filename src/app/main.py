@@ -1,0 +1,42 @@
+"""Entry point: uvicorn app.main:create_app --factory"""
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.api import accounts, assessments, service
+from app.config import Settings
+from app.db.session import build_engine
+from app.ml.bundle import load_bundle
+
+
+def validation_error(_request: Request, error: RequestValidationError) -> JSONResponse:
+    """The default answer without the submitted values: no passwords or health data in it."""
+    detail = [{key: item[key] for key in ("type", "loc", "msg")} for item in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    logging.basicConfig(level=logging.INFO)
+    settings = settings or Settings()
+    app = FastAPI(
+        title="MedRisk API",
+        version="0.1.0",
+        description="Explained cardiometabolic risk estimates. Not a diagnosis.",
+    )
+    app.state.settings = settings
+    app.state.bundle = load_bundle(settings.ml_model_path)
+    app.state.engine = build_engine(settings.database_url)
+    app.add_exception_handler(RequestValidationError, validation_error)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+    for module in (service, accounts, assessments):
+        app.include_router(module.router)
+    return app

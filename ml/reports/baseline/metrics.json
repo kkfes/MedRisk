@@ -1,0 +1,655 @@
+{
+  "model_version": "0.1.0-baseline",
+  "environment": {
+    "python": "3.11.18",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "seed": 42
+  },
+  "targets": {
+    "cvd": {
+      "dataset": "UCI Heart Disease, Cleveland (processed)",
+      "source_sha256": "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+      "outcome": "heart disease present at coronary angiography",
+      "n": 303,
+      "n_train": 212,
+      "events_train": 97,
+      "experiments": {
+        "served": {
+          "features": [
+            "age",
+            "sex_male",
+            "systolic_bp",
+            "total_cholesterol"
+          ],
+          "cv_roc_auc_mean": 0.7231,
+          "cv_roc_auc_std": 0.0892,
+          "test": {
+            "n": 91,
+            "events": 42,
+            "roc_auc": 0.6686,
+            "roc_auc_ci95": [
+              0.5578,
+              0.7799
+            ],
+            "brier": 0.2306,
+            "brier_ci95": [
+              0.1925,
+              0.2672
+            ],
+            "brier_prevalence_reference": 0.2485,
+            "calibration_slope": 0.691,
+            "calibration_intercept": 0.079,
+            "threshold": 0.5192,
+            "sensitivity": 0.4762,
+            "sensitivity_ci95": [
+              0.3333,
+              0.619
+            ],
+            "specificity": 0.7143,
+            "specificity_ci95": [
+              0.5918,
+              0.8367
+            ],
+            "bootstrap_repetitions": 1000
+          },
+          "subgroups": {
+            "female": {
+              "n": 31,
+              "events": 11,
+              "roc_auc": 0.6273
+            },
+            "male": {
+              "n": 60,
+              "events": 31,
+              "roc_auc": 0.6763
+            },
+            "age < 55": {
+              "n": 40,
+              "events": 12,
+              "roc_auc": 0.625
+            },
+            "age >= 55": {
+              "n": 51,
+              "events": 30,
+              "roc_auc": 0.619
+            }
+          }
+        },
+        "served_plus_glucose": {
+          "features": [
+            "age",
+            "sex_male",
+            "systolic_bp",
+            "total_cholesterol",
+            "glucose_high"
+          ],
+          "cv_roc_auc_mean": 0.7229,
+          "cv_roc_auc_std": 0.0769,
+          "test": {
+            "n": 91,
+            "events": 42,
+            "roc_auc": 0.6555,
+            "roc_auc_ci95": [
+              0.5398,
+              0.7726
+            ],
+            "brier": 0.2363,
+            "brier_ci95": [
+              0.1952,
+              0.2743
+            ],
+            "brier_prevalence_reference": 0.2485,
+            "calibration_slope": 0.583,
+            "calibration_intercept": 0.071,
+            "threshold": 0.542,
+            "sensitivity": 0.4048,
+            "sensitivity_ci95": [
+              0.2619,
+              0.5476
+            ],
+            "specificity": 0.7755,
+            "specificity_ci95": [
+              0.6735,
+              0.898
+            ],
+            "bootstrap_repetitions": 1000
+          },
+          "subgroups": {
+            "female": {
+              "n": 31,
+              "events": 11,
+              "roc_auc": 0.5227
+            },
+            "male": {
+              "n": 60,
+              "events": 31,
+              "roc_auc": 0.6774
+            },
+            "age < 55": {
+              "n": 40,
+              "events": 12,
+              "roc_auc": 0.6696
+            },
+            "age >= 55": {
+              "n": 51,
+              "events": 30,
+              "roc_auc": 0.573
+            }
+          }
+        },
+        "all_study_features": {
+          "features": [
+            "age",
+            "sex_male",
+            "chest_pain_type",
+            "systolic_bp",
+            "total_cholesterol",
+            "glucose_high",
+            "rest_ecg",
+            "max_heart_rate",
+            "exercise_angina",
+            "st_depression",
+            "st_slope",
+            "ca",
+            "thal"
+          ],
+          "cv_roc_auc_mean": 0.9051,
+          "cv_roc_auc_std": 0.0297,
+          "test": {
+            "n": 91,
+            "events": 42,
+            "roc_auc": 0.915,
+            "roc_auc_ci95": [
+              0.8528,
+              0.9679
+            ],
+            "brier": 0.1152,
+            "brier_ci95": [
+              0.0759,
+              0.1574
+            ],
+            "brier_prevalence_reference": 0.2485,
+            "calibration_slope": 1.038,
+            "calibration_intercept": -0.093,
+            "threshold": 0.3991,
+            "sensitivity": 0.881,
+            "sensitivity_ci95": [
+              0.7857,
+              0.9762
+            ],
+            "specificity": 0.8367,
+            "specificity_ci95": [
+              0.7143,
+              0.9388
+            ],
+            "bootstrap_repetitions": 1000
+          },
+          "subgroups": {
+            "female": {
+              "n": 31,
+              "events": 11,
+              "roc_auc": 0.9636
+            },
+            "male": {
+              "n": 60,
+              "events": 31,
+              "roc_auc": 0.8999
+            },
+            "age < 55": {
+              "n": 40,
+              "events": 12,
+              "roc_auc": 0.9464
+            },
+            "age >= 55": {
+              "n": 51,
+              "events": 30,
+              "roc_auc": 0.8857
+            }
+          }
+        }
+      },
+      "test_row_numbers": [
+        3,
+        5,
+        6,
+        14,
+        20,
+        21,
+        23,
+        27,
+        31,
+        33,
+        34,
+        56,
+        62,
+        64,
+        66,
+        67,
+        69,
+        76,
+        83,
+        87,
+        89,
+        92,
+        94,
+        100,
+        101,
+        102,
+        104,
+        113,
+        114,
+        115,
+        124,
+        126,
+        131,
+        132,
+        134,
+        137,
+        150,
+        155,
+        157,
+        160,
+        162,
+        163,
+        165,
+        166,
+        168,
+        172,
+        175,
+        179,
+        185,
+        186,
+        187,
+        192,
+        196,
+        197,
+        201,
+        204,
+        205,
+        211,
+        212,
+        213,
+        219,
+        231,
+        233,
+        234,
+        235,
+        236,
+        243,
+        244,
+        253,
+        256,
+        261,
+        262,
+        263,
+        264,
+        268,
+        269,
+        270,
+        271,
+        277,
+        281,
+        282,
+        284,
+        285,
+        286,
+        287,
+        291,
+        292,
+        296,
+        297,
+        300,
+        302
+      ]
+    },
+    "t2d": {
+      "dataset": "Pima Indians Diabetes",
+      "source_sha256": "6bfe5d0f379d17a0e0819b996407e3c09bf80febd4287f2ed212190dfff154af",
+      "outcome": "diabetes label in the Pima study",
+      "n": 768,
+      "n_train": 537,
+      "events_train": 187,
+      "experiments": {
+        "served": {
+          "features": [
+            "age",
+            "bmi"
+          ],
+          "cv_roc_auc_mean": 0.7338,
+          "cv_roc_auc_std": 0.0324,
+          "test": {
+            "n": 231,
+            "events": 81,
+            "roc_auc": 0.7356,
+            "roc_auc_ci95": [
+              0.6738,
+              0.7928
+            ],
+            "brier": 0.1986,
+            "brier_ci95": [
+              0.1797,
+              0.2176
+            ],
+            "brier_prevalence_reference": 0.2277,
+            "calibration_slope": 0.94,
+            "calibration_intercept": 0.062,
+            "threshold": 0.2206,
+            "sensitivity": 0.9259,
+            "sensitivity_ci95": [
+              0.8642,
+              0.9753
+            ],
+            "specificity": 0.48,
+            "specificity_ci95": [
+              0.4,
+              0.56
+            ],
+            "bootstrap_repetitions": 1000
+          },
+          "subgroups": {
+            "age < 30": {
+              "n": 129,
+              "events": 25,
+              "roc_auc": 0.74
+            },
+            "age >= 30": {
+              "n": 102,
+              "events": 56,
+              "roc_auc": 0.6134
+            }
+          }
+        },
+        "all_study_features": {
+          "features": [
+            "pregnancies",
+            "glucose_2h",
+            "diastolic_bp",
+            "skin_thickness",
+            "insulin_2h",
+            "bmi",
+            "pedigree",
+            "age"
+          ],
+          "cv_roc_auc_mean": 0.8368,
+          "cv_roc_auc_std": 0.0316,
+          "test": {
+            "n": 231,
+            "events": 81,
+            "roc_auc": 0.8363,
+            "roc_auc_ci95": [
+              0.7822,
+              0.8839
+            ],
+            "brier": 0.1633,
+            "brier_ci95": [
+              0.1375,
+              0.1904
+            ],
+            "brier_prevalence_reference": 0.2277,
+            "calibration_slope": 0.878,
+            "calibration_intercept": 0.01,
+            "threshold": 0.4383,
+            "sensitivity": 0.5679,
+            "sensitivity_ci95": [
+              0.4568,
+              0.679
+            ],
+            "specificity": 0.8333,
+            "specificity_ci95": [
+              0.7733,
+              0.8867
+            ],
+            "bootstrap_repetitions": 1000
+          },
+          "subgroups": {
+            "age < 30": {
+              "n": 129,
+              "events": 25,
+              "roc_auc": 0.8146
+            },
+            "age >= 30": {
+              "n": 102,
+              "events": 56,
+              "roc_auc": 0.778
+            }
+          }
+        }
+      },
+      "test_row_numbers": [
+        3,
+        6,
+        10,
+        13,
+        17,
+        19,
+        21,
+        24,
+        25,
+        32,
+        33,
+        38,
+        42,
+        43,
+        44,
+        52,
+        59,
+        62,
+        64,
+        66,
+        71,
+        75,
+        78,
+        80,
+        81,
+        82,
+        83,
+        86,
+        87,
+        88,
+        89,
+        93,
+        94,
+        97,
+        98,
+        99,
+        102,
+        112,
+        115,
+        116,
+        124,
+        127,
+        139,
+        140,
+        144,
+        151,
+        153,
+        156,
+        158,
+        162,
+        163,
+        164,
+        175,
+        185,
+        187,
+        190,
+        198,
+        199,
+        203,
+        205,
+        212,
+        215,
+        217,
+        219,
+        221,
+        224,
+        235,
+        238,
+        243,
+        244,
+        245,
+        247,
+        252,
+        258,
+        259,
+        260,
+        262,
+        264,
+        268,
+        273,
+        275,
+        276,
+        279,
+        293,
+        296,
+        298,
+        300,
+        304,
+        305,
+        307,
+        309,
+        310,
+        311,
+        329,
+        330,
+        332,
+        335,
+        340,
+        345,
+        346,
+        347,
+        348,
+        350,
+        351,
+        355,
+        359,
+        366,
+        367,
+        373,
+        380,
+        381,
+        387,
+        389,
+        392,
+        397,
+        399,
+        402,
+        407,
+        408,
+        410,
+        412,
+        415,
+        416,
+        417,
+        418,
+        419,
+        421,
+        422,
+        424,
+        425,
+        428,
+        430,
+        433,
+        436,
+        437,
+        440,
+        441,
+        445,
+        447,
+        452,
+        463,
+        467,
+        469,
+        471,
+        476,
+        477,
+        480,
+        481,
+        484,
+        486,
+        488,
+        489,
+        494,
+        496,
+        501,
+        502,
+        511,
+        512,
+        513,
+        517,
+        525,
+        527,
+        531,
+        532,
+        533,
+        535,
+        537,
+        539,
+        541,
+        543,
+        554,
+        558,
+        560,
+        563,
+        570,
+        578,
+        579,
+        580,
+        584,
+        589,
+        593,
+        596,
+        598,
+        606,
+        615,
+        617,
+        618,
+        628,
+        629,
+        630,
+        635,
+        637,
+        644,
+        645,
+        650,
+        652,
+        653,
+        658,
+        660,
+        661,
+        672,
+        674,
+        678,
+        679,
+        680,
+        684,
+        696,
+        697,
+        698,
+        699,
+        700,
+        707,
+        712,
+        713,
+        717,
+        722,
+        724,
+        727,
+        730,
+        734,
+        736,
+        740,
+        742,
+        743,
+        745,
+        746,
+        749,
+        756,
+        761,
+        763,
+        767
+      ]
+    }
+  }
+}
