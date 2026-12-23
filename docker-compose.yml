@@ -21,6 +21,14 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-medrisk}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-medrisk}
       JWT_SECRET: ${JWT_SECRET:?set it in .env}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      # Letters go to the test mailbox http://localhost:8025 until .env names a real mail server.
+      SMTP_HOST: ${SMTP_HOST:-mailbox}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURITY: ${SMTP_SECURITY:-none}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
       # The server is reachable only through nginx and from this computer.
       FORWARDED_ALLOW_IPS: "*"
     depends_on:
@@ -28,6 +36,11 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
+
+  mailbox:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
 
   web:
     build:

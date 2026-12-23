@@ -3,12 +3,22 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_serializer
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_serializer,
+)
 
 # Heart and vessels, diabetes, chronic kidney disease, fatty liver disease.
 Target = Literal["cvd", "t2d", "ckd", "fld"]
 Category = Literal["low", "moderate", "high", "very_high"]
 YesNo = Literal["yes", "no"]
+Language = Literal["en", "ru"]
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
 def measurement(low: float, high: float):
@@ -93,13 +103,8 @@ class ModelInfo(BaseModel):
 
 
 class Login(BaseModel):
-    email: EmailStr
+    email: Email
     password: str = Field(min_length=1, max_length=72)
-
-    @field_validator("email")
-    @classmethod
-    def ignore_case(cls, value: str) -> str:
-        return value.lower()
 
 
 class Registration(Login):
@@ -113,10 +118,29 @@ class Registration(Login):
         return value
 
 
+class CodeRequest(BaseModel):
+    email: Email
+    language: Language = "en"
+
+
+class CodeSent(BaseModel):
+    expires_in: int = Field(description="Lifetime of the code in seconds.")
+
+
+class CodeLogin(BaseModel):
+    email: Email
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+class LetterRequest(BaseModel):
+    language: Language = "en"
+
+
 class UserOut(BaseModel):
     id: str
     email: str
     role: Literal["user", "admin"]
+    email_confirmed: bool = Field(description="Whether a code sent to the address was entered.")
     created_at: datetime
 
 

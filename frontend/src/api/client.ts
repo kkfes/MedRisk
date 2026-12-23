@@ -10,6 +10,7 @@ import type {
   AssessmentSummary,
   AuthSession,
   Credentials,
+  LetterLanguage,
   ModelInfo,
 } from './types'
 
@@ -76,6 +77,18 @@ export class HttpMedRiskApi implements MedRiskApi {
 
   async login(credentials: Credentials): Promise<AuthSession> {
     return this.request<AuthSession>('POST', '/api/v1/auth/login', credentials, false)
+  }
+
+  async requestCode(email: string, language: LetterLanguage): Promise<void> {
+    await this.request('POST', '/api/v1/auth/code', { email, language }, false)
+  }
+
+  async loginWithCode(email: string, code: string): Promise<AuthSession> {
+    return this.request<AuthSession>('POST', '/api/v1/auth/code/login', { email, code }, false)
+  }
+
+  async emailAssessment(id: string, language: LetterLanguage): Promise<void> {
+    await this.request('POST', `/api/v1/assessments/${encodeURIComponent(id)}/email`, { language })
   }
 
   async createAssessment(input: AssessmentInput): Promise<AssessmentResult> {

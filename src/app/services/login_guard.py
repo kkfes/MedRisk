@@ -1,4 +1,4 @@
-"""Limits the guessing of passwords (NFR-03).
+"""Limits the guessing of passwords and codes and the number of letters (NFR-03).
 
 An attempt is stored before the password is checked and removed when it succeeds, so that
 requests sent at the same time cannot pass the limit together.
@@ -21,11 +21,13 @@ PAIR_LIMIT = 5
 ADDRESS_LIMIT = 50
 # For one account over all addresses. Higher, so that a stranger cannot easily lock the owner out.
 ACCOUNT_LIMIT = 100
+# Letters to one account over all addresses: nobody can fill the mailbox of somebody else.
+LETTER_LIMIT = 5
 
 
 class TooManyAttemptsError(Exception):
     def __init__(self, retry_after: int):
-        super().__init__(f"Too many failed sign-ins, retry after {retry_after} s")
+        super().__init__(f"Too many attempts, retry after {retry_after} s")
         self.retry_after = retry_after
 
 
@@ -35,12 +37,23 @@ def keyed_hash(kind: str, value: str, settings: Settings) -> str:
 
 
 def begin(session: Session, email: str, address: str, settings: Settings) -> LoginAttempt:
-    """Records an attempt, or raises TooManyAttemptsError when a limit is reached."""
+    """Records a sign-in attempt, or raises TooManyAttemptsError when a limit is reached."""
+    return record(session, "", email, address, ACCOUNT_LIMIT, settings)
+
+
+def count_letter(session: Session, email: str, address: str, settings: Settings) -> None:
+    """The same for a letter, counted apart from the sign-ins. Never forgotten early."""
+    record(session, "letter-", email, address, LETTER_LIMIT, settings)
+
+
+def record(
+    session: Session, kind: str, email: str, address: str, account_limit: int, settings: Settings
+) -> LoginAttempt:
     moment = now()
     session.execute(delete(LoginAttempt).where(LoginAttempt.created_at <= moment - WINDOW))
     attempt = LoginAttempt(
-        account_key=keyed_hash("account", email, settings),
-        address_key=keyed_hash("address", address, settings),
+        account_key=keyed_hash(f"{kind}account", email, settings),
+        address_key=keyed_hash(f"{kind}address", address, settings),
         created_at=moment,
     )
     session.add(attempt)
@@ -51,7 +64,7 @@ def begin(session: Session, email: str, address: str, settings: Settings) -> Log
     waits = [
         wait_for(session, moment, PAIR_LIMIT, same_account, same_address),
         wait_for(session, moment, ADDRESS_LIMIT, same_address),
-        wait_for(session, moment, ACCOUNT_LIMIT, same_account),
+        wait_for(session, moment, account_limit, same_account),
     ]
     if any(waits):
         # A refused attempt does not count, otherwise the block would never end.

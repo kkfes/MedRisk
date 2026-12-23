@@ -161,6 +161,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         </button>
       </form>
 
+      {isLogin ? (
+        <p>
+          <Link to="/login/code" state={location.state}>
+            {t('email.login_link')}
+          </Link>
+        </p>
+      ) : null}
       <p>
         {t(isLogin ? 'auth.login_other' : 'auth.register_other')}{' '}
         <Link to={isLogin ? '/register' : '/login'} state={location.state}>

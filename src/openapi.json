@@ -136,6 +136,99 @@
         }
       }
     },
+    "/api/v1/auth/code": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Request Code",
+        "description": "Sends a one-time code. The answer is the same when there is no such account.",
+        "operationId": "request_code_api_v1_auth_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSent"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many letters, see the Retry-After header"
+          },
+          "503": {
+            "description": "The server is not set up to send e-mail"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/code/login": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Login With Code",
+        "description": "Signs in with the code of the last letter and confirms the address.",
+        "operationId": "login_with_code_api_v1_auth_code_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many failed sign-ins, see the Retry-After header"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "tags": [
@@ -328,6 +421,69 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/{assessment_id}/email": {
+      "post": {
+        "tags": [
+          "assessments"
+        ],
+        "summary": "Send By Email",
+        "description": "Sends the result to the address of the account, never to another one (NFR-04).",
+        "operationId": "send_by_email_api_v1_assessments__assessment_id__email_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The address of the account is not confirmed"
+          },
+          "429": {
+            "description": "Too many letters, see the Retry-After header"
+          },
+          "502": {
+            "description": "The mail server did not accept the letter"
+          },
+          "503": {
+            "description": "The server is not set up to send e-mail"
           },
           "422": {
             "description": "Validation Error",
@@ -641,6 +797,11 @@
             ],
             "title": "Role"
           },
+          "email_confirmed": {
+            "type": "boolean",
+            "title": "Email Confirmed",
+            "description": "Whether a code sent to the address was entered."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -661,6 +822,7 @@
           "id",
           "email",
           "role",
+          "email_confirmed",
           "created_at",
           "is_active",
           "assessments"
@@ -932,6 +1094,63 @@
         ],
         "title": "AssessmentSummary"
       },
+      "CodeLogin": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "code"
+        ],
+        "title": "CodeLogin"
+      },
+      "CodeRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ru"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "CodeRequest"
+      },
+      "CodeSent": {
+        "properties": {
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "Lifetime of the code in seconds."
+          }
+        },
+        "type": "object",
+        "required": [
+          "expires_in"
+        ],
+        "title": "CodeSent"
+      },
       "FactorContribution": {
         "properties": {
           "target": {
@@ -1009,6 +1228,21 @@
           "model_version"
         ],
         "title": "Health"
+      },
+      "LetterRequest": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ru"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "title": "LetterRequest"
       },
       "Login": {
         "properties": {
@@ -1235,6 +1469,11 @@
             ],
             "title": "Role"
           },
+          "email_confirmed": {
+            "type": "boolean",
+            "title": "Email Confirmed",
+            "description": "Whether a code sent to the address was entered."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1246,6 +1485,7 @@
           "id",
           "email",
           "role",
+          "email_confirmed",
           "created_at"
         ],
         "title": "UserOut"

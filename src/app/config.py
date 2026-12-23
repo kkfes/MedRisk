@@ -2,8 +2,9 @@
 
 import secrets
 from pathlib import Path
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,26 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=30, ge=1, le=30)  # NFR-03
     ml_model_path: Path = DEFAULT_MODEL_PATH
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+    # Outgoing mail. Without a host the server sends no letters and says so.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "tls", "none"] = "starttls"
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    mail_from: str = ""
+    # Where the links in the letters lead.
+    site_url: str = "http://localhost:5173"
+
+    @property
+    def mail_sender(self) -> str:
+        return self.mail_from or self.smtp_user or "medrisk@localhost"
+
+    @model_validator(mode="after")
+    def refuse_open_mail_password(self) -> Self:
+        if self.smtp_user and self.smtp_security == "none":
+            raise ValueError("SMTP_SECURITY must be starttls or tls when SMTP_USER is set")
+        return self
 
     @field_validator("jwt_secret")
     @classmethod

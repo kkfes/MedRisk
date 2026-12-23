@@ -159,8 +159,13 @@ export interface UserAccount {
   email: string;
   /** `admin` opens the administration page (FR-08). */
   role?: 'user' | 'admin';
+  /** A code sent to the address was entered: results can be sent there (FR-15). */
+  email_confirmed?: boolean;
   created_at: string;
 }
+
+/** The languages of the letters. */
+export type LetterLanguage = 'en' | 'ru';
 
 /** The answer to a successful sign-in or registration (FR-05, NFR-03). */
 export interface AuthSession {

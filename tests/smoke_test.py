@@ -1,7 +1,12 @@
-"""Walk through a running system: python tests/smoke_test.py http://localhost:8080"""
+"""Walk through a running system: python tests/smoke_test.py http://localhost:8080
+
+A second address, http://localhost:8025, is the test mailbox: then the letters are checked too.
+"""
 
 import json
+import re
 import sys
+import time
 import urllib.request
 from uuid import uuid4
 
@@ -23,7 +28,24 @@ def call(method: str, url: str, body: dict | None = None, token: str = ""):
     return json.loads(content) if content else None
 
 
-def main(base: str) -> None:
+def letter_text(mailbox: str, to: str, subject: str) -> str:
+    for _ in range(20):
+        for letter in call("GET", f"{mailbox}/api/v1/messages")["messages"]:
+            if letter["To"][0]["Address"] == to and letter["Subject"] == subject:
+                return call("GET", f"{mailbox}/api/v1/message/{letter['ID']}")["Text"]
+        time.sleep(0.5)
+    raise AssertionError(f"No letter: {subject}")
+
+
+def check_letters(api: str, mailbox: str, email: str, assessment_id: str) -> None:
+    call("POST", f"{api}/auth/code", {"email": email})
+    code = re.search(r"\b\d{6}\b", letter_text(mailbox, email, "Your MedRisk code"))[0]
+    token = call("POST", f"{api}/auth/code/login", {"email": email, "code": code})["access_token"]
+    call("POST", f"{api}/assessments/{assessment_id}/email", {"language": "en"}, token)
+    assert "Cardiovascular disease" in letter_text(mailbox, email, "Your MedRisk result")
+
+
+def main(base: str, mailbox: str = "") -> None:
     with urllib.request.urlopen(base, timeout=10) as page:
         assert b"MedRisk" in page.read()
     api = f"{base}/api/v1"
@@ -33,9 +55,11 @@ def main(base: str) -> None:
     assert {risk["target"] for risk in created["risks"]} == {"cvd", "t2d", "ckd", "fld"}
     assert [row["id"] for row in call("GET", f"{api}/assessments", token=token)] == [created["id"]]
     assert call("GET", f"{api}/assessments/{created['id']}", token=token) == created
+    if mailbox:
+        check_letters(api, mailbox, account["email"], created["id"])
     call("DELETE", f"{api}/account", token=token)
     print("The system works")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1].rstrip("/"))
+    main(*(address.rstrip("/") for address in sys.argv[1:]))
