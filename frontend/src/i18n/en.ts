@@ -1,3 +1,4 @@
+import { advice } from './advice'
 import { labs } from './labs'
 
 /**
@@ -9,6 +10,7 @@ import { labs } from './labs'
  */
 export const en = {
   ...labs,
+  ...advice,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
@@ -150,8 +152,8 @@ export const en = {
     'do not know.',
   'home.step_read': 'Read your report',
   'home.step_read_text':
-    'You see the overall picture, the risk of each disease and the answers that influenced it ' +
-    'most.',
+    'You see the risk of each disease, the answers that influenced it most, and what you can ' +
+    'change, which tests to ask about and which doctor to see.',
   'home.step_follow': 'Follow the change',
   'home.step_follow_text':
     'With an account every result is saved, and a chart shows how your risk moves.',
@@ -166,7 +168,7 @@ export const en = {
   'home.cannot_diagnosis':
     'It does not diagnose. A risk estimate is a probability, not a conclusion about your health.',
   'home.cannot_treatment':
-    'It does not prescribe treatment or medicines. The tips next to lab results are general.',
+    'It does not prescribe treatment or medicines. Its recommendations are general.',
   'home.cannot_help':
     'It shows where to seek help: with a family doctor, a therapist or an emergency service.',
 
@@ -290,9 +292,6 @@ export const en = {
   'report.factor_increases': 'increases your risk',
   'report.factor_decreases': 'decreases your risk',
   'report.factor_share': '{share} % of the largest contribution in this estimate',
-  'report.help_title': 'Who can help you interpret this result',
-  'report.help_physician':
-    'Start with a primary-care physician (therapist / GP / family doctor).',
   'report.help_diagnosed':
     'If you already have a diagnosis (for example hypertension or diabetes), mention it — ' +
     'the estimate does not replace it.',
@@ -303,7 +302,8 @@ export const en = {
   'report.cannot_diagnosis':
     'It does not diagnose. The numbers are probabilities, not a conclusion about your health.',
   'report.cannot_treatment':
-    'It does not tell you what to change, how to change it or which medicine to take.',
+    'It does not prescribe treatment or medicines. Its recommendations are general and do not ' +
+    'replace the advice of a doctor who knows you.',
   'report.new_assessment': 'Make another assessment',
   'report.history': 'Open the history',
   'report.model_version': 'Model version',

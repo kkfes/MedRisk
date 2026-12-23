@@ -1,9 +1,11 @@
+import { adviceRu } from './advice.ru'
 import type { TranslationKey } from './en'
 import { labsRu } from './labs.ru'
 
 /** Russian translation table (FR-12), with the keys of `en.ts` in the same order. */
 export const ru: Record<TranslationKey, string> = {
   ...labsRu,
+  ...adviceRu,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
@@ -145,8 +147,8 @@ export const ru: Record<TranslationKey, string> = {
     'пропустить.',
   'home.step_read': 'Прочитайте отчёт',
   'home.step_read_text':
-    'Вы увидите общую картину, риск каждого заболевания и ответы, которые повлияли сильнее ' +
-    'всего.',
+    'Вы увидите риск каждого заболевания, ответы, которые повлияли сильнее всего, и советы: что ' +
+    'изменить, что проверить и к какому врачу идти.',
   'home.step_follow': 'Следите за изменениями',
   'home.step_follow_text':
     'С аккаунтом каждый результат сохраняется, а график показывает, как меняется риск.',
@@ -160,7 +162,7 @@ export const ru: Record<TranslationKey, string> = {
   'home.cannot_diagnosis':
     'Он не ставит диагноз. Оценка риска показывает вероятность, а не заключение о вашем здоровье.',
   'home.cannot_treatment':
-    'Он не назначает лечение и лекарства. Советы рядом с анализами носят общий характер.',
+    'Он не назначает лечение и лекарства. Его рекомендации носят общий характер.',
   'home.cannot_help':
     'Он подсказывает, куда обратиться: к семейному врачу, терапевту или в скорую помощь.',
 
@@ -279,8 +281,6 @@ export const ru: Record<TranslationKey, string> = {
   'report.factor_increases': 'повышает риск',
   'report.factor_decreases': 'снижает риск',
   'report.factor_share': '{share} % от самого большого вклада в этой оценке',
-  'report.help_title': 'Кто поможет разобраться в результате',
-  'report.help_physician': 'Начните с терапевта или семейного врача.',
   'report.help_diagnosed':
     'Если у вас уже есть диагноз, например гипертония или диабет, скажите о нём врачу: оценка ' +
     'его не заменяет.',
@@ -290,7 +290,8 @@ export const ru: Record<TranslationKey, string> = {
   'report.cannot_diagnosis':
     'Он не ставит диагноз. Числа показывают вероятность, а не заключение о вашем здоровье.',
   'report.cannot_treatment':
-    'Он не говорит, что и как менять в жизни и какие лекарства принимать.',
+    'Он не назначает лечение и лекарства. Его рекомендации общие и не заменяют совет врача, ' +
+    'который вас знает.',
   'report.new_assessment': 'Пройти оценку ещё раз',
   'report.history': 'Открыть историю',
   'report.model_version': 'Версия модели',

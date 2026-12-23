@@ -14,6 +14,7 @@ from app.schemas import (
     RiskEstimate,
     RiskSummary,
 )
+from app.services.recommendations import recommend
 
 
 def model_version_row(session: Session, bundle: ModelBundle, target: str) -> ModelVersion:
@@ -107,21 +108,23 @@ def to_result(row: Assessment) -> AssessmentResult:
         ((factor, result.target) for result in row.results for factor in result.factors),
         key=lambda pair: pair[0].rank,
     )
+    answers = AssessmentInput(**row.questionnaire)
+    risks = [
+        RiskEstimate(
+            target=r.target,
+            probability=r.probability,
+            category=r.category,
+            summary=r.summary,
+            horizon_years=None,
+            warnings=r.warnings,
+        )
+        for r in row.results
+    ]
     return AssessmentResult(
         id=row.id,
         created_at=row.created_at,
         model_version=row.results[0].model_version.version,
-        risks=[
-            RiskEstimate(
-                target=r.target,
-                probability=r.probability,
-                category=r.category,
-                summary=r.summary,
-                horizon_years=None,
-                warnings=r.warnings,
-            )
-            for r in row.results
-        ],
+        risks=risks,
         factors=[
             FactorContribution(
                 target=target,
@@ -132,8 +135,10 @@ def to_result(row: Assessment) -> AssessmentResult:
             )
             for factor, target in factors
         ],
+        # Not stored: an old record gets the advice of the current rules.
+        recommendations=recommend(answers, risks),
         disclaimer=row.disclaimer,
-        input=AssessmentInput(**row.questionnaire),
+        input=answers,
         unused_inputs=row.unused_inputs,
         imputed_inputs=row.imputed_inputs,
     )

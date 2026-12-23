@@ -202,13 +202,51 @@ describe('the risk report', () => {
     renderReport()
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Who can help you interpret this result' })).toBeInTheDocument(),
+      expect(screen.getByRole('heading', { name: 'Which doctor to see' })).toBeInTheDocument(),
     )
     expect(
       screen.getByText(
         'It does not diagnose. The numbers are probabilities, not a conclusion about your health.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('shows the recommendations in their groups, with the numbers of the person (FR-16)', async () => {
+    renderReport({
+      ...RESULT,
+      input: { ...RESULT.input, weight_kg: 80 },
+      recommendations: [
+        { id: 'pressure_urgent', group: 'today' },
+        { id: 'lose_weight', group: 'change' },
+        { id: 'check_kidneys', group: 'tests' },
+        { id: 'raised_estimates', group: 'doctor' },
+      ],
+    })
+
+    const card = (name: string) =>
+      within(screen.getByRole('heading', { name }).parentElement as HTMLElement)
+    await screen.findByRole('heading', { name: 'What you can do' })
+    expect(card('Contact a doctor today').getByText(/contact a doctor today/)).toBeInTheDocument()
+    expect(
+      card('What you can change yourself').getByText(/index is 29\.4, .* about 4 kg/),
+    ).toBeInTheDocument()
+    expect(card('Which tests to ask about').getByText('Check your kidneys')).toBeInTheDocument()
+    expect(
+      card('Which doctor to see').getByText(/specialist: endocrinologist \(blood sugar\)\./),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/in Kazakhstan 103/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Kidneys: KDIGO/ })).toBeInTheDocument()
+  })
+
+  it('leaves out a recommendation it does not know, and empty groups', async () => {
+    renderReport({
+      ...RESULT,
+      recommendations: [{ id: 'from_a_newer_server' as 'eat_well', group: 'change' }],
+    })
+
+    expect(await screen.findByRole('heading', { name: 'Which doctor to see' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'What you can change yourself' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Contact a doctor today' })).toBeNull()
   })
 
   it('shows an error when the assessment cannot be loaded', async () => {

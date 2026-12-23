@@ -1024,6 +1024,14 @@
             "type": "array",
             "title": "Factors"
           },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "type": "array",
+            "title": "Recommendations",
+            "description": "General advice that follows from the answers, not from the factors."
+          },
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer"
@@ -1055,6 +1063,7 @@
           "model_version",
           "risks",
           "factors",
+          "recommendations",
           "disclaimer",
           "input",
           "unused_inputs",
@@ -1299,6 +1308,56 @@
           "metrics"
         ],
         "title": "ModelInfo"
+      },
+      "Recommendation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "pressure_urgent",
+              "glucose_urgent",
+              "glucose_very_low",
+              "quit_smoking",
+              "move_more",
+              "lose_weight",
+              "less_salt",
+              "eat_well",
+              "measure_pressure",
+              "diabetes_checks",
+              "check_glucose",
+              "glucose_raised",
+              "lipids_outside",
+              "check_lipids",
+              "check_kidneys",
+              "check_liver",
+              "pressure_high",
+              "pressure_low",
+              "glucose_high",
+              "glucose_low",
+              "underweight",
+              "raised_estimates",
+              "routine_visit"
+            ],
+            "title": "Id"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "today",
+              "change",
+              "tests",
+              "doctor"
+            ],
+            "title": "Group",
+            "description": "Contact a doctor today, what to change, which tests, which doctor."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group"
+        ],
+        "title": "Recommendation"
       },
       "Registration": {
         "properties": {

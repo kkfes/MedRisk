@@ -27,6 +27,7 @@ Every **Must** requirement has a verifiable acceptance criterion that maps to a 
 | FR-13 | The system shall provide an authenticated REST API documented by an OpenAPI 3 spec that is kept in sync with the implementation | **M** | OpenAPI spec is committed; CI check (schemathesis or openapi-diff) reports zero breaking changes vs. the committed spec |
 | FR-14 | The system shall read blood test results from a text PDF of a laboratory (Russian or English) or typed by hand, compare each with its normal range and give general, non-prescriptive advice for values outside it. The file and the values stay in the browser until the user takes them into the questionnaire (added on 23 December 2026, supervisor confirmation pending) | **S** | The example report yields its 20 numeric values with their printed ranges; unclear values are listed and not guessed; a numeric result of an unknown test is shown with the name and range of the report; every value outside the range has an explanation and a next step; far-off values ask the user to contact a doctor the same day. Verified by the tests in `frontend/src/test/labs.test.tsx` |
 | FR-15 | The system shall send e-mail in the language of the site: a one-time code as a second way to sign in, and the result of a stored assessment at the request of its owner. A result goes only to the address of the account and only after a code confirmed it (added on 23 December 2026, supervisor confirmation pending) | **S** | A code works once, for 10 minutes and five tries; the answer for an unknown address is the same; a result is refused with 409 for an unconfirmed address and with 404 for a record of another user. Verified by `tests/integration/test_letters.py` and, with a test mailbox, by `tests/smoke_test.py` |
+| FR-16 | The report shall give general recommendations that follow from the answers and from published guidelines: what the user can change, which tests to ask a doctor about, which doctor to see, and which values should not wait. They name no medicine and no diagnosis, are not derived from the factor contributions (a contribution does not prove a cause), and list their sources (added on 23 December 2026 at the request of the team lead, supervisor confirmation pending) | **S** | Every rule and its limit is covered by `tests/unit/test_recommendations.py`; every recommendation has a text in both languages on the site and in the letter; a systolic pressure of 180 mmHg or more asks the user to contact a doctor the same day |
 
 ## 2. Non-functional requirements
 
@@ -47,7 +48,7 @@ Every **Must** requirement has a verifiable acceptance criterion that maps to a 
 
 ## 3. Out-of-scope requirements (explicitly not required in v1)
 
-Diagnosis or triage; treatment recommendations (the advice of FR-14 names no treatment); EHR integration; native mobile apps;
+Diagnosis or triage; treatment recommendations (the general advice of FR-14 and FR-16 names no medicine and no treatment); EHR integration; native mobile apps;
 regulatory certification; real patient data; LLM chatbot (see scope,
 [project proposal §7](../proposal/project-proposal.md)).
 

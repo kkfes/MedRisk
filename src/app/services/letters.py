@@ -25,7 +25,9 @@ TEXTS = {
         "result_subject": "Your MedRisk result",
         "result_title": "Your result of {date}",
         "factors": "What influenced the estimates most",
-        "open": "Open the full report",
+        "today": "Contact a doctor today",
+        "advice": "What you can do",
+        "open": "Open the report with the details",
         "result_ignore": "You received this letter because your MedRisk account requested it.",
         "disclaimer": DISCLAIMER,
     },
@@ -38,7 +40,9 @@ TEXTS = {
         "result_subject": "Ваш результат MedRisk",
         "result_title": "Ваш результат от {date}",
         "factors": "Что сильнее всего повлияло на оценки",
-        "open": "Открыть полный отчёт",
+        "today": "Свяжитесь с врачом сегодня",
+        "advice": "Что можно сделать",
+        "open": "Открыть отчёт с подробностями",
         "result_ignore": "Письмо отправлено по запросу из вашего аккаунта MedRisk.",
         "disclaimer": (
             "Это статистическая оценка из учебного исследовательского проекта, а не диагноз и не "
@@ -97,6 +101,59 @@ FACTORS_RU = {
     "Physical activity": "физическая активность",
 }
 FACTORS_SHOWN = 3
+# The headings of the site (frontend/src/i18n/advice.ts); the explanations are in the report.
+RECOMMENDATIONS = {
+    "en": {
+        "pressure_urgent": "Your upper blood pressure is 180 or more",
+        "glucose_urgent": "Your blood sugar is far above the normal range",
+        "glucose_very_low": "Your blood sugar is far below the normal range",
+        "quit_smoking": "Stop smoking",
+        "move_more": "Move more",
+        "lose_weight": "Lose some weight",
+        "less_salt": "Eat less salt and watch your blood pressure",
+        "eat_well": "Choose food that protects the heart, the vessels and the liver",
+        "measure_pressure": "Measure your blood pressure",
+        "diabetes_checks": "Do not miss the regular diabetes checks",
+        "check_glucose": "Check your blood sugar",
+        "glucose_raised": "Repeat the blood sugar test and ask about HbA1c",
+        "lipids_outside": "Show your cholesterol to a doctor",
+        "check_lipids": "Check your cholesterol",
+        "check_kidneys": "Check your kidneys",
+        "check_liver": "Check your liver",
+        "pressure_high": "Show your blood pressure to a doctor in the coming weeks",
+        "pressure_low": "Your blood pressure is low",
+        "glucose_high": "See a doctor about your blood sugar in the coming days",
+        "glucose_low": "Tell a doctor about the low blood sugar",
+        "underweight": "Your weight is low for your height",
+        "raised_estimates": "Discuss the raised estimates with a family doctor",
+        "routine_visit": "Show the report at your next routine visit",
+    },
+    "ru": {
+        "pressure_urgent": "Верхнее давление 180 или выше",
+        "glucose_urgent": "Сахар в крови намного выше нормы",
+        "glucose_very_low": "Сахар в крови намного ниже нормы",
+        "quit_smoking": "Бросьте курить",
+        "move_more": "Больше двигайтесь",
+        "lose_weight": "Немного снизьте вес",
+        "less_salt": "Ешьте меньше соли и следите за давлением",
+        "eat_well": "Выбирайте еду, полезную для сердца, сосудов и печени",
+        "measure_pressure": "Измерьте давление",
+        "diabetes_checks": "Не пропускайте плановые проверки при диабете",
+        "check_glucose": "Проверьте сахар в крови",
+        "glucose_raised": "Повторите анализ на сахар и спросите о гликированном гемоглобине",
+        "lipids_outside": "Покажите врачу результат по холестерину",
+        "check_lipids": "Проверьте холестерин",
+        "check_kidneys": "Проверьте почки",
+        "check_liver": "Проверьте печень",
+        "pressure_high": "Покажите давление врачу в ближайшие недели",
+        "pressure_low": "У вас низкое давление",
+        "glucose_high": "Обратитесь к врачу из-за сахара в крови в ближайшие дни",
+        "glucose_low": "Расскажите врачу о низком сахаре",
+        "underweight": "Ваш вес мал для вашего роста",
+        "raised_estimates": "Обсудите повышенные оценки с терапевтом",
+        "routine_visit": "Покажите отчёт на следующем плановом приёме",
+    },
+}
 
 
 def code_letter(code: str, language: Language) -> Letter:
@@ -135,10 +192,12 @@ def result_letter(result: AssessmentResult, language: Language, settings: Settin
             f'font-size:26px;font-weight:700;color:#0b2a33;white-space:nowrap">{escape(value)}'
             "</td></tr>"
         )
+    advice, advice_text = advice_parts(result, language)
     body = (
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
         f'style="margin:0 0 20px">{rows}</table>'
         + paragraph(f"{texts['factors']}: {factors}.")
+        + advice
         + f'<p style="margin:0 0 24px"><a href="{escape(link)}" style="display:inline-block;'
         "padding:12px 22px;border-radius:24px;background:#0a7668;color:#ffffff;"
         f'font-weight:600;text-decoration:none">{escape(texts["open"])}</a></p>'
@@ -150,12 +209,35 @@ def result_letter(result: AssessmentResult, language: Language, settings: Settin
             title,
             "\n".join(lines),
             f"{texts['factors']}: {factors}.",
+            *advice_text,
             f"{texts['open']}: {link}",
             texts["disclaimer"],
             texts["result_ignore"],
         )
     )
     return Letter(texts["result_subject"], text, page(title, body, language))
+
+
+def advice_parts(result: AssessmentResult, language: Language) -> tuple[str, list[str]]:
+    """The headings of the recommendations as HTML and as text, the urgent ones apart."""
+    html, text = "", []
+    for heading, urgent in (("today", True), ("advice", False)):
+        names = [
+            RECOMMENDATIONS[language][item.id]
+            for item in result.recommendations
+            if (item.group == "today") == urgent
+        ]
+        if not names:
+            continue
+        title = TEXTS[language][heading]
+        color = COLORS["very_high"][0] if urgent else "#0b2a33"
+        items = "".join(f'<li style="margin:0 0 6px">{escape(name)}</li>' for name in names)
+        html += (
+            f'<h2 style="margin:0 0 8px;font-size:18px;color:{color}">{escape(title)}</h2>'
+            f'<ul style="margin:0 0 20px;padding-left:20px">{items}</ul>'
+        )
+        text.append("\n".join([f"{title}:", *(f"- {name}" for name in names)]))
+    return html, text
 
 
 def main_factors(result: AssessmentResult, language: Language) -> list[str]:

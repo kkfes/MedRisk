@@ -18,6 +18,31 @@ Target = Literal["cvd", "t2d", "ckd", "fld"]
 Category = Literal["low", "moderate", "high", "very_high"]
 YesNo = Literal["yes", "no"]
 Language = Literal["en", "ru"]
+RecommendationId = Literal[
+    "pressure_urgent",
+    "glucose_urgent",
+    "glucose_very_low",
+    "quit_smoking",
+    "move_more",
+    "lose_weight",
+    "less_salt",
+    "eat_well",
+    "measure_pressure",
+    "diabetes_checks",
+    "check_glucose",
+    "glucose_raised",
+    "lipids_outside",
+    "check_lipids",
+    "check_kidneys",
+    "check_liver",
+    "pressure_high",
+    "pressure_low",
+    "glucose_high",
+    "glucose_low",
+    "underweight",
+    "raised_estimates",
+    "routine_visit",
+]
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
@@ -72,6 +97,13 @@ class FactorContribution(BaseModel):
     detail: str = Field(description="Why the factor counts, compared with the study average.")
 
 
+class Recommendation(BaseModel):
+    id: RecommendationId
+    group: Literal["today", "change", "tests", "doctor"] = Field(
+        description="Contact a doctor today, what to change, which tests, which doctor."
+    )
+
+
 class AssessmentResult(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
@@ -80,6 +112,9 @@ class AssessmentResult(BaseModel):
     model_version: str
     risks: list[RiskEstimate]
     factors: list[FactorContribution]
+    recommendations: list[Recommendation] = Field(
+        description="General advice that follows from the answers, not from the factors."
+    )
     disclaimer: str
     input: AssessmentInput
     unused_inputs: list[str] = Field(description="Answers that did not influence the estimates.")

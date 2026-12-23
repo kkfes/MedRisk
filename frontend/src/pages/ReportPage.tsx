@@ -1,12 +1,9 @@
 import {
   CircleAlert,
-  ClipboardPlus,
-  FileText,
   History,
   Info,
   PillBottle,
   Printer,
-  Stethoscope,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
@@ -15,6 +12,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, RiskEstimate } from '../api/types'
 import { useSession } from '../auth/SessionContext'
+import { Recommendations } from '../components/Recommendations'
 import { SendButton, SendStatus } from '../components/SendResult'
 import { useSendResult } from '../components/useSendResult'
 import { QUESTION_ICONS, factorIcon } from '../components/icons'
@@ -40,7 +38,8 @@ import { usePageTitle } from './usePageTitle'
  * The screen shows, for **every** risk: the numeric value, the category with its
  * symbol and text label, the plain-language summary of the API and the
  * disclaimer. Below that, the factors are listed with their direction and their
- * magnitude, sorted by the size of their contribution.
+ * magnitude, sorted by the size of their contribution. Between them stand the
+ * general recommendations (FR-16).
  */
 export function ReportPage() {
   const api = useApi()
@@ -122,6 +121,8 @@ export function ReportPage() {
         </div>
       </section>
 
+      <Recommendations result={result} />
+
       <section className="section" aria-labelledby="factors-title">
         <h2 id="factors-title">{t('report.factors_title')}</h2>
         <p>{t('report.factors_intro')}</p>
@@ -156,38 +157,19 @@ export function ReportPage() {
         </dl>
       </section>
 
-      <div className="columns section">
-        <section className="card" aria-labelledby="help-title">
-          <h2 id="help-title">{t('report.help_title')}</h2>
-          <ul className="icon-list">
-            <li>
-              <Stethoscope aria-hidden="true" />
-              <span>{t('report.help_physician')}</span>
-            </li>
-            <li>
-              <ClipboardPlus aria-hidden="true" />
-              <span>{t('report.help_diagnosed')}</span>
-            </li>
-            <li>
-              <FileText aria-hidden="true" />
-              <span>{t('report.help_take_page')}</span>
-            </li>
-          </ul>
-        </section>
-        <section className="card" aria-labelledby="cannot-title">
-          <h2 id="cannot-title">{t('report.cannot_title')}</h2>
-          <ul className="icon-list">
-            <li>
-              <CircleAlert aria-hidden="true" />
-              <span>{t('report.cannot_diagnosis')}</span>
-            </li>
-            <li>
-              <PillBottle aria-hidden="true" />
-              <span>{t('report.cannot_treatment')}</span>
-            </li>
-          </ul>
-        </section>
-      </div>
+      <section className="card section" aria-labelledby="cannot-title">
+        <h2 id="cannot-title">{t('report.cannot_title')}</h2>
+        <ul className="icon-list">
+          <li>
+            <CircleAlert aria-hidden="true" />
+            <span>{t('report.cannot_diagnosis')}</span>
+          </li>
+          <li>
+            <PillBottle aria-hidden="true" />
+            <span>{t('report.cannot_treatment')}</span>
+          </li>
+        </ul>
+      </section>
 
       <p className="actions">
         <Link className="btn" to="/assessment">

@@ -44,6 +44,7 @@ Note the `«include»`-style dependency: *view risk report* always follows *calc
 | API layer (FastAPI) | Routing, validation (Pydantic), auth middleware, OpenAPI | FR-01, FR-05, FR-13, NFR-03 |
 | Risk service | Orchestrates inference + explanation for one assessment | FR-02, FR-04 |
 | Explanation service | SHAP attribution → ranked factors + text templates | FR-04, NFR-06 |
+| Recommendation service | Chooses general advice by the answers and published limits; the texts are in the site and the letters | FR-16 |
 | History service | Persist/read assessments, trends, deletion | FR-06, FR-07, NFR-04 |
 | Auth service | Registration, login, JWT, password hashing, limit of failed sign-ins | FR-05, NFR-03 |
 | Mail service | One-time codes and results by e-mail over SMTP; a test mailbox (Mailpit) in Docker | FR-15 |

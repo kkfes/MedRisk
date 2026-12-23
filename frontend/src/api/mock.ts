@@ -13,6 +13,7 @@ import type {
   Credentials,
   FactorContribution,
   ModelInfo,
+  Recommendation,
   RiskCategory,
   RiskEstimate,
   RiskTarget,
@@ -51,6 +52,14 @@ const EXAMPLE_FACTORS: FactorContribution[] = [
   { name: 'Example factor: family history', direction: 'increases', contribution: 0.12 },
   { name: 'Example factor: physical activity', direction: 'decreases', contribution: 0.08 },
   { name: 'Example factor: smoking status', direction: 'increases', contribution: 0.06 },
+]
+
+/** Fixed like everything else here, so only advice that is true for every adult. */
+const EXAMPLE_RECOMMENDATIONS: Recommendation[] = [
+  { id: 'eat_well', group: 'change' },
+  { id: 'check_glucose', group: 'tests' },
+  { id: 'check_lipids', group: 'tests' },
+  { id: 'raised_estimates', group: 'doctor' },
 ]
 
 const EXAMPLE_INPUT: AssessmentInput = {
@@ -96,6 +105,7 @@ function exampleResult(
     model_version: 'mock-illustrative-1.0',
     risks,
     factors: EXAMPLE_FACTORS,
+    recommendations: EXAMPLE_RECOMMENDATIONS,
     disclaimer: MOCK_DISCLAIMER,
     input,
   }

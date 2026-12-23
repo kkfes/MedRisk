@@ -197,8 +197,8 @@ def send(client):
 @pytest.mark.parametrize(
     ("language", "words"),
     [
-        ("en", ["Cardiovascular disease", "Type 2 diabetes", "not a diagnosis"]),
-        ("ru", ["Болезни сердца и сосудов", "Диабет 2 типа", "не диагноз"]),
+        ("en", ["Cardiovascular disease", "Type 2 diabetes", "Move more", "not a diagnosis"]),
+        ("ru", ["Болезни сердца и сосудов", "Диабет 2 типа", "Больше двигайтесь", "не диагноз"]),
     ],
 )
 def test_a_result_is_sent_to_the_confirmed_address(confirmed, send, mailbox, language, words):
