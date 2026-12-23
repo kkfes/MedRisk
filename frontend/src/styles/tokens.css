@@ -21,75 +21,87 @@
  *      The measured ratios are tabulated in docs/design/design-system.md §2.
  *   3. Risk levels are never encoded by colour alone: each level always ships
  *      with a text label and a symbol (see the --risk-* tokens below).
- *   4. The prototype in /prototype uses the same values (aligned in DIP-8), so the
- *      mockups and the product do not drift apart.
+ *   4. The static prototype in /prototype keeps the first palette (DIP-8). It is a
+ *      record of the early stage and no longer follows this file.
  * ========================================================================== */
 
 :root {
   /* ---------------------------------------------------------------- colour */
-  /* Brand — the teal used for primary actions, links and focus. */
-  --color-primary: #0a6b56;
-  --color-primary-hover: #07503f;
-  --color-primary-active: #053e31;
-  --color-primary-subtle: #e3f4f0;
-  --color-primary-ring: #0a6b56;
+/* Brand — the teal used for primary actions, links and focus. */
+  --color-primary: #0a7668;
+  --color-primary-hover: #075e53;
+  --color-primary-active: #05483f;
+  --color-primary-subtle: #dcf5ee;
+  --color-primary-ring: #0a7668;
+
+  /* The two risks and the lab results keep their colour on every page. */
+  --color-heart: #c22f4e;
+  --color-heart-subtle: #fde6eb;
+  --color-sugar: #1763ab;
+  --color-sugar-subtle: #ddedfc;
 
   /* Surfaces */
-  --color-bg: #f4f7f6;
+  --color-bg: #f3f9fa;
   --color-surface: #ffffff;
-  --color-surface-muted: #eef2f1;
-  --color-border: #d8e3e0;
-  --color-border-strong: #6d8880;
+  --color-surface-muted: #e9f2f4;
+  --color-border: #d9e6ea;
+  --color-border-strong: #67828c;
+
+  /* The gradient from mint to sky behind the pages and on the accents. */
+  --color-mint: #c4f3e2;
+  --color-sky: #cbe4fd;
+  --gradient-accent: linear-gradient(120deg, var(--color-mint), var(--color-sky));
 
   /* Text */
-  --color-text: #15211f;
-  --color-text-muted: #4d5f5b;
-  --color-text-heading: #07503f;
+  --color-text: #17292f;
+  --color-text-muted: #49616b;
+  --color-text-heading: #0b2a33;
   --color-text-inverse: #ffffff;
-
-  /* Deep surface — the opening of the start page. Text on it is 9.4:1 and 7.4:1. */
-  --color-surface-deep: #07503f;
-  --color-text-on-deep: #ffffff;
-  --color-text-on-deep-muted: #cfe6df;
 
   /* Feedback */
   --color-success: #0b5c3c;
-  --color-success-subtle: #e3f5ec;
+  --color-success-subtle: #e0f6ea;
   --color-warning: #7a5200;
   --color-warning-subtle: #fdf1d6;
   --color-danger: #8c1f1f;
   --color-danger-hover: #6f1717;
-  --color-danger-subtle: #fbe0e0;
+  --color-danger-subtle: #fde4e4;
   --color-note: #5f5010;
-  --color-note-subtle: #fffbe6;
+  --color-note-subtle: #fff7d6;
 
   /* Risk levels — text colour on the matching subtle background. */
   --color-risk-low: #0b5c3c;
-  --color-risk-low-subtle: #e3f5ec;
+  --color-risk-low-subtle: #e0f6ea;
   --color-risk-moderate: #7a5200;
   --color-risk-moderate-subtle: #fdf1d6;
   --color-risk-high: #8a3b00;
   --color-risk-high-subtle: #fde8dc;
   --color-risk-very-high: #8c1f1f;
-  --color-risk-very-high-subtle: #fbe0e0;
+  --color-risk-very-high-subtle: #fde4e4;
+
+  /* The filled part of a circle or a bar, at least 3:1 on the surface. */
+  --color-fill-low: #12936a;
+  --color-fill-moderate: #b27a00;
+  --color-fill-high: #d95d0e;
+  --color-fill-very-high: #d2334b;
 
   /* Chart */
-  --color-chart-grid: #d8e3e0;
-  --color-chart-series-1: #07503f;
-  --color-chart-series-2: #8a3b00;
+  --color-chart-grid: #d9e6ea;
+  --color-chart-series-1: var(--color-heart);
+  --color-chart-series-2: var(--color-sugar);
 
   /* ----------------------------------------------------------- typography */
-  --font-family-base: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-base: "Onest Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-mono: "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
 
-  --font-size-xs: 0.78rem;   /* 12.5 px — uppercase table headers          */
+  --font-size-xs: 0.78rem;   /* 12.5 px — the smallest labels              */
   --font-size-sm: 0.84rem;   /* 13.4 px — hints, captions                   */
   --font-size-md: 0.92rem;   /* 14.7 px — labels, secondary body           */
   --font-size-base: 1rem;    /* 16.0 px — body text                         */
-  --font-size-lg: 1.2rem;    /* 19.2 px — section headings                  */
-  --font-size-xl: 1.75rem;   /* 28.0 px — page titles                       */
-  --font-size-2xl: 2.6rem;   /* 41.6 px — the risk number                   */
-  --font-size-3xl: clamp(2rem, 1.35rem + 2.6vw, 3.2rem); /* start page headline */
+  --font-size-lg: 1.15rem;   /* 18.4 px — card headings, lead text          */
+  --font-size-xl: clamp(1.4rem, 1.25rem + 0.7vw, 1.75rem); /* section headings, questions */
+  --font-size-2xl: clamp(1.9rem, 1.5rem + 1.9vw, 2.75rem); /* page titles, the risk number */
+  --font-size-3xl: clamp(2.2rem, 1.5rem + 3vw, 3.6rem);    /* start page headline */
 
   --line-height-tight: 1.25;
   --line-height-base: 1.55;
@@ -118,14 +130,14 @@
   --space-16: 64px;
 
   /* -------------------------------------------------------------- radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
   --radius-full: 999px;
 
   /* -------------------------------------------------------------- shadow */
-  --shadow-sm: 0 1px 3px rgba(16, 42, 37, 0.08);
-  --shadow-md: 0 2px 10px rgba(16, 42, 37, 0.08);
+  --shadow-sm: 0 2px 8px rgba(18, 78, 96, 0.08);
+  --shadow-md: 0 1px 2px rgba(18, 78, 96, 0.05), 0 14px 36px -12px rgba(18, 78, 96, 0.16);
 
   /* -------------------------------------------------------------- border */
   --border-width: 1px;
@@ -138,24 +150,29 @@
 
   /* ------------------------------------------------------------ controls */
   --control-height-sm: 36px;
-  --control-height-md: 44px;
+  --control-height-md: 46px;
+  --control-height-lg: 56px;
   --control-padding-x: 22px;
   --control-padding-y: 11px;
   --input-padding-x: 12px;
   --input-padding-y: 10px;
 
   /* -------------------------------------------------------------- layout */
-  --layout-max-width: 1080px;
-  --layout-content-max-width: 980px;
-  --layout-form-max-width: 640px;
+  --layout-max-width: 1160px;
+  --layout-content-max-width: 1080px;
+  --layout-form-max-width: 620px;
   --layout-auth-max-width: 440px;
   --layout-gutter: 20px;
-  --layout-header-height: 56px;
+  --layout-header-height: 68px;
+  --layout-tab-bar-height: 68px;
 
   /* -------------------------------------------------------------- motion */
   --duration-fast: 120ms;
-  --duration-base: 200ms;
+  --duration-base: 220ms;
+  --duration-enter: 420ms;  /* a page or a question that opens */
+  --duration-fill: 1100ms;  /* a circle, a bar or a line that fills */
   --easing-standard: cubic-bezier(0.2, 0, 0.2, 1);
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ---------------------------------------------------------- breakpoints */
   --breakpoint-sm: 480px;

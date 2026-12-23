@@ -1,5 +1,5 @@
 import type { RiskCategory, RiskEstimate, RiskTarget } from '../api/types'
-import type { TranslationKey } from '../i18n'
+import { formatNumber, t, type TranslationKey } from '../i18n'
 
 /**
  * The formatting of the risk result (FR-03, FR-04).
@@ -43,16 +43,15 @@ export const DIRECTION_SYMBOLS = {
 export const RISK_TARGETS: RiskTarget[] = ['cvd', 't2d']
 
 /** The title of a risk target. */
-export const RISK_TARGET_TITLES: Record<RiskTarget, string> = {
-  cvd: 'Cardiovascular disease',
-  t2d: 'Type 2 diabetes',
+export function riskTargetTitle(target: RiskTarget): string {
+  return t(target === 'cvd' ? 'risk.cvd' : 'risk.t2d')
 }
 
 /** Formats a probability of 0…1 as a percentage with one decimal-free integer. */
 export function formatProbability(probability: number): string {
   const percent = probability * 100
   const rounded = Math.round(percent * 10) / 10
-  return `${rounded} %`
+  return `${formatNumber(rounded)} %`
 }
 
 /**

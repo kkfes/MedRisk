@@ -1,3 +1,4 @@
+import { ChartSpline } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
@@ -83,34 +84,35 @@ export function HistoryPage() {
         </p>
       ) : null}
 
-      <section className="section" aria-labelledby="trend-title">
+      <section className="card section" aria-labelledby="trend-title">
         <h2 id="trend-title">
           {t('history.trend_title')}
         </h2>
         <p>{t('history.trend_intro')}</p>
         {assessments === null ? (
-          <p>{t('history.loading')}</p>
+          <p className="loading">{t('history.loading')}</p>
         ) : (
           <TrendChart points={points} />
         )}
       </section>
 
-      <section className="section" aria-labelledby="list-title">
+      <section className="card section" aria-labelledby="list-title">
         <h2 id="list-title">
           {t('history.list_title')}
         </h2>
 
         {assessments === null ? (
-          <p>{t('history.loading')}</p>
+          <p className="loading">{t('history.loading')}</p>
         ) : assessments.length === 0 ? (
-          <>
+          <div className="empty">
+            <span className="icon-tile icon-tile--large" aria-hidden="true">
+              <ChartSpline />
+            </span>
             <p>{t('history.empty')}</p>
-            <p>
-              <Link className="btn" to="/assessment">
-                {t('history.start')}
-              </Link>
-            </p>
-          </>
+            <Link className="btn" to="/assessment">
+              {t('history.start')}
+            </Link>
+          </div>
         ) : (
           <table className="result-table history-table">
             <caption>{t('history.list_caption')}</caption>

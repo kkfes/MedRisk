@@ -4,6 +4,7 @@ import { App } from './App'
 import { createApi } from './api'
 import { SessionStore } from './auth/sessionStore'
 
+import '@fontsource-variable/onest/index.css'
 import './styles/tokens.css'
 import './styles/components.css'
 import './styles/app.css'

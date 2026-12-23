@@ -164,9 +164,13 @@ describe('the risk report', () => {
     renderReport()
 
     await waitFor(() => expect(screen.getByText('What you entered')).toBeInTheDocument())
-    expect(screen.getByRole('rowheader', { name: 'Age' })).toBeInTheDocument()
-    expect(screen.getByRole('rowheader', { name: 'Sex' })).toBeInTheDocument()
-    expect(screen.getByText('Female')).toBeInTheDocument()
+    const entered = screen.getAllByRole('term').map((term) => [
+      term.textContent,
+      term.nextElementSibling?.textContent,
+    ])
+    expect(entered).toHaveLength(12)
+    expect(entered).toContainEqual(['Age', '52 years'])
+    expect(entered).toContainEqual(['Sex', 'Female'])
     // The three optional measurements that were not answered.
     expect(screen.getAllByText('not answered')).toHaveLength(3)
   })

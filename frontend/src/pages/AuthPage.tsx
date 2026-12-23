@@ -1,3 +1,4 @@
+import { UserRound } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ApiError } from '../api'
@@ -71,6 +72,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="auth">
+      <span className="icon-tile icon-tile--large" aria-hidden="true">
+        <UserRound />
+      </span>
       <h1>{t(isLogin ? 'auth.login_title' : 'auth.register_title')}</h1>
       <p>{t(isLogin ? 'auth.login_intro' : 'auth.register_intro')}</p>
       {from && !notice ? <p className="notice">{t('auth.from_notice')}</p> : null}
@@ -150,7 +154,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
         {api.mode === 'mock' ? <p className="field__hint">{t('auth.demo_note')}</p> : null}
 
-        <button className="btn btn--block" type="submit" disabled={submitting}>
+        <button className="btn btn--block" type="submit" disabled={submitting} aria-busy={submitting}>
           {submitting
             ? t('auth.submitting')
             : t(isLogin ? 'auth.login_submit' : 'auth.register_submit')}

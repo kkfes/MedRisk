@@ -40,7 +40,7 @@ export function AccountPage() {
       ) : null}
 
       {session ? (
-        <dl className="definition-list">
+        <dl className="card definition-list">
           <dt>{t('account.email')}</dt>
           <dd>{session.user.email}</dd>
           <dt>{t('account.created')}</dt>
@@ -48,7 +48,7 @@ export function AccountPage() {
         </dl>
       ) : null}
 
-      <section className="section" aria-labelledby="account-title">
+      <section className="card section" aria-labelledby="account-title">
         <h2 id="account-title">{t('history.account_title')}</h2>
         <p>{t('history.account_intro')}</p>
         {confirming ? (

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { MedRiskApi } from './port'
 import type {
   AdminModel,
@@ -138,7 +139,7 @@ export class HttpMedRiskApi implements MedRiskApi {
         body: body === undefined ? undefined : JSON.stringify(body),
       })
     } catch (cause) {
-      throw new ApiError('The MedRisk service is not reachable. Please try again later.', 0, String(cause))
+      throw new ApiError(t('error.unreachable'), 0, String(cause))
     }
 
     if (response.status === 401 && token) {
@@ -157,27 +158,27 @@ export class HttpMedRiskApi implements MedRiskApi {
 
   private async readErrorMessage(response: Response): Promise<string> {
     if (response.status === 401) {
-      return 'Please sign in to see your assessments.'
+      return t('error.sign_in')
     }
     if (response.status === 403) {
-      return 'This action is not allowed for your account.'
+      return t('error.forbidden')
     }
     if (response.status === 404) {
-      return 'The requested record was not found.'
+      return t('error.not_found')
     }
     if (response.status === 422 || response.status === 400) {
-      return 'Some of the values were not accepted. Please check the highlighted fields.'
+      return t('error.invalid')
     }
     if (response.status === 429) {
       const minutes = Math.ceil(Number(response.headers.get('Retry-After')) / 60)
       return minutes > 0
-        ? `Too many attempts. Please try again in ${minutes} min.`
-        : 'Too many attempts. Please try again later.'
+        ? t('error.too_many_minutes', { minutes })
+        : t('error.too_many')
     }
     if (response.status >= 500) {
-      return 'The MedRisk service is temporarily unavailable. Please try again later.'
+      return t('error.unavailable')
     }
-    return `The request failed (HTTP ${response.status}).`
+    return t('error.other', { status: response.status })
   }
 
   private async readBody(response: Response): Promise<string> {

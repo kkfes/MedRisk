@@ -9,6 +9,7 @@ import {
   QUESTIONS,
   type ChoiceQuestion,
   type NumberQuestion,
+  type Question,
   type QuestionId,
   type QuestionnaireValues,
 } from './questions'
@@ -16,7 +17,7 @@ import {
 /** One validation problem of the form. */
 export interface FieldError {
   id: QuestionId
-  /** The message that is shown next to the field and in the error summary. */
+  /** The message that is shown under the field. */
   message: string
 }
 
@@ -59,7 +60,7 @@ function validateNumber(
         label,
         min: question.min,
         max: question.max,
-        unit: question.unit,
+        unit: t(question.unitKey),
       }),
     }
   }
@@ -83,6 +84,15 @@ function validateChoice(
     return { error: t('validation.choice_required', { label: t(question.labelKey) }) }
   }
   return { value }
+}
+
+/** The message about one answer, or `null` when it is valid. */
+export function validateAnswer(question: Question, rawValue: string): string | null {
+  const { error } =
+    question.kind === 'number'
+      ? validateNumber(question, rawValue)
+      : validateChoice(question, rawValue)
+  return error ?? null
 }
 
 /**
@@ -145,16 +155,4 @@ function toAssessmentInput(
   if (numbers.fasting_glucose !== undefined) input.fasting_glucose = numbers.fasting_glucose
 
   return input
-}
-
-/** Counts the questions that have an answer. */
-export function countAnswered(values: QuestionnaireValues): number {
-  return QUESTIONS.filter((question) => (values[question.id] ?? '').trim() !== '').length
-}
-
-/** Counts the required questions that have an answer. */
-export function countAnsweredRequired(values: QuestionnaireValues): number {
-  return QUESTIONS.filter(
-    (question) => question.required && (values[question.id] ?? '').trim() !== '',
-  ).length
 }

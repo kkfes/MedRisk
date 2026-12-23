@@ -123,7 +123,7 @@ function Series({
   const path = coordinates.map((entry) => `${entry.x},${entry.y}`).join(' ')
 
   return (
-    <g>
+    <g className="chart__series">
       <polyline className={`chart__line chart__line--${target}`} points={path} />
       {coordinates.map((entry) => (
         <circle
@@ -131,7 +131,7 @@ function Series({
           className={`chart__point chart__point--${target}`}
           cx={entry.x}
           cy={entry.y}
-          r="4"
+          r="5"
         />
       ))}
     </g>

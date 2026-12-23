@@ -1,72 +1,79 @@
+import { ArrowLeft, ArrowRight, FlaskConical } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useApi } from '../api/ApiContext'
+import { QUESTION_ICONS } from '../components/icons'
 import { t } from '../i18n'
 import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
 import {
-  OPTIONAL_QUESTIONS,
-  QUESTIONS,
-  REQUIRED_QUESTIONS,
+  SECTIONS,
   STEPS,
   type ChoiceQuestion,
   type NumberQuestion,
   type Question,
-  type QuestionId,
 } from '../questionnaire/questions'
-import {
-  countAnswered,
-  countAnsweredRequired,
-  validateQuestionnaire,
-  type FieldError,
-} from '../questionnaire/validation'
+import { validateAnswer, validateQuestionnaire } from '../questionnaire/validation'
 import { usePageTitle } from './usePageTitle'
+
+/** Long enough to see the chosen answer before the next question opens. */
+const ADVANCE_DELAY_MS = 260
 
 /**
  * The questionnaire (FR-01).
  *
- * The 12 questions of the prototype (DIP-8) in three steps: eight are required,
- * the four measurements of the last step are optional. A step is validated when
- * the user leaves it; the messages are linked to their field and the error
- * summary at the top of the step links to the invalid fields.
+ * The 12 questions of the prototype (DIP-8), one per screen: eight are required,
+ * the four measurements at the end are optional. An answer is checked when the
+ * person leaves its question, and the message is linked to the field.
  */
 export function QuestionnairePage() {
   const api = useApi()
   const navigate = useNavigate()
 
   const [{ values, step }, setDraft] = useDraft()
-  const [errors, setErrors] = useState<FieldError[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const [submitting, setSubmitting] = useState(false)
   const [apiError, setApiError] = useState<{ message: string; expired: boolean } | null>(null)
-  const [focusRequest, setFocusRequest] = useState<{ target: 'step' | 'summary' } | null>(null)
-  const summaryRef = useRef<HTMLDivElement>(null)
-  const stepTitleRef = useRef<HTMLHeadingElement>(null)
+  const [focusRequest, setFocusRequest] = useState<object | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const advanceTimer = useRef<number | undefined>(undefined)
   usePageTitle(t('questionnaire.title'))
 
-  const currentStep = STEPS[step]
-  const isLastStep = step === STEPS.length - 1
+  const question = STEPS[step]
+  const value = values[question.id]
+  const isLast = step === STEPS.length - 1
+  const section = SECTIONS.find(({ questions }) => questions.includes(question))
+  const Icon = QUESTION_ICONS[question.id]
 
-  // After a failed check the focus goes to the error summary, which links to
-  // every invalid field (the pattern of the GOV.UK error summary). After a
-  // change of the step it goes to the title of the new one.
+  // A new question or a message about the answer moves the focus to the field;
+  // a group of answers has none, so its title gets the focus.
   useEffect(() => {
     if (focusRequest) {
-      ;(focusRequest.target === 'summary' ? summaryRef : stepTitleRef).current?.focus()
+      formRef.current?.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
     }
   }, [focusRequest])
 
-  function setValue(id: QuestionId, value: string) {
-    // A message about the old value would contradict the new one.
-    setErrors((current) => current.filter((error) => error.id !== id))
-    setDraft((draft) => ({ ...draft, values: { ...draft.values, [id]: value } }))
+  useEffect(() => () => window.clearTimeout(advanceTimer.current), [])
+
+  function setValue(next: string) {
+    setError(null)
+    setDraft((draft) => ({ ...draft, values: { ...draft.values, [question.id]: next } }))
   }
 
-  function goToStep(next: number) {
-    setErrors([])
+  function goToStep(next: number, message: string | null = null) {
+    window.clearTimeout(advanceTimer.current)
+    setError(message)
     setApiError(null)
+    setDirection(next < step ? 'back' : 'forward')
     setDraft((draft) => ({ ...draft, step: next }))
-    setFocusRequest({ target: 'step' })
+    setFocusRequest({})
+  }
+
+  function chooseByPointer() {
+    window.clearTimeout(advanceTimer.current)
+    advanceTimer.current = window.setTimeout(() => goToStep(step + 1), ADVANCE_DELAY_MS)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -75,17 +82,24 @@ export function QuestionnairePage() {
       return
     }
 
-    const outcome = validateQuestionnaire(values)
-    const stepErrors = outcome.errors.filter((error) =>
-      currentStep.questions.some((question) => question.id === error.id),
-    )
-    setErrors(stepErrors)
-    if (stepErrors.length > 0) {
-      setFocusRequest({ target: 'summary' })
+    const message = validateAnswer(question, value)
+    if (message) {
+      setError(message)
+      setFocusRequest({})
       return
     }
-    if (!isLastStep || !outcome.input) {
-      goToStep(Math.min(step + 1, STEPS.length - 1))
+    if (!isLast) {
+      goToStep(step + 1)
+      return
+    }
+
+    const outcome = validateQuestionnaire(values)
+    if (!outcome.input) {
+      const [first] = outcome.errors
+      goToStep(
+        STEPS.findIndex(({ id }) => id === first.id),
+        first.message,
+      )
       return
     }
 
@@ -111,42 +125,27 @@ export function QuestionnairePage() {
     }
   }
 
+  const position = t('questionnaire.progress', { number: step + 1, total: STEPS.length })
+  const skipping = !question.required && value.trim() === ''
+
   return (
     <div className="questionnaire">
-      <h1>{t('questionnaire.title')}</h1>
-
-      <ol className="stepper" aria-label={t('questionnaire.steps_label')}>
-        {STEPS.map((entry, index) => (
-          <li
-            key={entry.titleKey}
-            className={index < step ? 'is-done' : undefined}
-            aria-current={index === step ? 'step' : undefined}
-          >
-            {t(entry.titleKey)}
-          </li>
-        ))}
-      </ol>
-
-      {errors.length > 0 ? (
-        <div
-          className="disclaimer-top"
-          id="error-summary"
-          ref={summaryRef}
-          role="alert"
-          tabIndex={-1}
-          aria-labelledby="error-summary-title"
-        >
-          <h2 id="error-summary-title">{t('validation.summary_title')}</h2>
-          <p>{t('validation.summary_intro', { count: errors.length })}</p>
-          <ul>
-            {errors.map(({ id, message }) => (
-              <li key={id}>
-                <a href={`#${fieldId(id)}`}>{message}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <h1 className="questionnaire__title">{t('questionnaire.title')}</h1>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-label={t('questionnaire.progress_label')}
+        aria-valuemin={1}
+        aria-valuemax={STEPS.length}
+        aria-valuenow={step + 1}
+        aria-valuetext={position}
+      >
+        <span style={{ transform: `translateX(${((step + 1) / STEPS.length - 1) * 100}%)` }} />
+      </div>
+      <p className="questionnaire__position">
+        <span>{section ? t(section.titleKey) : null}</span>
+        <span>{position}</span>
+      </p>
 
       {apiError ? (
         <p className="disclaimer-top" role="alert">
@@ -159,35 +158,34 @@ export function QuestionnairePage() {
         </p>
       ) : null}
 
-      <form noValidate onSubmit={handleSubmit} aria-busy={submitting}>
-        <h2 className="questionnaire__step-title" tabIndex={-1} ref={stepTitleRef}>
-          {t(currentStep.titleKey)}
-        </h2>
-        <p>{t(currentStep.textKey)}</p>
-        {isLastStep ? (
-          <p>
-            <Link to="/labs">{t('questionnaire.labs_link')}</Link>
-          </p>
-        ) : null}
+      <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={submitting}>
+        <div className={`card question question--${direction}`} key={question.id}>
+          <span className="icon-tile icon-tile--large" aria-hidden="true">
+            <Icon />
+          </span>
+          {question.kind === 'number' ? (
+            <NumberField question={question} value={value} error={error} onChange={setValue} />
+          ) : (
+            <ChoiceField
+              question={question}
+              value={value}
+              error={error}
+              onChange={setValue}
+              onPointerChoice={chooseByPointer}
+            />
+          )}
+          {question.required ? null : (
+            <div className="question__optional">
+              <p>{t('questionnaire.optional_text')}</p>
+              <Link to="/labs">
+                <FlaskConical aria-hidden="true" />
+                {t('questionnaire.labs_link')}
+              </Link>
+            </div>
+          )}
+        </div>
 
-        {currentStep.questions.map((question) => (
-          <QuestionField
-            key={question.id}
-            question={question}
-            value={values[question.id]}
-            error={errors.find((error) => error.id === question.id)?.message}
-            onChange={setValue}
-          />
-        ))}
-
-        <p className="actions">
-          <button className="btn" type="submit" disabled={submitting}>
-            {!isLastStep
-              ? t('questionnaire.next')
-              : submitting
-                ? t('questionnaire.submitting')
-                : t('questionnaire.submit')}
-          </button>
+        <div className="question__actions">
           {step > 0 ? (
             <button
               className="btn btn--secondary"
@@ -195,56 +193,32 @@ export function QuestionnairePage() {
               disabled={submitting}
               onClick={() => goToStep(step - 1)}
             >
+              <ArrowLeft aria-hidden="true" />
               {t('questionnaire.back')}
             </button>
           ) : null}
-        </p>
+          <button className="btn" type="submit" disabled={submitting} aria-busy={submitting}>
+            {isLast
+              ? t(submitting ? 'questionnaire.submitting' : 'questionnaire.submit')
+              : t(skipping ? 'questionnaire.skip' : 'questionnaire.next')}
+            {isLast ? null : <ArrowRight aria-hidden="true" />}
+          </button>
+        </div>
       </form>
-
-      <progress
-        className="progress"
-        max={QUESTIONS.length}
-        value={countAnswered(values)}
-        aria-label={t('questionnaire.progress_label')}
-        aria-describedby="questionnaire-progress-text"
-      />
-      <p className="progress__label" id="questionnaire-progress-text">
-        {t('questionnaire.progress_text', {
-          answered: countAnswered(values),
-          total: QUESTIONS.length,
-          answeredRequired: countAnsweredRequired(values),
-          required: REQUIRED_QUESTIONS.length,
-          optional: OPTIONAL_QUESTIONS.length,
-        })}
-      </p>
     </div>
   )
 }
 
-/** The element an error message links to: the input or the first radio button. */
-function fieldId(id: QuestionId): string {
-  const question = QUESTIONS.find((entry) => entry.id === id)
-  return question?.kind === 'choice' ? `${id}-${question.options[0].value}` : id
+function questionTitle(question: Question): string {
+  return t(question.titleKey ?? question.labelKey)
 }
 
-/** One field of the form — a number field or a group of radio buttons. */
-function QuestionField({
-  question,
-  value,
-  error,
-  onChange,
-}: {
-  question: Question
-  value: string
-  error?: string
-  onChange: (id: QuestionId, value: string) => void
-}) {
-  if (question.kind === 'number') {
-    return (
-      <NumberField question={question} value={value} error={error} onChange={onChange} />
-    )
-  }
-  return <ChoiceField question={question} value={value} error={error} onChange={onChange} />
+function FieldMessage({ id, message }: { id: string; message: string | null }) {
+  return message ? (
+    <p className="field__error" id={id}>
+      {message}
+    </p>
+  ) : null
 }
 
 function NumberField({
@@ -255,47 +229,41 @@ function NumberField({
 }: {
   question: NumberQuestion
   value: string
-  error?: string
-  onChange: (id: QuestionId, value: string) => void
+  error: string | null
+  onChange: (value: string) => void
 }) {
   const hintId = `${question.id}-hint`
   const errorId = `${question.id}-error`
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    onChange(question.id, event.target.value)
-  }
-
   return (
     <div className={`field${error ? ' field--invalid' : ''}`}>
-      <label className="field__label" htmlFor={question.id}>
-        {t(question.labelKey)}
-        <span className="visually-hidden">
-          {question.required ? t('questionnaire.required_badge') : t('questionnaire.optional_badge')}
-        </span>
-      </label>
+      <h2>
+        <label htmlFor={question.id}>{questionTitle(question)}</label>
+      </h2>
       <p className="field__hint" id={hintId}>
         {t(question.hintKey)}
       </p>
-      <input
-        className="field__input"
-        id={question.id}
-        name={question.id}
-        type="number"
-        inputMode={question.integer ? 'numeric' : 'decimal'}
-        min={question.min}
-        max={question.max}
-        step={question.step}
-        required={question.required}
-        value={value}
-        onChange={handleChange}
-        aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-        aria-invalid={error ? 'true' : undefined}
-      />
-      {error ? (
-        <p className="field__error" id={errorId}>
-          {error}
-        </p>
-      ) : null}
+      <div className="question__number">
+        <input
+          className="field__input"
+          id={question.id}
+          name={question.id}
+          type="number"
+          inputMode={question.integer ? 'numeric' : 'decimal'}
+          min={question.min}
+          max={question.max}
+          step={question.step}
+          required={question.required}
+          autoComplete="off"
+          data-focus
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+          aria-invalid={error ? 'true' : undefined}
+        />
+        <span aria-hidden="true">{t(question.unitKey)}</span>
+      </div>
+      <FieldMessage id={errorId} message={error} />
     </div>
   )
 }
@@ -305,51 +273,61 @@ function ChoiceField({
   value,
   error,
   onChange,
+  onPointerChoice,
 }: {
   question: ChoiceQuestion
   value: string
-  error?: string
-  onChange: (id: QuestionId, value: string) => void
+  error: string | null
+  onChange: (value: string) => void
+  /** Called after a tap or a click. The arrow keys pass over answers, so they stay here. */
+  onPointerChoice: () => void
 }) {
   const errorId = `${question.id}-error`
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    onChange(question.id, event.target.value)
-  }
+  const hintId = `${question.id}-hint`
+  const byPointer = useRef(false)
 
   return (
     <fieldset
       className="choice-group"
-      aria-describedby={error ? errorId : undefined}
+      aria-describedby={error ? `${hintId} ${errorId}` : hintId}
       aria-invalid={error ? 'true' : undefined}
+      onPointerDown={() => {
+        byPointer.current = true
+      }}
+      onKeyDown={(_event: KeyboardEvent) => {
+        byPointer.current = false
+      }}
     >
-      <legend className="choice-group__legend">{t(question.labelKey)}</legend>
-      <div className="choice-group__options">
-        {question.options.map((option) => {
-          const optionId = `${question.id}-${option.value}`
-          return (
-            <label className="choice" key={option.value}>
-              <input
-                id={optionId}
-                type="radio"
-                name={question.id}
-                value={option.value}
-                required={question.required}
-                checked={value === option.value}
-                onChange={handleChange}
-                aria-describedby={error ? errorId : undefined}
-                aria-invalid={error ? 'true' : undefined}
-              />
-              {t(option.labelKey)}
-            </label>
-          )
-        })}
+      <legend>
+        <h2 tabIndex={-1} data-focus>
+          {questionTitle(question)}
+        </h2>
+      </legend>
+      <p className="field__hint" id={hintId}>
+        {t('questionnaire.choice_hint')}
+      </p>
+      <div className="question__options">
+        {question.options.map((option) => (
+          <label className="choice choice--large" key={option.value}>
+            <input
+              id={`${question.id}-${option.value}`}
+              type="radio"
+              name={question.id}
+              value={option.value}
+              required={question.required}
+              checked={value === option.value}
+              onChange={() => {
+                onChange(option.value)
+                if (byPointer.current) onPointerChoice()
+              }}
+              aria-describedby={error ? errorId : undefined}
+              aria-invalid={error ? 'true' : undefined}
+            />
+            {t(option.labelKey)}
+          </label>
+        ))}
       </div>
-      {error ? (
-        <p className="field__error" id={errorId}>
-          {error}
-        </p>
-      ) : null}
+      <FieldMessage id={errorId} message={error} />
     </fieldset>
   )
 }
