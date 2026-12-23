@@ -67,6 +67,8 @@ These are **research targets** rather than clinical validation. Some are already
 |---|---|---|---|---|
 | Cleveland recorded heart disease — AUC/Brier | 0.669 / 0.231 | 0.714 / 0.215 | [Evaluation report](../evaluation/evaluation-report.md) | **FAIL**: below 0.78 |
 | Pima diabetes label — AUC/Brier | 0.736 / 0.199 | 0.781 / 0.182 | [Evaluation report](../evaluation/evaluation-report.md) | Baseline **FAIL**, candidate **PASS** on AUC |
+| NHANES existing cardiovascular disease — AUC/Brier | 0.842 / 0.083 | 0.841 / 0.083 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
+| NHANES existing diabetes — AUC/Brier | 0.815 / 0.126 | 0.823 / 0.123 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
 | Framingham ten-year incident CVD comparison | `TBD — DIP-16` | `TBD — compatible data` | Longitudinal cohort and outcome contract needed | **BLOCKED: dataset/outcome** |
 | Calibration, 95% CIs, subgroup results | see report | see report | [Evaluation report](../evaluation/evaluation-report.md) | Run on 23 December 2026 |
 

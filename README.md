@@ -38,7 +38,7 @@ plain-language explanations and an accessible web interface.
 ## Expected outcomes
 
 1. A reproducible data pipeline over public medical datasets (UCI Cleveland Heart Disease,
-   Pima Indians Diabetes, Framingham/NHANES-derived data) with a documented data-quality report.
+   Pima Indians Diabetes, NHANES) with a documented data-quality report.
 2. Predictive models for cardiovascular risk and type 2 diabetes risk (no time horizon) that
    **beat or match clinical baselines** (logistic regression and a Framingham-style score)
    on a held-out test set (target: ROC-AUC ≥ 0.78, acceptable calibration, Brier score reported).
@@ -67,8 +67,8 @@ clinical validation/trial, LLM chatbot (evaluated separately as an optional modu
 regulatory certification (e.g. FDA/CE marking as a medical device).
 
 **Status (23 December 2026):** the data pipeline, the baseline models, the REST API with accounts
-and history, and the Docker setup work. The served models are below the accuracy target, see the
-[evaluation report](docs/evaluation/evaluation-report.md).
+and history, and the Docker setup work. Both served models reach the accuracy target on held-out
+NHANES data, see the [evaluation report](docs/evaluation/evaluation-report.md).
 
 > **Important:** everything in this repository at this stage is a **preliminary variant**.
 > The UI in `prototype/` is an **early design sketch, not the final design**, and the

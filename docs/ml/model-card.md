@@ -1,12 +1,13 @@
-# Model Card: MedRisk 0.1.0-baseline
+# Model Card: MedRisk 0.2.0
 
 | | |
 |---|---|
-| Models | two logistic regressions: heart disease (`cvd`) and type 2 diabetes (`t2d`) |
+| Models | two logistic regressions: cardiovascular disease (`cvd`) and diabetes (`t2d`) |
 | File | `models/risk_model.json`, readable without scikit-learn |
 | Live metadata | `GET /api/v1/models/current` |
-| Training data | UCI Heart Disease, Cleveland (212 of 303 rows) and Pima Indians Diabetes (537 of 768 rows) |
-| Predictors | `cvd`: age, sex, systolic pressure, total cholesterol · `t2d`: age, BMI |
+| Training data | NHANES 2011 to March 2020: 18,118 and 16,629 adults of the USA |
+| Predictors of both | age, sex, BMI, HDL cholesterol, diagnosed hypertension, family history, activity |
+| Additional | `cvd`: smoking · `t2d`: systolic pressure |
 
 ## Intended use
 
@@ -15,28 +16,30 @@ treatment, triage or any medical decision.
 
 ## What the number means
 
-How similar the answers are to study participants who had the disease. It is **not** the probability
-of falling ill within some number of years: the data support no time horizon.
+The share of survey participants with similar answers who **already had** the disease. It is **not**
+the probability of falling ill in the future: the data support no time horizon.
 
-The categories are quarters of the study sample (low, moderate, high, very high). They are not
+The categories are quarters of the survey participants (low, moderate, high, very high). They are not
 clinical thresholds.
 
 ## Performance
 
 | | Test AUC (95 % CI) | Brier | Calibration slope |
 |---|---|---|---|
-| `cvd` | 0.669 (0.558 to 0.780) | 0.231 | 0.69 |
-| `t2d` | 0.736 (0.674 to 0.793) | 0.199 | 0.94 |
+| `cvd` | 0.842 (0.830 to 0.853) | 0.083 | 1.03 |
+| `t2d` | 0.815 (0.804 to 0.827) | 0.126 | 0.97 |
 
-Both are below the project target of 0.78. Details, subgroups and the LightGBM comparison:
+Subgroups, the LightGBM comparison and the benchmarks:
 [evaluation report](../evaluation/evaluation-report.md).
 
 ## Limitations
 
-- Small, old and selected samples; probabilities are too high for the general population.
-- The diabetes model has seen no men. The API returns a warning for them and for values outside the
-  range of the training data.
-- Smoking, activity, family history, HDL, glucose and a hypertension diagnosis influence no estimate.
-- For heart disease the calibration is outside the accepted range and women have only 11 events in
-  the test part.
+- Trained on people in the USA and not tested on people from Kazakhstan.
+- Weaker for people aged 60 and older (AUC 0.73 and 0.74). Age explains a large part of the
+  cardiovascular result.
+- Total cholesterol and fasting glucose influence no estimate; the
+  [data-quality report](data-quality-report.md) explains why. The API warns about a fasting glucose
+  of 7.0 mmol/L or more.
+- Diagnoses are self-reported, and type 1 diabetes is not separated from type 2.
+- Contributions show associations. They do not show that changing an answer changes the risk.
 - The text and the warnings have not been reviewed by a physician.
