@@ -100,6 +100,10 @@ boundary of a UI component.
 | `--color-text-heading` `#0b2a33` | `--color-bg` `#f3f9fa` | 14.17:1 | 4.5:1 (text) |
 | `--color-text-heading` `#0b2a33` | `--color-mint` `#c4f3e2` | 12.39:1 | 4.5:1 (text) |
 | `--color-text-heading` `#0b2a33` | `--color-sky` `#cbe4fd` | 11.52:1 | 4.5:1 (text) |
+| `--color-text-heading` `#0b2a33` | `--color-heart-tint` `#ffc9d3` | 10.44:1 | 4.5:1 (text) |
+| `--color-text-heading` `#0b2a33` | `--color-sugar-tint` `#b9dbff` | 10.51:1 | 4.5:1 (text) |
+| `--color-text-heading` `#0b2a33` | `--color-kidney-tint` `#dccafa` | 9.96:1 | 4.5:1 (text) |
+| `--color-text-heading` `#0b2a33` | `--color-liver-tint` `#fbdcab` | 11.43:1 | 4.5:1 (text) |
 | `--color-primary` `#0a7668` | `--color-surface` `#ffffff` | 5.52:1 | 4.5:1 (text) |
 | `--color-primary` `#0a7668` | `--color-bg` `#f3f9fa` | 5.19:1 | 4.5:1 (text) |
 | `--color-primary` `#0a7668` | `--color-primary-subtle` `#dcf5ee` | 4.82:1 | 4.5:1 (text) |
@@ -132,7 +136,7 @@ boundary of a UI component.
 | `--color-heart` `#c22f4e` | `--color-heart-subtle` `#fde6eb` | 4.64:1 | 3:1 (graphic, UI boundary) |
 | `--color-sugar` `#1763ab` | `--color-sugar-subtle` `#ddedfc` | 5.16:1 | 3:1 (graphic, UI boundary) |
 
-**Result: all 44 pairs pass.** Two rules follow from this table:
+**Result: all 48 pairs pass.** Two rules follow from this table:
 
 - `--color-border` is **not** allowed as the boundary of an interactive control — 1.28:1 is
   far below 3:1. It is used for decorative dividers only.
@@ -176,7 +180,8 @@ only the alphabet that a page needs and shows the text in a system font until it
 
 | Token | Size | Used for |
 |---|---|---|
-| `--font-size-3xl` | 2.2 to 3.6 rem, with the window | the headline of the start page |
+| `--font-size-display` | 2.7 to 6.6 rem, with the window | the headline of the start page |
+| `--font-size-4xl` | 2.3 to 5.4 rem, with the window | large headings of the start page |
 | `--font-size-2xl` | 1.9 to 2.75 rem, with the window | page title (`h1`), the risk number |
 | `--font-size-xl` | 1.4 to 1.75 rem, with the window | section heading, the question |
 | `--font-size-lg` | 1.15 rem (18.4 px) | card heading, lead text |
@@ -265,7 +270,9 @@ used for the modern behaviour, with a plain `:focus` fallback.
 - a page and a question open with one short movement;
 - a ring, a factor bar, a range bar and the trend line fill once, when they come into view
   (`useInView`). The number next to them is readable from the first moment;
-- the heart on the report beats three times and stops. Nothing moves for ever;
+- the heart on the report beats three times and stops;
+- the scene of the start page is the only thing that moves on its own for longer. It has a button that
+  stops it. The questionnaire, the report and the lab results stay calm;
 - under `@media (prefers-reduced-motion: reduce)` everything stands at its end state at once.
 
 ---

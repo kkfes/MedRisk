@@ -175,7 +175,7 @@ export const en = {
   'measure.table': 'The measurements of every assessment, newest first.',
 
   /* ---------------------------------------------------------------- home */
-  'home.title': 'Estimate your risk of disease from your health data',
+  'home.title': 'Estimate your risk of disease',
   'home.intro':
     'Answer 13 questions about your health. MedRisk estimates your risk of four common ' +
     'diseases and shows which of your answers raise or lower each one.',
@@ -205,6 +205,12 @@ export const en = {
   'home.disease_t2d': 'High blood sugar, also when nobody has diagnosed it yet.',
   'home.disease_ckd': 'Kidneys that filter the blood more slowly or let protein through.',
   'home.disease_fld': 'Too much fat in the liver, which often causes no symptoms for years.',
+  'home.motion_stop': 'Stop the animation',
+  'home.motion_start': 'Start the animation',
+  'home.word_cvd': 'Heart',
+  'home.word_t2d': 'Sugar',
+  'home.word_ckd': 'Kidneys',
+  'home.word_fld': 'Liver',
   'home.steps_title': 'How it works',
   'home.step_answer': 'Answer the questions',
   'home.step_answer_text':

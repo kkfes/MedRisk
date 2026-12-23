@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "api:types": "openapi-typescript"
+    "api:types": "openapi-typescript",
+    "organs": "node scripts/build-organs.ts"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",
