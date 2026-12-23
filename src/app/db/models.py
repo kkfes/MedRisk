@@ -59,7 +59,10 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(10), default="user")
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(default=now)
-    assessments: Mapped[list["Assessment"]] = relationship(cascade="all, delete-orphan")
+    # The database deletes the records of an account: loading them one by one took seconds.
+    assessments: Mapped[list["Assessment"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class ModelVersion(Base):
