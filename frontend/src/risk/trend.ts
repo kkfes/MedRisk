@@ -80,7 +80,7 @@ export interface ChartGeometry {
 export function chartGeometry(points: TrendPoint[], maxPercent: number): ChartGeometry {
   const width = 640
   const height = 240
-  const padding = { top: 16, right: 16, bottom: 44, left: 48 }
+  const padding = { top: 16, right: 16, bottom: 44, left: 60 }
   const innerWidth = width - padding.left - padding.right
   const innerHeight = height - padding.top - padding.bottom
   const steps = Math.max(2, Math.round(maxPercent / 10))

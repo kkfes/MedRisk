@@ -10,6 +10,7 @@ the static prototype in `/prototype` (DIP-8) and uses the design system of
 | DIP-36 | The questionnaire: 12 questions, validation, progress and the error summary. |
 | DIP-37 | The risk report: both risks, the categories, the factor list and the disclaimer. |
 | DIP-38 | The history and the trend view. |
+| DIP-31 | The accounts: registration, sign-in, session and account deletion; the new start page, the questionnaire in three steps and the phone layout. |
 
 ## Requirements
 
@@ -24,10 +25,11 @@ cp .env.example .env.local     # optional, the defaults are enough for a first s
 npm run dev                    # http://localhost:5173
 ```
 
-The application starts in **mock mode**: it shows clearly labelled illustrative
-example data and does not need a backend. Mock mode is visible in the interface
-(the notice under the header) so that example data can never be mistaken for a
-real estimate.
+The application starts in **mock mode** (called "demo mode" in the interface): the
+risk values are fixed examples and no backend is needed. A notice under the header
+says so on every page, so that example data can never be mistaken for a real
+estimate. The accounts and the history of the demo work, but they are stored in the
+`localStorage` of the browser only (the password as a salted PBKDF2 hash).
 
 To use the real backend (FastAPI, task DIP-18) set in `.env.local`:
 
@@ -36,7 +38,9 @@ VITE_API_MODE=live
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-In `live` mode the dev server forwards `/api` to `http://127.0.0.1:8000`.
+With an **empty** `VITE_API_BASE_URL` the application calls `/api` on its own origin.
+The dev server forwards those requests to `http://127.0.0.1:8000`; behind nginx the
+same build works without CORS.
 
 ## Scripts
 
@@ -50,6 +54,23 @@ In `live` mode the dev server forwards `/api` to `http://127.0.0.1:8000`.
 | `npm test` | Runs the test suite once (Vitest + Testing Library). |
 | `npm run test:watch` | Runs the tests in watch mode. |
 | `npm run api:types -- <openapi.json> -o src/api/schema.d.ts` | Generates the TypeScript types from the OpenAPI document, as soon as it is committed (DIP-18). |
+
+## Accounts and the session (FR-05)
+
+| Route | Who can open it |
+|---|---|
+| `/`, `/assessment`, `/report/:id`, `/login`, `/register` | everybody |
+| `/history`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
+
+- `src/auth/sessionStore.ts` keeps the access token in `sessionStorage`: it survives
+  a reload, but not the end of the tab. There is no refresh token; the token lives
+  30 minutes (NFR-03).
+- When the API answers 401 to a request with a token, the session ends and the shell
+  says why. The answers of an unfinished questionnaire stay in memory, so the user can
+  sign in again and send them.
+- The result of a **guest** is not stored by the service. The report receives it with
+  the navigation, and the browser keeps it for this tab only.
+- The account is deleted on `/account`, with all its records (NFR-04).
 
 ## The questionnaire
 
@@ -73,8 +94,10 @@ Behaviour of the form:
 
 - every field has a real `<label>`; the error message is linked to the field
   with `aria-describedby`, and the field is marked with `aria-invalid`;
-- the error summary at the top of the form lists every error and links to its
-  field; after a failed submission the focus moves to the summary;
+- the form has three steps (`STEPS` in `questions.ts`): about you, lifestyle and
+  history, optional measurements. A step is checked when the user leaves it;
+- the error summary at the top of the step lists every error and links to its
+  field; after a failed check the focus moves to the summary;
 - the progress line counts the answered and the answered required questions;
 - the answers are sent to the API adapter; the button is disabled while the
   request is running (`aria-busy` on the form).
@@ -91,7 +114,9 @@ Behaviour of the form:
 - **both risks** (cardiovascular disease and type 2 diabetes): the numeric value
   in percent, the category with its symbol **and** its text label, and the
   plain-language summary of the API;
-- the **factor list**: every factor with its direction (a word and a symbol, never
+- the **warnings** of the API, the answers the model did not use and the skipped
+  measurements it replaced with a typical value;
+- the **factor list**, one per risk when the API names the risk of a factor: every factor with its direction (a word and a symbol, never
   a colour alone) and its magnitude as a share of the largest contribution,
   sorted by the size of the contribution (FR-04);
 - the blocks **“Who can help you interpret this result”** and
@@ -119,16 +144,10 @@ NFR-04):
 - the **deletion of a single record** — the button first asks for a
   confirmation, and the focus moves to the confirming button. The record is
   deleted only after the confirmation.
-- the **deletion of the account** — the same two-step confirmation, with the
-  number of the records that will be deleted with it.
 
 The preparation of the chart data (the points, the scale, the geometry and the
 summary of the trend) is in `src/risk/trend.ts` as pure functions, so it can be
 tested without a browser.
-
-> The screen works against the API adapter. In mock mode it shows the records of
-> the current session, because the registration and the login (FR-05) are not
-> part of this task and the backend is not available yet.
 
 ## The API layer
 
@@ -136,7 +155,7 @@ tested without a browser.
 src/api/types.ts     the contract types
 src/api/port.ts      the interface MedRiskApi that the screens use
 src/api/client.ts    HttpMedRiskApi — the REST client
-src/api/mock.ts      MockMedRiskApi — illustrative example data, no backend
+src/api/mock.ts      MockMedRiskApi — demo accounts and illustrative risk values, no backend
 src/api/index.ts     createApi() — picks the adapter from VITE_API_MODE
 ```
 

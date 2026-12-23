@@ -1,5 +1,5 @@
 import type { AssessmentInput, Sex, SmokingStatus, YesNo } from '../api/types'
-import { t } from '../i18n'
+import { t, type TranslationKey } from '../i18n'
 
 /** One row of the table "What you entered". */
 export interface EnteredValue {
@@ -36,16 +36,16 @@ export function describeInput(input: AssessmentInput): EnteredValue[] {
     { label: t('question.weight.label'), value: `${input.weight_kg} ${t('unit.kg')}` },
   ]
 
-  const optional: Array<[string, number | undefined]> = [
-    [t('question.systolic_bp.label'), input.systolic_bp],
-    [t('question.total_cholesterol.label'), input.total_cholesterol],
-    [t('question.hdl_cholesterol.label'), input.hdl_cholesterol],
-    [t('question.fasting_glucose.label'), input.fasting_glucose],
+  const optional: Array<[string, number | undefined, string]> = [
+    [t('question.systolic_bp.label'), input.systolic_bp, t('unit.mmhg')],
+    [t('question.total_cholesterol.label'), input.total_cholesterol, t('unit.mmol')],
+    [t('question.hdl_cholesterol.label'), input.hdl_cholesterol, t('unit.mmol')],
+    [t('question.fasting_glucose.label'), input.fasting_glucose, t('unit.mmol')],
   ]
-  for (const [label, value] of optional) {
+  for (const [label, value, unit] of optional) {
     rows.push({
       label,
-      value: value === undefined ? t('report.not_answered') : String(value),
+      value: value === undefined ? t('report.not_answered') : `${value} ${unit}`,
     })
   }
 
@@ -66,4 +66,26 @@ export function describeInput(input: AssessmentInput): EnteredValue[] {
   )
 
   return rows
+}
+
+const INPUT_LABELS: Record<keyof AssessmentInput, TranslationKey> = {
+  age: 'question.age.label',
+  sex: 'question.sex.label',
+  height_cm: 'question.height.label',
+  weight_kg: 'question.weight.label',
+  systolic_bp: 'question.systolic_bp.label',
+  total_cholesterol: 'question.total_cholesterol.label',
+  hdl_cholesterol: 'question.hdl_cholesterol.label',
+  fasting_glucose: 'question.fasting_glucose.label',
+  smoking_status: 'input.smoking_status',
+  physical_activity_150min: 'input.physical_activity',
+  diagnosed_hypertension: 'input.hypertension',
+  family_history: 'input.family_history',
+}
+
+/** Names the given answers for a sentence; an unknown key is shown as it is. */
+export function inputLabels(keys: string[]): string {
+  return keys
+    .map((key) => (key in INPUT_LABELS ? t(INPUT_LABELS[key as keyof AssessmentInput]) : key))
+    .join(', ')
 }

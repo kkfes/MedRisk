@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { createApi } from './api'
+import { SessionStore } from './auth/sessionStore'
 
 import './styles/tokens.css'
 import './styles/components.css'
@@ -12,8 +13,10 @@ if (!container) {
   throw new Error('The element #root was not found in index.html.')
 }
 
+const session = new SessionStore(window.sessionStorage)
+
 createRoot(container).render(
   <StrictMode>
-    <App api={createApi()} />
+    <App api={createApi(session)} session={session} />
   </StrictMode>,
 )

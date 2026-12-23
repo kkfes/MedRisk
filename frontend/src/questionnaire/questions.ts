@@ -197,6 +197,36 @@ export const REQUIRED_QUESTIONS = QUESTIONS.filter((question) => question.requir
 /** The questions of the second group — they can be skipped. */
 export const OPTIONAL_QUESTIONS = QUESTIONS.filter((question) => !question.required)
 
+/** One step of the form: a few questions that belong together. */
+export interface QuestionnaireStep {
+  titleKey: TranslationKey
+  textKey: TranslationKey
+  questions: Question[]
+}
+
+function questionsById(...ids: QuestionId[]): Question[] {
+  return ids.map((id) => QUESTIONS.find((question) => question.id === id) as Question)
+}
+
+/** The steps of the form, with the sections of the prototype (DIP-8). */
+export const STEPS: QuestionnaireStep[] = [
+  {
+    titleKey: 'questionnaire.step_about',
+    textKey: 'questionnaire.step_about_text',
+    questions: questionsById('age', 'sex', 'height', 'weight'),
+  },
+  {
+    titleKey: 'questionnaire.step_lifestyle',
+    textKey: 'questionnaire.step_lifestyle_text',
+    questions: questionsById('smoking', 'physical_activity', 'hypertension', 'family_history'),
+  },
+  {
+    titleKey: 'questionnaire.step_measurements',
+    textKey: 'questionnaire.step_measurements_text',
+    questions: OPTIONAL_QUESTIONS,
+  },
+]
+
 /** An empty answer set. */
 export const EMPTY_VALUES: QuestionnaireValues = QUESTIONS.reduce(
   (values, question) => ({ ...values, [question.id]: '' }),

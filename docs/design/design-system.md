@@ -43,7 +43,8 @@ illustration/icon set (the prototype uses no images at all — see
 | | `--color-primary-ring` | `#0a6b56` | focus ring |
 | Surface | `--color-bg` | `#f4f7f6` | page background |
 | | `--color-surface` | `#ffffff` | card / panel background |
-| | `--color-surface-muted` | `#eef2f1` | table header row, inset areas |
+| | `--color-surface-muted` | `#eef2f1` | inset areas, the track of bars and scales |
+| | `--color-surface-deep` | `#07503f` | the opening of the start page; white text on it is 9.42:1, `--color-text-on-deep-muted` (`#cfe6df`) stays above 7:1 |
 | | `--color-border` | `#d8e3e0` | decorative dividers (not a UI boundary) |
 | | `--color-border-strong` | `#6d8880` | input and control borders (a UI boundary) |
 | Text | `--color-text` | `#15211f` | body text |
@@ -149,12 +150,13 @@ not blocked on a network request — important for the users this product is for
 | Token | Size | Line height | Weight | Used for |
 |---|---|---|---|---|
 | `--font-size-2xl` | 2.6 rem (41.6 px) | 1.25 | 800 | the risk number on the report |
+| `--font-size-3xl` | 2 to 3.2 rem, with the window | 1.12 | 700 | the headline of the start page |
 | `--font-size-xl` | 1.75 rem (28 px) | 1.25 | 700 | page title (`h1`) |
 | `--font-size-lg` | 1.2 rem (19.2 px) | 1.3 | 700 | section heading (`h2`, `h3`) |
 | `--font-size-base` | 1 rem (16 px) | 1.55 | 400 | body text |
 | `--font-size-md` | 0.92 rem (14.7 px) | 1.4 | 600 | form labels, table cells |
 | `--font-size-sm` | 0.84 rem (13.4 px) | 1.4 | 400 | hints, captions, notes |
-| `--font-size-xs` | 0.78 rem (12.5 px) | 1.4 | 700 | uppercase table headers, badges |
+| `--font-size-xs` | 0.78 rem (12.5 px) | 1.4 | 700 | the symbols of the risk scale |
 
 **Rules**
 
@@ -162,7 +164,7 @@ not blocked on a network request — important for the users this product is for
   layout usable (WCAG 1.4.4).
 - A line of body text never exceeds **75 characters**; the content column is capped at
   `--layout-content-max-width` (980 px).
-- `--font-size-xs` is only used for short uppercase labels. It is never used for a
+- `--font-size-xs` is only used for symbols and very short labels. It is never used for a
   paragraph.
 - Numbers that must be compared (risk percentages, trend deltas) use tabular figures where
   the platform provides them (`font-variant-numeric: tabular-nums`), so that digits line up
@@ -299,7 +301,7 @@ the report and history screens.
 
 | Element | Rule |
 |---|---|
-| Header row | `--font-size-xs`, uppercase, `--color-text-muted`, `scope="col"` |
+| Header row | `--font-size-sm`, sentence case, `--color-text-muted`, `scope="col"` |
 | Row header | `--font-size-md`, `--color-text`, `scope="row"` |
 | Cell | `--font-size-md`, padding `--space-3` / `--space-2`, divider `--color-border` |
 | Caption | `--font-size-sm`, `--color-text-muted`, describes what the table contains |

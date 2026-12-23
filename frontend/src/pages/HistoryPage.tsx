@@ -4,13 +4,10 @@ import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary, RiskTarget } from '../api/types'
 import { TrendChart } from '../components/TrendChart'
 import { t } from '../i18n'
-import {
-  RISK_BADGE_CLASSES,
-  RISK_CATEGORY_LABELS,
-  RISK_SYMBOLS,
-  formatProbability,
-} from '../risk/format'
+import { RiskBadge } from '../components/RiskLevel'
+import { formatProbability } from '../risk/format'
 import { buildTrendPoints, formatDate } from '../risk/trend'
+import { usePageTitle } from './usePageTitle'
 
 /**
  * The history and the trend (FR-06, FR-07, NFR-04).
@@ -25,8 +22,8 @@ export function HistoryPage() {
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<string | null>(null)
-  const [confirmAccountDelete, setConfirmAccountDelete] = useState(false)
   const confirmRef = useRef<HTMLButtonElement>(null)
+  usePageTitle(t('history.title'))
 
   useEffect(() => {
     let active = true
@@ -67,18 +64,6 @@ export function HistoryPage() {
     }
   }
 
-  async function handleDeleteAccount() {
-    setError(null)
-    try {
-      await api.deleteAccount()
-      setAssessments([])
-      setConfirmAccountDelete(false)
-      setStatus(t('history.account_deleted'))
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('history.delete_error'))
-    }
-  }
-
   const points = buildTrendPoints(assessments ?? [])
 
   return (
@@ -98,8 +83,8 @@ export function HistoryPage() {
         </p>
       ) : null}
 
-      <section className="card" aria-labelledby="trend-title">
-        <h2 className="card__title" id="trend-title">
+      <section className="section" aria-labelledby="trend-title">
+        <h2 id="trend-title">
           {t('history.trend_title')}
         </h2>
         <p>{t('history.trend_intro')}</p>
@@ -110,8 +95,8 @@ export function HistoryPage() {
         )}
       </section>
 
-      <section className="card" aria-labelledby="list-title">
-        <h2 className="card__title" id="list-title">
+      <section className="section" aria-labelledby="list-title">
+        <h2 id="list-title">
           {t('history.list_title')}
         </h2>
 
@@ -142,20 +127,20 @@ export function HistoryPage() {
               {assessments.map((assessment) => (
                 <tr key={assessment.id}>
                   <th scope="row">{formatDate(assessment.created_at)}</th>
-                  <td>
+                  <td data-label={t('history.column_cvd')}>
                     <RiskCell assessment={assessment} target="cvd" />
                   </td>
-                  <td>
+                  <td data-label={t('history.column_t2d')}>
                     <RiskCell assessment={assessment} target="t2d" />
                   </td>
-                  <td className="mono">{assessment.model_version}</td>
+                  <td data-label={t('history.column_model')}>{assessment.model_version}</td>
                   <td>
                     {pendingDelete === assessment.id ? (
                       <div className="history__confirm">
                         <p>{t('history.delete_confirm')}</p>
                         <p className="actions">
                           <button
-                            className="btn btn--danger"
+                            className="btn btn--danger btn--small"
                             type="button"
                             ref={confirmRef}
                             onClick={() => handleDelete(assessment.id)}
@@ -163,7 +148,7 @@ export function HistoryPage() {
                             {t('history.delete_yes')}
                           </button>
                           <button
-                            className="btn btn--secondary"
+                            className="btn btn--secondary btn--small"
                             type="button"
                             onClick={() => setPendingDelete(null)}
                           >
@@ -174,13 +159,13 @@ export function HistoryPage() {
                     ) : (
                       <p className="actions">
                         <Link
-                          className="btn btn--secondary"
+                          className="btn btn--secondary btn--small"
                           to={`/report/${assessment.id}`}
                         >
                           {t('history.open_report')}
                         </Link>
                         <button
-                          className="btn btn--secondary"
+                          className="btn btn--secondary btn--small"
                           type="button"
                           onClick={() => {
                             setStatus(null)
@@ -196,42 +181,6 @@ export function HistoryPage() {
               ))}
             </tbody>
           </table>
-        )}
-      </section>
-
-      <section className="card" aria-labelledby="account-title">
-        <h2 className="card__title" id="account-title">
-          {t('history.account_title')}
-        </h2>
-        <p>{t('history.account_intro')}</p>
-        {confirmAccountDelete ? (
-          <div className="history__confirm">
-            <p className="disclaimer-top" role="alert">
-              {t('history.delete_account_confirm', { count: assessments?.length ?? 0 })}
-            </p>
-            <p className="actions">
-              <button className="btn btn--danger" type="button" onClick={handleDeleteAccount}>
-                {t('history.delete_account_yes')}
-              </button>
-              <button
-                className="btn btn--secondary"
-                type="button"
-                onClick={() => setConfirmAccountDelete(false)}
-              >
-                {t('history.delete_cancel')}
-              </button>
-            </p>
-          </div>
-        ) : (
-          <p className="actions">
-            <button
-              className="btn btn--secondary"
-              type="button"
-              onClick={() => setConfirmAccountDelete(true)}
-            >
-              {t('history.delete_account')}
-            </button>
-          </p>
         )}
       </section>
     </>
@@ -254,12 +203,7 @@ function RiskCell({
   return (
     <>
       <span className="history__probability">{formatProbability(risk.probability)}</span>{' '}
-      <span className={`risk-badge ${RISK_BADGE_CLASSES[risk.category]}`}>
-        <span className="risk-badge__symbol" aria-hidden="true">
-          {RISK_SYMBOLS[risk.category]}
-        </span>
-        {t(RISK_CATEGORY_LABELS[risk.category])}
-      </span>
+      <RiskBadge category={risk.category} />
     </>
   )
 }
