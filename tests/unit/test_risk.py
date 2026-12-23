@@ -91,3 +91,12 @@ def test_unknown_bundle_schema_is_rejected(tmp_path):
 
     with pytest.raises(BundleError):
         load_bundle(path)
+
+
+def test_factor_is_explained_against_the_study_average(bundle):
+    details = {(f.target, f.name): f.detail for f in run(bundle).factors}
+
+    assert details["t2d", "Body mass index"] == (
+        "Your value of 25.7 kg/m² is below the study average of 32.6 kg/m²."
+    )
+    assert details["cvd", "Sex"] == "Women in the study had heart disease less often than men."

@@ -5,7 +5,7 @@ from bisect import bisect_right
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from app.ml.bundle import LogisticModel, ModelBundle
+from app.ml.bundle import Feature, LogisticModel, ModelBundle
 from app.schemas import (
     AssessmentInput,
     AssessmentResult,
@@ -25,6 +25,12 @@ FACTOR_NAMES = {
     "systolic_bp": "Systolic blood pressure",
     "total_cholesterol": "Total cholesterol",
     "bmi": "Body mass index",
+}
+UNITS = {
+    "age": "years",
+    "systolic_bp": "mmHg",
+    "total_cholesterol": "mmol/L",
+    "bmi": "kg/m²",
 }
 # Model feature -> questionnaire answers it is made of.
 INPUTS_OF = {
@@ -94,6 +100,21 @@ def warnings_for(
     return warnings
 
 
+def factor_detail(feature: Feature, value: float) -> str:
+    """The direction of a factor is relative to the study, which has to be said."""
+    if feature.name == "sex_male":
+        if value:
+            return "Men in the study had heart disease more often than women."
+        return "Women in the study had heart disease less often than men."
+    digits = 1 if feature.name in ("bmi", "total_cholesterol") else 0
+    shown, average = f"{value:.{digits}f}", f"{feature.mean:.{digits}f}"
+    unit = UNITS[feature.name]
+    if shown == average:
+        return f"Your value of {shown} {unit} is close to the study average."
+    side = "above" if value > feature.mean else "below"
+    return f"Your value of {shown} {unit} is {side} the study average of {average} {unit}."
+
+
 def assess(answers: AssessmentInput, bundle: ModelBundle) -> AssessmentResult:
     values = model_values(answers)
     risks, factors = [], []
@@ -116,12 +137,13 @@ def assess(answers: AssessmentInput, bundle: ModelBundle) -> AssessmentResult:
         factors += [
             FactorContribution(
                 target=target,
-                name=FACTOR_NAMES[name],
-                direction="increases" if contribution > 0 else "decreases",
-                contribution=round(abs(contribution), 4),
+                name=FACTOR_NAMES[feature.name],
+                direction="increases" if contributions[feature.name] > 0 else "decreases",
+                contribution=round(abs(contributions[feature.name]), 4),
+                detail=factor_detail(feature, values[feature.name]),
             )
-            for name, contribution in contributions.items()
-            if values[name] is not None
+            for feature in model.features
+            if values[feature.name] is not None
         ]
 
     used_features = {feature.name for model in bundle.models.values() for feature in model.features}

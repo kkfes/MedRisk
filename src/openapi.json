@@ -594,6 +594,11 @@
             "minimum": 0.0,
             "title": "Contribution",
             "description": "Absolute SHAP value in log-odds."
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Why the factor counts, compared with the study average."
           }
         },
         "type": "object",
@@ -601,7 +606,8 @@
           "target",
           "name",
           "direction",
-          "contribution"
+          "contribution",
+          "detail"
         ],
         "title": "FactorContribution"
       },
