@@ -393,7 +393,10 @@ export const en = {
   'unit.mmol': 'mmol/L',
 
   /* ------------------------------------------------------------- history */
-  'history.title': 'Assessment history',
+  'history.title': 'Risk history',
+  'history.parts': 'Parts of the history',
+  'history.part_risks': 'Risks',
+  'history.part_labs': 'Lab results',
   'history.intro': 'Every assessment you made while signed in.',
   'history.charts': 'Charts and comparison',
   'history.loading': 'Loading the assessments …',

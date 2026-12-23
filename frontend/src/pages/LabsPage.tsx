@@ -141,7 +141,7 @@ export function LabsPage() {
       <h1>{t('labs.title')}</h1>
       <p className="lead">{t('labs.intro')}</p>
       <p className="actions labs-history-link">
-        <Link className="btn btn--secondary" to="/labs/history">
+        <Link className="btn btn--secondary" to="/history/labs">
           <History aria-hidden="true" />
           {t('labs.history_title')}
         </Link>

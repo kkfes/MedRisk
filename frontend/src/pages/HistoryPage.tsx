@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary, RiskTarget } from '../api/types'
+import { HistoryHeader } from '../components/HistoryHeader'
 import { t } from '../i18n'
 import { RiskBadge } from '../components/RiskLevel'
 import { RISK_TARGETS, formatProbability } from '../risk/format'
@@ -66,8 +67,7 @@ export function HistoryPage() {
 
   return (
     <>
-      <h1>{t('history.title')}</h1>
-      <p className="lead">{t('history.intro')}</p>
+      <HistoryHeader intro={t('history.intro')} />
 
       {error ? (
         <p className="disclaimer-top" role="alert">

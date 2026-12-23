@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { LabReport } from '../api/types'
+import { HistoryHeader } from '../components/HistoryHeader'
 import { LabStatusBadge } from '../components/LabStatusBadge'
 import { LabTrend } from '../components/LabTrend'
 import { formatNumber, t } from '../i18n'
@@ -79,8 +80,7 @@ export function LabHistoryPage() {
 
   return (
     <>
-      <h1>{t('labs.history_title')}</h1>
-      <p className="lead">{t('labs.history_intro')}</p>
+      <HistoryHeader intro={t('labs.history_intro')} />
       {error ? (
         <p className="disclaimer-top" role="alert">
           {error}

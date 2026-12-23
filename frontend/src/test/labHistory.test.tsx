@@ -199,6 +199,18 @@ describe('saving and the history page', () => {
     expect(screen.getByText('The results are saved in your account.')).toBeInTheDocument()
   })
 
+  it('stands next to the risks on the history page, also under its first address', async () => {
+    const user = renderAt('/labs/history', await signedInMock())
+    const parts = screen.getByRole('navigation', { name: 'Parts of the history' })
+    expect(within(parts).getByRole('link', { name: 'Lab results' })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByText(/no saved results yet/)).toBeInTheDocument()
+
+    await user.click(within(parts).getByRole('link', { name: 'Risks' }))
+    expect(await screen.findByRole('heading', { name: 'All assessments' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Risks' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('sends a guest to the sign-in', () => {
     renderAt('/labs/history', connectedMock())
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sign in')
