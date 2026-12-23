@@ -47,6 +47,11 @@
   --color-text-heading: #07503f;
   --color-text-inverse: #ffffff;
 
+  /* Deep surface — the opening of the start page. Text on it is 9.4:1 and 7.4:1. */
+  --color-surface-deep: #07503f;
+  --color-text-on-deep: #ffffff;
+  --color-text-on-deep-muted: #cfe6df;
+
   /* Feedback */
   --color-success: #0b5c3c;
   --color-success-subtle: #e3f5ec;
@@ -84,6 +89,7 @@
   --font-size-lg: 1.2rem;    /* 19.2 px — section headings                  */
   --font-size-xl: 1.75rem;   /* 28.0 px — page titles                       */
   --font-size-2xl: 2.6rem;   /* 41.6 px — the risk number                   */
+  --font-size-3xl: clamp(2rem, 1.35rem + 2.6vw, 3.2rem); /* start page headline */
 
   --line-height-tight: 1.25;
   --line-height-base: 1.55;
@@ -141,6 +147,8 @@
   /* -------------------------------------------------------------- layout */
   --layout-max-width: 1080px;
   --layout-content-max-width: 980px;
+  --layout-form-max-width: 640px;
+  --layout-auth-max-width: 440px;
   --layout-gutter: 20px;
   --layout-header-height: 56px;
 

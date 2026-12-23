@@ -9,7 +9,6 @@ import {
   QUESTIONS,
   type ChoiceQuestion,
   type NumberQuestion,
-  type Question,
   type QuestionId,
   type QuestionnaireValues,
 } from './questions'
@@ -158,9 +157,4 @@ export function countAnsweredRequired(values: QuestionnaireValues): number {
   return QUESTIONS.filter(
     (question) => question.required && (values[question.id] ?? '').trim() !== '',
   ).length
-}
-
-/** The questions of one group, in the order they are shown. */
-export function questionsOfGroup(group: 'required' | 'optional'): Question[] {
-  return QUESTIONS.filter((question) => (group === 'required' ? question.required : !question.required))
 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes, AppShell } from '../App'
@@ -21,7 +21,7 @@ describe('the application shell', () => {
   it('shows the start page with the heading of the application', () => {
     renderApp()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Estimate your 10-year risk',
+      'See what shapes your risk of heart disease and diabetes',
     )
   })
 
@@ -40,7 +40,7 @@ describe('the application shell', () => {
 
   it('shows a visible notice that the data is an illustrative example in mock mode', () => {
     renderApp()
-    expect(screen.getByText(/Mock mode/)).toBeInTheDocument()
+    expect(screen.getByText(/Demo mode/)).toBeInTheDocument()
   })
 
   it('does not show the mock notice in live mode', () => {
@@ -64,18 +64,19 @@ describe('the application shell', () => {
         </AppShell>
       </MemoryRouter>,
     )
-    expect(screen.queryByText(/Mock mode/)).toBeNull()
+    expect(screen.queryByText(/Demo mode/)).toBeNull()
   })
 
-  it('offers the questionnaire and the history as the next steps', () => {
+  it('offers the questionnaire and an account as the next steps', () => {
     renderApp()
-    expect(screen.getByRole('link', { name: 'Start the questionnaire' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Start the assessment' })).toHaveAttribute(
       'href',
       '/assessment',
     )
-    expect(screen.getByRole('link', { name: 'View my assessment history' })).toHaveAttribute(
+    const hero = screen.getByRole('main')
+    expect(within(hero).getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
-      '/history',
+      '/register',
     )
   })
 
@@ -93,12 +94,12 @@ describe('the routes', () => {
   it('routes to the questionnaire', () => {
     renderApp('/assessment')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Health questionnaire')
-    expect(screen.getByRole('button', { name: 'Calculate my risk' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
   })
 
-  it('routes to the history', () => {
+  it('sends a visitor without a session from the history to the sign-in', () => {
     renderApp('/history')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Assessment history')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sign in')
   })
 
   it('shows the not-found page for an unknown address', () => {

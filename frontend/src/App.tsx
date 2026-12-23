@@ -1,75 +1,181 @@
-import type { ReactNode } from 'react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ApiContext } from './api/ApiContext'
-import { createApi } from './api'
 import type { MedRiskApi } from './api/port'
+import { RequireSession } from './auth/RequireSession'
+import { SessionContext, useSession, useSessionStore } from './auth/SessionContext'
+import { SessionStore } from './auth/sessionStore'
 import { t } from './i18n'
-import { HomePage } from './pages/HomePage'
+import { AccountPage } from './pages/AccountPage'
+import { AuthPage } from './pages/AuthPage'
 import { HistoryPage } from './pages/HistoryPage'
+import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { QuestionnairePage } from './pages/QuestionnairePage'
 import { ReportPage } from './pages/ReportPage'
+import { DraftContext, EMPTY_DRAFT, useDraft } from './questionnaire/draft'
 
 /**
- * The application shell: skip link, header, navigation, the mock notice, the
- * main landmark and the footer. The landmarks are the same as in the static
+ * The application shell: skip link, header, navigation, the notices, the main
+ * landmark and the footer. The landmarks are the same as in the static
  * prototype (DIP-8), so the accessibility check of the prototype applies here.
  */
-export function AppShell({ api, children }: { api: MedRiskApi; children: ReactNode }) {
+export function AppShell({
+  api,
+  session,
+  children,
+}: {
+  api: MedRiskApi
+  session?: SessionStore
+  children: ReactNode
+}) {
+  const [store] = useState(() => session ?? new SessionStore())
+  const draft = useState(EMPTY_DRAFT)
+
   return (
     <ApiContext.Provider value={api}>
-      <a className="skip-link" href="#main-content">
-        {t('app.skip_to_content')}
-      </a>
+      <SessionContext.Provider value={store}>
+        <DraftContext.Provider value={draft}>
+          <a className="skip-link" href="#main-content">
+            {t('app.skip_to_content')}
+          </a>
 
-      <header className="site-header">
-        <div className="site-header__inner">
-          <Link className="site-header__brand" to="/">
-            {t('app.name')}
-          </Link>
-          <p className="site-header__tagline">{t('app.tagline')}</p>
-          <nav className="site-nav" aria-label={t('app.main_navigation')}>
-            <Link to="/">{t('nav.home')}</Link>
-            <Link to="/assessment">{t('nav.assessment')}</Link>
-            <Link to="/history">{t('nav.history')}</Link>
-          </nav>
-        </div>
-      </header>
+          <SiteHeader />
 
-      {api.mode === 'mock' ? <p className="notice site-notice">{t('app.mock_notice')}</p> : null}
+          {api.mode === 'mock' ? <p className="demo-notice">{t('app.mock_notice')}</p> : null}
 
-      <main className="site-main" id="main-content" tabIndex={-1}>
-        {children}
-      </main>
+          <MainContent>{children}</MainContent>
 
-      <footer className="site-footer">
-        <p>{t('app.footer_note')}</p>
-      </footer>
+          <footer className="site-footer">
+            <p>{t('app.footer_note')}</p>
+          </footer>
+        </DraftContext.Provider>
+      </SessionContext.Provider>
     </ApiContext.Provider>
   )
 }
 
+function SiteHeader() {
+  const { session } = useSession()
+  const store = useSessionStore()
+  const [, setDraft] = useDraft()
+
+  function signOut() {
+    // The answers belong to the person who signs out.
+    setDraft(EMPTY_DRAFT)
+    store.end('signed_out')
+  }
+
+  return (
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link className="site-header__brand" to="/">
+          {t('app.name')}
+        </Link>
+        <nav className="site-nav" aria-label={t('app.main_navigation')}>
+          <NavLink to="/" end>
+            {t('nav.home')}
+          </NavLink>
+          <NavLink to="/assessment">{t('nav.assessment')}</NavLink>
+          <NavLink to="/history">{t('nav.history')}</NavLink>
+        </nav>
+        <div className="site-header__account">
+          {session ? (
+            <>
+              <Link
+                className="site-header__email"
+                to="/account"
+                aria-label={t('nav.account', { email: session.user.email })}
+              >
+                {session.user.email}
+              </Link>
+              <button className="link-button" type="button" onClick={signOut}>
+                {t('nav.sign_out')}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">{t('nav.sign_in')}</Link>
+              <Link className="btn btn--secondary btn--small" to="/register">
+                {t('nav.register')}
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}
+
 /**
- * The routes of the application. The screens of DIP-36 … DIP-38 are already
- * routed, so that the navigation can be reviewed in an early state.
+ * The main landmark. After a change of the page the focus and the scroll
+ * position move to its start, as they would with a full page load.
  */
+function MainContent({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const { notice } = useSession()
+  const store = useSessionStore()
+  const mainRef = useRef<HTMLElement>(null)
+  const previousPath = useRef(pathname)
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname
+      window.scrollTo(0, 0)
+      mainRef.current?.focus({ preventScroll: true })
+    }
+  }, [pathname])
+
+  return (
+    <main className="site-main" id="main-content" tabIndex={-1} ref={mainRef}>
+      {notice ? (
+        <div className="notice session-notice" role="status">
+          <span>{t(`session.${notice}`)}</span>
+          <button className="link-button" type="button" onClick={store.dismissNotice}>
+            {t('session.dismiss')}
+          </button>
+        </div>
+      ) : null}
+      {children}
+    </main>
+  )
+}
+
+/** The routes of the application. A guest can use everything but the saved data. */
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+      <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       <Route path="/assessment" element={<QuestionnairePage />} />
       <Route path="/report/:id" element={<ReportPage />} />
-      <Route path="/history" element={<HistoryPage />} />
+      <Route
+        path="/history"
+        element={
+          <RequireSession>
+            <HistoryPage />
+          </RequireSession>
+        }
+      />
+      <Route
+        path="/account"
+        element={
+          <RequireSession>
+            <AccountPage />
+          </RequireSession>
+        }
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }
 
 /** The whole application. */
-export function App({ api = createApi() }: { api?: MedRiskApi }) {
+export function App({ api, session }: { api: MedRiskApi; session: SessionStore }) {
   return (
     <BrowserRouter>
-      <AppShell api={api}>
+      <AppShell api={api} session={session}>
         <AppRoutes />
       </AppShell>
     </BrowserRouter>

@@ -39,10 +39,13 @@ export const DIRECTION_SYMBOLS = {
   decreases: '▼',
 } as const
 
+/** The risk targets in the order in which the results are displayed. */
+export const RISK_TARGETS: RiskTarget[] = ['cvd', 't2d']
+
 /** The title of a risk target. */
 export const RISK_TARGET_TITLES: Record<RiskTarget, string> = {
-  cvd: 'Cardiovascular disease · 10 years',
-  t2d: 'Type 2 diabetes · 10 years',
+  cvd: 'Cardiovascular disease',
+  t2d: 'Type 2 diabetes',
 }
 
 /** Formats a probability of 0…1 as a percentage with one decimal-free integer. */

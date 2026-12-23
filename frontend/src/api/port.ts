@@ -2,6 +2,8 @@ import type {
   AssessmentInput,
   AssessmentResult,
   AssessmentSummary,
+  AuthSession,
+  Credentials,
   ModelInfo,
 } from './types'
 
@@ -20,6 +22,12 @@ export interface MedRiskApi {
    * data is never mistaken for a real model output.
    */
   readonly mode: 'mock' | 'live'
+
+  /** Creates an account and signs in (FR-05). Fails with status 409 for a known e-mail. */
+  register(credentials: Credentials): Promise<AuthSession>
+
+  /** Signs in (FR-05). Fails with status 401 for a wrong e-mail or password. */
+  login(credentials: Credentials): Promise<AuthSession>
 
   /** Computes a new assessment (FR-01, FR-02). */
   createAssessment(input: AssessmentInput): Promise<AssessmentResult>

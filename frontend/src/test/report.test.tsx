@@ -15,13 +15,13 @@ const RESULT: AssessmentResult = {
       target: 'cvd',
       probability: 0.12,
       category: 'moderate',
-      summary: 'Your cardiovascular risk is 12 % over the next 10 years.',
+      summary: 'Your cardiovascular risk is 12 %.',
     },
     {
       target: 't2d',
       probability: 0.28,
       category: 'high',
-      summary: 'Your type 2 diabetes risk is 28 % over the next 10 years.',
+      summary: 'Your type 2 diabetes risk is 28 %.',
     },
   ],
   factors: [
@@ -69,19 +69,19 @@ describe('the risk report', () => {
     )
 
     // Cardiovascular risk
-    expect(screen.getByRole('heading', { name: 'Cardiovascular disease · 10 years' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Cardiovascular disease' })).toBeInTheDocument()
     expect(screen.getByText('12 %')).toBeInTheDocument()
     expect(screen.getByText('Moderate risk')).toBeInTheDocument()
     expect(
-      screen.getByText('Your cardiovascular risk is 12 % over the next 10 years.'),
+      screen.getByText('Your cardiovascular risk is 12 %.'),
     ).toBeInTheDocument()
 
     // Type 2 diabetes risk
-    expect(screen.getByRole('heading', { name: 'Type 2 diabetes · 10 years' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Type 2 diabetes' })).toBeInTheDocument()
     expect(screen.getByText('28 %')).toBeInTheDocument()
     expect(screen.getByText('High risk')).toBeInTheDocument()
     expect(
-      screen.getByText('Your type 2 diabetes risk is 28 % over the next 10 years.'),
+      screen.getByText('Your type 2 diabetes risk is 28 %.'),
     ).toBeInTheDocument()
   })
 
@@ -202,5 +202,40 @@ describe('the risk report', () => {
     await waitFor(() =>
       expect(screen.getByText('The requested record was not found.')).toBeInTheDocument(),
     )
+  })
+
+  it('lists the factors of each risk apart when the API names the risk', async () => {
+    renderReport({
+      ...RESULT,
+      factors: [
+        { name: 'Age', target: 'cvd', direction: 'increases', contribution: 0.2 },
+        {
+          name: 'Age',
+          target: 't2d',
+          direction: 'decreases',
+          contribution: 0.1,
+          detail: 'Your value of 30 is below the study average of 33.',
+        },
+      ],
+    })
+
+    const cvd = await screen.findByRole('list', { name: 'Factors: Cardiovascular disease' })
+    const t2d = screen.getByRole('list', { name: 'Factors: Type 2 diabetes' })
+    expect(within(cvd).getByText(/increases your risk/)).toBeInTheDocument()
+    expect(within(t2d).getByText(/decreases your risk/)).toBeInTheDocument()
+    expect(within(t2d).getByText(/below the study average of 33/)).toBeInTheDocument()
+  })
+
+  it('shows the warnings and the answers the model did not use', async () => {
+    renderReport({
+      ...RESULT,
+      risks: [{ ...RESULT.risks[0], warnings: ['The model saw few people of this age.'] }],
+      unused_inputs: ['smoking_status', 'hdl_cholesterol'],
+      imputed_inputs: ['fasting_glucose'],
+    })
+
+    expect(await screen.findByText('The model saw few people of this age.')).toBeInTheDocument()
+    expect(screen.getByText(/does not use these answers: Smoking, HDL cholesterol\./)).toBeInTheDocument()
+    expect(screen.getByText(/used a typical value: Fasting glucose\./)).toBeInTheDocument()
   })
 })

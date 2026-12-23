@@ -3,6 +3,8 @@ import type {
   AssessmentInput,
   AssessmentResult,
   AssessmentSummary,
+  AuthSession,
+  Credentials,
   ModelInfo,
 } from './types'
 
@@ -31,6 +33,8 @@ export interface HttpMedRiskApiOptions {
   fetchImpl?: typeof fetch
   /** Optional access token of the authenticated mode (FR-05). */
   getAccessToken?: () => string | null
+  /** Called when the API rejects the access token, for example after it expired. */
+  onUnauthorized?: () => void
 }
 
 /**
@@ -38,7 +42,8 @@ export interface HttpMedRiskApiOptions {
  *
  * The endpoints follow the requirements specification (FR-02, FR-06, FR-09);
  * they are not yet verified against the committed OpenAPI document (DIP-18),
- * see the note at the top of `types.ts`.
+ * see the note at the top of `types.ts`. The authentication endpoints (FR-05)
+ * follow the contract agreed with the backend in task DIP-31.
  */
 export class HttpMedRiskApi implements MedRiskApi {
   readonly mode = 'live' as const
@@ -46,16 +51,26 @@ export class HttpMedRiskApi implements MedRiskApi {
   private readonly baseUrl: string
   private readonly fetchImpl: typeof fetch
   private readonly getAccessToken?: () => string | null
+  private readonly onUnauthorized?: () => void
 
   constructor(options: HttpMedRiskApiOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '')
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis)
     this.getAccessToken = options.getAccessToken
+    this.onUnauthorized = options.onUnauthorized
   }
 
   /** Absolute URL of an API path, for example `/api/v1/assessments`. */
   url(path: string): string {
     return `${this.baseUrl}${path}`
+  }
+
+  async register(credentials: Credentials): Promise<AuthSession> {
+    return this.request<AuthSession>('POST', '/api/v1/auth/register', credentials, false)
+  }
+
+  async login(credentials: Credentials): Promise<AuthSession> {
+    return this.request<AuthSession>('POST', '/api/v1/auth/login', credentials, false)
   }
 
   async createAssessment(input: AssessmentInput): Promise<AssessmentResult> {
@@ -86,12 +101,13 @@ export class HttpMedRiskApi implements MedRiskApi {
     method: 'GET' | 'POST' | 'DELETE',
     path: string,
     body?: unknown,
+    authenticated = true,
   ): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json'
     }
-    const token = this.getAccessToken?.()
+    const token = authenticated ? this.getAccessToken?.() : null
     if (token) {
       headers.Authorization = `Bearer ${token}`
     }
@@ -107,6 +123,9 @@ export class HttpMedRiskApi implements MedRiskApi {
       throw new ApiError('The MedRisk service is not reachable. Please try again later.', 0, String(cause))
     }
 
+    if (response.status === 401 && token) {
+      this.onUnauthorized?.()
+    }
     if (!response.ok) {
       throw new ApiError(await this.readErrorMessage(response), response.status, await this.readBody(response))
     }
