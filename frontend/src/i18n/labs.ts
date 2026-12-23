@@ -1,0 +1,272 @@
+/**
+ * The texts of the lab results page. `labs.<test>.low` and `.high` say what often
+ * causes such a result and what to do next. They never name a medicine or a
+ * diagnosis as certain; a side without its own text uses `labs.low_minor` or
+ * `labs.high_minor`.
+ */
+export const labs = {
+  'labs.title': 'Check your lab results',
+  'labs.intro':
+    'Choose the PDF from your laboratory, in Russian or English. MedRisk finds your blood tests, ' +
+    'shows which values are outside the normal range and suggests what to do next.',
+  'labs.privacy':
+    'The file is read inside your browser. It is not sent to a server and not saved.',
+  'labs.disclaimer':
+    'This is general information, not a diagnosis. A single value outside the range is common in ' +
+    'healthy people. Only a doctor who knows you can say what it means.',
+  'labs.file_label': 'PDF with your results',
+  'labs.file_reading': 'Reading the file …',
+  'labs.file_done': 'Tests found: {count}. Compare the values with your report before you read on.',
+  'labs.file_none':
+    'No blood tests were recognised in this file. You can add your values by hand below.',
+  'labs.file_unread': 'These values were not clear in the file, add them by hand: {list}.',
+  'labs.error_too_large': 'This file is larger than 20 MB. Choose a smaller one.',
+  'labs.error_locked':
+    'This PDF is protected with a password. Save a copy without it, or add your values by hand.',
+  'labs.error_not_pdf': 'This file could not be opened. Choose a PDF file.',
+  'labs.error_no_text':
+    'This PDF is a scan or a photo without text, so it cannot be read. Add your values by hand below.',
+  'labs.sex_label': 'Your sex, because some normal ranges depend on it',
+
+  'labs.summary_title': 'What stands out',
+  'labs.summary_none': 'All {total} values are within their ranges.',
+  'labs.summary_some': '{count} of {total} values are outside their range.',
+  'labs.urgent_title': 'Contact a doctor today',
+  'labs.urgent_text':
+    'These values are far outside the range: {list}. Check that they match your report. If they ' +
+    'do, contact a doctor today. If you feel very unwell, call an emergency service.',
+  'labs.urgent_advice':
+    'Do not wait for a routine visit. Check the value against your report and contact a doctor today.',
+  'labs.why': 'What it may mean',
+  'labs.advice': 'What to do',
+  'labs.your_value': 'Your value: {value} {unit}. Range: {range}.',
+  'labs.low_minor': 'A value below the range is rarely a problem for this test.',
+  'labs.high_minor': 'A value above the range is rarely a problem for this test.',
+  'labs.minor_advice': 'Mention it at your next visit to the doctor.',
+  'labs.diabetes_range':
+    'Doctors use a value this high to diagnose diabetes, but only after a second test confirms ' +
+    'it. If you do not have this diagnosis yet, see a doctor in the coming days.',
+
+  'labs.table_title': 'All values',
+  'labs.table_caption': 'You can correct a value here. The result changes at once.',
+  'labs.column_test': 'Test',
+  'labs.column_value': 'Your value',
+  'labs.column_range': 'Normal range',
+  'labs.column_status': 'Result',
+  'labs.column_actions': 'Actions',
+  'labs.value_label': '{test}, value in {unit}',
+  'labs.unit_label': '{test}, unit',
+  'labs.range_between': '{low} to {high}',
+  'labs.range_from': '{low} or more',
+  'labs.range_to': 'up to {high}',
+  'labs.range_needs_sex': 'Select your sex above',
+  'labs.range_printed': 'from your report',
+  'labs.range_general': 'general, for adults',
+  'labs.status_low': 'Below the range',
+  'labs.status_normal': 'Normal',
+  'labs.status_high': 'Above the range',
+  'labs.status_none': 'No result',
+  'labs.remove': 'Remove',
+  'labs.remove_label': 'Remove {test}',
+  'labs.add_label': 'Add a test by hand',
+  'labs.add_choose': 'Choose a test',
+  'labs.clear': 'Remove all values',
+
+  'labs.use_title': 'Use these values in your risk assessment',
+  'labs.use_text':
+    'Your values for {list} can go straight into the questionnaire. The risk report then says ' +
+    'which of them the model used.',
+  'labs.use_glucose':
+    'The questionnaire asks for glucose on an empty stomach. If you ate before the test, clear ' +
+    'that field.',
+  'labs.use_button': 'Continue to the questionnaire',
+  'labs.print': 'Print this page',
+
+  'labs.sources_title': 'Where the ranges come from',
+  'labs.sources_text':
+    'The range printed in your report always comes first, because every laboratory has its own. ' +
+    'Without one, MedRisk uses general ranges for adults who are not pregnant. They do not fit ' +
+    'children.',
+  'labs.source_abim': 'Blood tests: American Board of Internal Medicine, January 2026',
+  'labs.source_who': 'Haemoglobin: World Health Organization, 2024',
+  'labs.source_nhs': 'Cholesterol: NHS and British Heart Foundation',
+  'labs.source_ada': 'Glucose and HbA1c: American Diabetes Association',
+  'labs.source_rcpath': 'Urgent values: The Royal College of Pathologists',
+
+  'labs.glucose': 'Glucose',
+  'labs.glucose.low':
+    'Low blood sugar. It can follow a long time without food, alcohol, or diabetes medicines.',
+  'labs.glucose.low_advice':
+    'If you feel shaky, sweaty or confused, take something sweet now. Tell a doctor about this ' +
+    'result, and soon if you are treated for diabetes.',
+  'labs.glucose.high':
+    'Raised blood sugar. Food before the test, stress or an illness can cause it, and so can ' +
+    'prediabetes or diabetes.',
+  'labs.glucose.high_advice':
+    'Repeat the test on an empty stomach and ask about HbA1c. Fewer sweet drinks and sweets, ' +
+    'regular walking and a healthy weight help to lower blood sugar.',
+  'labs.hba1c': 'Glycated haemoglobin (HbA1c)',
+  'labs.hba1c.high':
+    'Your average blood sugar of the last two to three months is raised. This can be prediabetes ' +
+    'or diabetes.',
+  'labs.hba1c.high_advice':
+    'Show the result to a family doctor and ask whether to repeat it. Regular activity, fewer ' +
+    'sweets and white flour, and a healthy weight help.',
+  'labs.total_cholesterol': 'Total cholesterol',
+  'labs.total_cholesterol.high':
+    'Raised cholesterol. Over years it can narrow the blood vessels. Food, weight, family history ' +
+    'and an underactive thyroid play a part.',
+  'labs.total_cholesterol.high_advice':
+    'Look at LDL and HDL too, they say more than the total. Replace fatty meat, butter and pastry ' +
+    'with fish, nuts, vegetables and vegetable oil, move more, and discuss the result with a doctor.',
+  'labs.ldl': 'LDL cholesterol',
+  'labs.ldl.high':
+    'Raised "bad" cholesterol, the part that settles in the walls of the vessels. With heart ' +
+    'disease or diabetes doctors aim for lower values than the range shows.',
+  'labs.ldl.high_advice':
+    'Eat less fatty meat, butter and pastry and more vegetables, beans and whole grains, and do ' +
+    'not smoke. Ask a doctor which value is right for you.',
+  'labs.hdl': 'HDL cholesterol',
+  'labs.hdl.low':
+    'Little "good" cholesterol. Smoking, little movement, extra weight and high triglycerides ' +
+    'often go with it.',
+  'labs.hdl.low_advice':
+    'Regular activity, a healthy weight and not smoking help. Show the whole lipid profile to a ' +
+    'doctor.',
+  'labs.triglycerides': 'Triglycerides',
+  'labs.triglycerides.high':
+    'Raised blood fats. A meal before the test, alcohol, sweets, extra weight and diabetes raise ' +
+    'them.',
+  'labs.triglycerides.high_advice':
+    'If you had eaten, repeat the test on an empty stomach. Cut down on alcohol, sweets and sweet ' +
+    'drinks. See a doctor soon if the value is above 10 mmol/L (about 885 mg/dL).',
+  'labs.hemoglobin': 'Haemoglobin',
+  'labs.hemoglobin.low':
+    'This is a sign of anaemia. The most common cause is a lack of iron, for example from heavy ' +
+    'periods, little iron in the food or hidden bleeding.',
+  'labs.hemoglobin.low_advice':
+    'See a doctor to find the cause, and ask about ferritin. Do not start iron on your own. Meat, ' +
+    'fish, beans and greens contain iron.',
+  'labs.hemoglobin.high':
+    'Smoking, too little water, life at high altitude and some lung diseases can raise it.',
+  'labs.hemoglobin.high_advice': 'Drink enough water and repeat the test. If it stays high, see a doctor.',
+  'labs.hematocrit': 'Haematocrit',
+  'labs.hematocrit.low': 'A small share of red cells in the blood. It usually goes with anaemia.',
+  'labs.hematocrit.low_advice': 'Look at haemoglobin as well, and discuss both with a doctor.',
+  'labs.hematocrit.high': 'Thick blood, most often from too little water or from smoking.',
+  'labs.hematocrit.high_advice': 'Drink enough water and repeat the test. If it stays high, see a doctor.',
+  'labs.erythrocytes': 'Red blood cells',
+  'labs.erythrocytes.low': 'Few red cells. It often goes with anaemia.',
+  'labs.erythrocytes.low_advice': 'Look at haemoglobin as well, and discuss both with a doctor.',
+  'labs.erythrocytes.high': 'Too little water, smoking or life at high altitude can raise it.',
+  'labs.erythrocytes.high_advice': 'Repeat the test. If it stays high, see a doctor.',
+  'labs.leukocytes': 'White blood cells',
+  'labs.leukocytes.low':
+    'Few white cells. It happens after a viral infection and with some medicines, and some ' +
+    'healthy people always have low values.',
+  'labs.leukocytes.low_advice':
+    'Repeat the test in a few weeks. With a fever, see a doctor at once.',
+  'labs.leukocytes.high':
+    'The body often reacts this way to an infection or inflammation. Stress, smoking and some ' +
+    'medicines raise it too.',
+  'labs.leukocytes.high_advice':
+    'With a fever or pain, see a doctor now. Without complaints, repeat the test in two to three ' +
+    'weeks.',
+  'labs.platelets': 'Platelets',
+  'labs.platelets.low':
+    'Few platelets, so blood may clot more slowly. Infections, medicines and liver disease can ' +
+    'cause it, and sometimes the blood clumps in the test tube.',
+  'labs.platelets.low_advice':
+    'Repeat the test. If you bruise easily or your gums or nose bleed, see a doctor at once.',
+  'labs.platelets.high': 'Often a reaction to inflammation, a lack of iron or an operation.',
+  'labs.platelets.high_advice': 'Repeat the test in a few weeks and show both results to a doctor.',
+  'labs.esr': 'Sedimentation rate (ESR)',
+  'labs.esr.high':
+    'A general sign of inflammation. It also rises with age, during a period and with anaemia, ' +
+    'and does not show the cause.',
+  'labs.esr.high_advice':
+    'Without complaints, repeat it in a few weeks. With a fever, pain or weight loss, see a doctor.',
+  'labs.crp': 'C-reactive protein (CRP)',
+  'labs.crp.high': 'Inflammation in the body, most often an infection.',
+  'labs.crp.high_advice':
+    'With a fever or if you feel ill, see a doctor now. Otherwise repeat the test in two weeks.',
+  'labs.alt': 'ALT (liver)',
+  'labs.alt.high':
+    'Liver cells are irritated. Fat in the liver, alcohol, medicines, hard training and viral ' +
+    'hepatitis are common causes.',
+  'labs.alt.high_advice':
+    'Avoid alcohol, make a list of your medicines and supplements for the doctor, and repeat the ' +
+    'test. Ask whether you need a hepatitis test.',
+  'labs.ast': 'AST (liver and muscles)',
+  'labs.ast.high':
+    'It comes from the liver, the heart and the muscles. Hard training, alcohol and liver disease ' +
+    'raise it.',
+  'labs.ast.high_advice':
+    'Avoid alcohol and hard training for a few days, repeat the test together with ALT and show ' +
+    'both to a doctor. With chest pain call an emergency service.',
+  'labs.bilirubin': 'Total bilirubin',
+  'labs.bilirubin.high':
+    'A harmless inherited trait (Gilbert syndrome) and fasting often raise it slightly. Liver and ' +
+    'bile duct diseases raise it more.',
+  'labs.bilirubin.high_advice':
+    'Ask a doctor about direct bilirubin and the liver tests. If your skin or eyes are yellow, ' +
+    'see a doctor today.',
+  'labs.total_protein': 'Total protein',
+  'labs.total_protein.low': 'Poor nutrition, liver, kidney or bowel diseases can lower it.',
+  'labs.total_protein.low_advice': 'Discuss it with a doctor, and mention any swelling or weight loss.',
+  'labs.total_protein.high': 'Most often too little water, sometimes a long inflammation.',
+  'labs.total_protein.high_advice': 'Drink enough water and repeat the test. If it stays high, see a doctor.',
+  'labs.creatinine': 'Creatinine (kidneys)',
+  'labs.creatinine.high':
+    'The kidneys may filter more slowly. Large muscles, much meat, hard training and too little ' +
+    'water raise it too.',
+  'labs.creatinine.high_advice':
+    'Drink normally, repeat the test and ask a doctor for the kidney filtration rate (eGFR). Do ' +
+    'not take painkillers without advice until then.',
+  'labs.urea': 'Urea (kidneys)',
+  'labs.urea.high': 'Too little water, much protein in the food or slower kidneys can raise it.',
+  'labs.urea.high_advice': 'Look at creatinine too, and show both to a doctor.',
+  'labs.uric_acid': 'Uric acid',
+  'labs.uric_acid.high':
+    'Much meat, seafood, beer and sweet drinks raise it, and so do extra weight and some ' +
+    'medicines. It can lead to gout.',
+  'labs.uric_acid.high_advice':
+    'Cut down on alcohol, offal and sweet drinks and drink enough water. With a painful, swollen ' +
+    'joint see a doctor.',
+  'labs.potassium': 'Potassium',
+  'labs.potassium.low':
+    'Vomiting, diarrhoea and some water tablets lower it. Potassium matters for the heart rhythm.',
+  'labs.potassium.low_advice':
+    'Show the result to a doctor within a few days, and sooner with weakness, cramps or an uneven ' +
+    'heartbeat.',
+  'labs.potassium.high':
+    'Often the sample was damaged on the way. Kidney disease and some blood pressure medicines ' +
+    'raise it too.',
+  'labs.potassium.high_advice':
+    'Repeat the test within a few days and speak to a doctor, sooner with weakness or an uneven ' +
+    'heartbeat.',
+  'labs.iron': 'Iron',
+  'labs.iron.low': 'A possible lack of iron. The value changes much during the day.',
+  'labs.iron.low_advice': 'Ask a doctor for a ferritin test, it shows the iron stores more reliably.',
+  'labs.iron.high': 'Iron tablets before the test often cause it, a liver disease less often.',
+  'labs.iron.high_advice': 'Do not take more iron, and show the result to a doctor.',
+  'labs.ferritin': 'Ferritin (iron stores)',
+  'labs.ferritin.low': 'Your iron stores are empty or nearly empty, even if haemoglobin is normal.',
+  'labs.ferritin.low_advice':
+    'See a doctor about the cause and the treatment. Meat, fish, beans and greens contain iron.',
+  'labs.ferritin.high':
+    'Inflammation, alcohol, extra weight and liver disease raise it, too much iron less often.',
+  'labs.ferritin.high_advice': 'Do not take iron, and show the result to a doctor.',
+  'labs.vitamin_d': 'Vitamin D',
+  'labs.vitamin_d.low': 'Low vitamin D is common, above all in winter and with little time in the sun.',
+  'labs.vitamin_d.low_advice':
+    'Ask a doctor whether you need vitamin D and how much. Oily fish and eggs contain some.',
+  'labs.vitamin_d.high': 'Most often from high doses of supplements.',
+  'labs.vitamin_d.high_advice': 'Ask a doctor whether to stop or reduce the supplement.',
+  'labs.tsh': 'TSH (thyroid)',
+  'labs.tsh.low': 'The thyroid may work too fast. Too much thyroid medicine and biotin can do it too.',
+  'labs.tsh.low_advice': 'Ask a doctor for a free T4 test and tell them which supplements you take.',
+  'labs.tsh.high': 'The thyroid may work too slowly.',
+  'labs.tsh.high_advice':
+    'Repeat the test with free T4 and see a doctor. Tell them if you are or want to become pregnant.',
+} as const

@@ -1,3 +1,5 @@
+import { labs } from './labs'
+
 /**
  * English translation table (FR-12).
  *
@@ -6,6 +8,8 @@
  * The keys are grouped by the screen that uses them.
  */
 export const en = {
+  ...labs,
+
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
   'app.skip_to_content': 'Skip to the main content',
@@ -22,6 +26,7 @@ export const en = {
   /* ------------------------------------------------------------ navigation */
   'nav.home': 'Home',
   'nav.assessment': 'New assessment',
+  'nav.labs': 'Lab results',
   'nav.history': 'History',
   'nav.admin': 'Administration',
   'nav.sign_in': 'Sign in',
@@ -81,6 +86,11 @@ export const en = {
   'home.example_factor_pressure': 'Systolic blood pressure',
   'home.example_factor_age': 'Age',
   'home.example_factor_bmi': 'Body mass index',
+  'home.labs_title': 'Have lab results?',
+  'home.labs_text':
+    'Open the PDF from your laboratory and see which values are outside the normal range and what ' +
+    'to do about them.',
+  'home.labs_link': 'Check my lab results',
   'home.latest_title': 'Your latest result',
   'home.latest_date': 'Assessment of {date}',
   'home.latest_open': 'Open the report',
@@ -105,7 +115,7 @@ export const en = {
   'home.cannot_diagnosis':
     'It does not diagnose. A risk estimate is a probability, not a conclusion about your health.',
   'home.cannot_treatment':
-    'It does not give treatment or medication advice and it does not tell you what to change.',
+    'It does not prescribe treatment or medicines. The tips next to lab results are general.',
   'home.cannot_help':
     'It shows where to seek help: with a family doctor, a therapist or an emergency service.',
 
@@ -131,6 +141,7 @@ export const en = {
   'questionnaire.step_lifestyle_text': 'All four answers are required.',
   'questionnaire.step_measurements_text':
     'These are optional. Leave a field empty if you do not know the value, do not guess it.',
+  'questionnaire.labs_link': 'Take the values from a PDF of my laboratory',
   'questionnaire.next': 'Continue',
   'questionnaire.back': 'Back',
   'questionnaire.session_expired':

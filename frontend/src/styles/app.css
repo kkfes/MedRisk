@@ -585,6 +585,48 @@ body {
   height: 10px;
 }
 
+/* --------------------------------------------------------- lab results */
+.labs-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0 var(--space-8);
+  margin-top: var(--space-6);
+}
+
+.disclaimer-top + p {
+  margin-top: var(--space-4);
+}
+
+.labs-table tbody th {
+  white-space: normal;
+}
+
+.labs-table td,
+.labs-table tbody th {
+  vertical-align: middle;
+}
+
+.labs-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.labs-value .field__input {
+  width: 6.5rem;
+}
+
+.labs-source {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.labs-add {
+  max-width: 20rem;
+  margin-top: var(--space-6);
+}
+
 @media (max-width: 480px) {
   .definition-list {
     grid-template-columns: 1fr;
@@ -652,6 +694,8 @@ body {
   .site-header,
   .site-footer,
   .demo-notice,
+  .labs-form,
+  .labs-add,
   .actions {
     display: none;
   }

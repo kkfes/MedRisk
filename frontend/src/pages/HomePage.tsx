@@ -61,6 +61,14 @@ export function HomePage() {
         </ol>
       </section>
 
+      <section className="section" aria-labelledby="labs-title">
+        <h2 id="labs-title">{t('home.labs_title')}</h2>
+        <p>{t('home.labs_text')}</p>
+        <Link className="btn btn--secondary" to="/labs">
+          {t('home.labs_link')}
+        </Link>
+      </section>
+
       <section className="section limits" aria-labelledby="safety-title">
         <h2 id="safety-title">{t('home.cannot_title')}</h2>
         <ul>
