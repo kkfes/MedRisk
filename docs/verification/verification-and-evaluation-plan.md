@@ -102,7 +102,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | FR-09 | Endpoint `models/current` vs versioned model card: model version, target and measured metrics match | report + model-card version |
 | FR-10 | Pin dataset, train with documented seed and compare repeated metrics | run logs, data hashes and `ml/reports/` |
 | FR-13 | Validate generated OpenAPI against committed spec | CI log |
-| NFR-01 | Recorded load test on specified hardware | k6/locust report |
+| NFR-01 | Recorded load test on specified hardware | [load-test.md](load-test.md), PASS on 23 December 2026 on a cloud machine |
 | NFR-03 | Scan source/config for secrets; password hash checks | CI + test DB inspection |
 | NFR-04 | Account deletion and guest privacy integration tests | test report |
 | NFR-05 | Usability study: task completion and SUS | protocol + questionnaire/report |
