@@ -59,7 +59,7 @@ same build works without CORS.
 
 | Route | Who can open it |
 |---|---|
-| `/`, `/assessment`, `/report/:id`, `/login`, `/register` | everybody |
+| `/`, `/assessment`, `/labs`, `/report/:id`, `/login`, `/register` | everybody |
 | `/history`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
 
 - `src/auth/sessionStore.ts` keeps the access token in `sessionStorage`: it survives
@@ -101,6 +101,22 @@ Behaviour of the form:
 - the progress line counts the answered and the answered required questions;
 - the answers are sent to the API adapter; the button is disabled while the
   request is running (`aria-busy` on the form).
+
+## The lab results
+
+`/labs` reads a PDF from a laboratory (FR-14). Everything happens in the browser: the file
+and the values are neither sent nor stored.
+
+| File | What it does |
+|---|---|
+| `src/labs/readPdf.ts` | The text lines of the PDF, with pdf.js. A scan has no text and is refused. |
+| `src/labs/parse.ts` | Finds the test, the value, the unit and the printed range in a line. What is not clear is reported as unread, never guessed. |
+| `src/labs/tests.ts` | The 25 tests with their units, general ranges, urgent limits and sources. |
+| `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
+| `src/i18n/labs.ts` | What a value may mean and what to do. No text names a medicine to take. No physician has reviewed the texts yet. |
+
+Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
+`src/test/fixtures/lab-report.pdf` is a made-up report for the tests and the demonstration.
 
 ## The risk report
 

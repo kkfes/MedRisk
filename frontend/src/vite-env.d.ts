@@ -10,3 +10,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** pdf.js ships no types for its worker; the tests load it without one. */
+declare module 'pdfjs-dist/legacy/build/pdf.worker.min.mjs'

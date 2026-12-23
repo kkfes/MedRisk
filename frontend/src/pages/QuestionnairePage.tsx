@@ -164,6 +164,11 @@ export function QuestionnairePage() {
           {t(currentStep.titleKey)}
         </h2>
         <p>{t(currentStep.textKey)}</p>
+        {isLastStep ? (
+          <p>
+            <Link to="/labs">{t('questionnaire.labs_link')}</Link>
+          </p>
+        ) : null}
 
         {currentStep.questions.map((question) => (
           <QuestionField

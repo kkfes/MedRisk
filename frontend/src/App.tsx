@@ -6,10 +6,12 @@ import { RequireSession } from './auth/RequireSession'
 import { SessionContext, useSession, useSessionStore } from './auth/SessionContext'
 import { SessionStore } from './auth/sessionStore'
 import { t } from './i18n'
+import { EMPTY_LABS, LabContext, useLabs } from './labs/store'
 import { AccountPage } from './pages/AccountPage'
 import { AuthPage } from './pages/AuthPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
+import { LabsPage } from './pages/LabsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { QuestionnairePage } from './pages/QuestionnairePage'
 import { ReportPage } from './pages/ReportPage'
@@ -31,24 +33,27 @@ export function AppShell({
 }) {
   const [store] = useState(() => session ?? new SessionStore())
   const draft = useState(EMPTY_DRAFT)
+  const labs = useState(EMPTY_LABS)
 
   return (
     <ApiContext.Provider value={api}>
       <SessionContext.Provider value={store}>
         <DraftContext.Provider value={draft}>
-          <a className="skip-link" href="#main-content">
-            {t('app.skip_to_content')}
-          </a>
+          <LabContext.Provider value={labs}>
+            <a className="skip-link" href="#main-content">
+              {t('app.skip_to_content')}
+            </a>
 
-          <SiteHeader />
+            <SiteHeader />
 
-          {api.mode === 'mock' ? <p className="demo-notice">{t('app.mock_notice')}</p> : null}
+            {api.mode === 'mock' ? <p className="demo-notice">{t('app.mock_notice')}</p> : null}
 
-          <MainContent>{children}</MainContent>
+            <MainContent>{children}</MainContent>
 
-          <footer className="site-footer">
-            <p>{t('app.footer_note')}</p>
-          </footer>
+            <footer className="site-footer">
+              <p>{t('app.footer_note')}</p>
+            </footer>
+          </LabContext.Provider>
         </DraftContext.Provider>
       </SessionContext.Provider>
     </ApiContext.Provider>
@@ -59,10 +64,12 @@ function SiteHeader() {
   const { session } = useSession()
   const store = useSessionStore()
   const [, setDraft] = useDraft()
+  const [, setLabs] = useLabs()
 
   function signOut() {
     // The answers belong to the person who signs out.
     setDraft(EMPTY_DRAFT)
+    setLabs(EMPTY_LABS)
     store.end('signed_out')
   }
 
@@ -77,6 +84,7 @@ function SiteHeader() {
             {t('nav.home')}
           </NavLink>
           <NavLink to="/assessment">{t('nav.assessment')}</NavLink>
+          <NavLink to="/labs">{t('nav.labs')}</NavLink>
           <NavLink to="/history">{t('nav.history')}</NavLink>
         </nav>
         <div className="site-header__account">
@@ -149,6 +157,7 @@ export function AppRoutes() {
       <Route path="/login" element={<AuthPage key="login" mode="login" />} />
       <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       <Route path="/assessment" element={<QuestionnairePage />} />
+      <Route path="/labs" element={<LabsPage />} />
       <Route path="/report/:id" element={<ReportPage />} />
       <Route
         path="/history"

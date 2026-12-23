@@ -25,6 +25,7 @@ Every **Must** requirement has a verifiable acceptance criterion that maps to a 
 | FR-11 | The system shall log (locally, non-personally-identifiable) each risk computation: input hash, model version, output, timestamp | **S** | Every assessment record stores `model_version`; log entries contain no raw personal values. Verified by log-inspection test |
 | FR-12 | The user interface shall be localized in English (v1); Russian and Kazakh are planned | **C** (RU/KZ) | v1: all UI strings via a translation table (i18n library) so RU/KZ can be added without code changes |
 | FR-13 | The system shall provide an authenticated REST API documented by an OpenAPI 3 spec that is kept in sync with the implementation | **M** | OpenAPI spec is committed; CI check (schemathesis or openapi-diff) reports zero breaking changes vs. the committed spec |
+| FR-14 | The system shall read blood test results from a text PDF of a laboratory (Russian or English) or typed by hand, compare each with its normal range and give general, non-prescriptive advice for values outside it. The file and the values stay in the browser until the user takes them into the questionnaire (added on 23 December 2026, supervisor confirmation pending) | **S** | The example report yields its 17 values with their printed ranges; unclear values are listed and not guessed; every value outside the range has an explanation and a next step; far-off values ask the user to contact a doctor the same day. Verified by the tests in `frontend/src/test/labs.test.tsx` |
 
 ## 2. Non-functional requirements
 
@@ -45,7 +46,7 @@ Every **Must** requirement has a verifiable acceptance criterion that maps to a 
 
 ## 3. Out-of-scope requirements (explicitly not required in v1)
 
-Diagnosis or triage; treatment recommendations; EHR integration; native mobile apps;
+Diagnosis or triage; treatment recommendations (the advice of FR-14 names no treatment); EHR integration; native mobile apps;
 regulatory certification; real patient data; LLM chatbot (see scope,
 [project proposal §7](../proposal/project-proposal.md)).
 

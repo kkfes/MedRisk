@@ -1,0 +1,101 @@
+import type { Sex } from '../api/types'
+import type { QuestionId, QuestionnaireValues } from '../questionnaire/questions'
+import { QUESTIONS } from '../questionnaire/questions'
+import { labTest, type LabTestId, type Range } from './tests'
+
+/** One result, from a PDF or typed in. */
+export interface LabEntry {
+  testId: LabTestId
+  /** As typed: the field can be empty or hold half a number. */
+  value: string
+  unit: string
+  /** The range printed in the report, in the unit of the value. */
+  printedRange?: Range
+}
+
+export type LabStatus = 'low' | 'normal' | 'high'
+
+export interface Interpretation {
+  /** `null` when the value is no number or the range depends on an unknown sex. */
+  status: LabStatus | null
+  range: Range | null
+  urgent: boolean
+  /** Glucose or HbA1c in the range that doctors use to diagnose diabetes. */
+  diabetesRange: boolean
+}
+
+export function parseValue(text: string): number | null {
+  const value = text.trim().replace(',', '.')
+  return /^\d+(\.\d+)?$/.test(value) ? Number(value) : null
+}
+
+function factorOf(entry: LabEntry): number {
+  return labTest(entry.testId).units.find((unit) => unit.label === entry.unit)?.factor ?? 1
+}
+
+/** Three significant digits hide the noise of a converted limit, 5.5 / 0.0555 = 99.099… */
+function convertLimit(limit: number | null, factor: number): number | null {
+  return limit === null ? null : factor === 1 ? limit : Number((limit / factor).toPrecision(3))
+}
+
+function rangeFor(entry: LabEntry, sex: Sex | ''): Range | null {
+  if (entry.printedRange) {
+    return entry.printedRange
+  }
+  const { range } = labTest(entry.testId)
+  const general = 'low' in range ? range : sex ? range[sex] : null
+  const factor = factorOf(entry)
+  return (
+    general && { low: convertLimit(general.low, factor), high: convertLimit(general.high, factor) }
+  )
+}
+
+const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c: 6.5 }
+
+export function interpret(entry: LabEntry, sex: Sex | ''): Interpretation {
+  const test = labTest(entry.testId)
+  const range = rangeFor(entry, sex)
+  const value = parseValue(entry.value)
+  if (value === null) {
+    return { status: null, range, urgent: false, diabetesRange: false }
+  }
+
+  const standard = value * factorOf(entry)
+  const urgent =
+    test.urgent !== undefined &&
+    ((test.urgent.low !== null && standard <= test.urgent.low) ||
+      (test.urgent.high !== null && standard >= test.urgent.high))
+  const diabetesRange = standard >= (DIABETES_LIMITS[entry.testId] ?? Infinity)
+  let status: LabStatus | null = null
+  if (range) {
+    status =
+      range.low !== null && value < range.low
+        ? 'low'
+        : range.high !== null && value > range.high
+          ? 'high'
+          : 'normal'
+  }
+  return { status, range, urgent, diabetesRange }
+}
+
+/** The questions of the risk questionnaire that a blood test answers. */
+const QUESTION_OF: Partial<Record<LabTestId, QuestionId>> = {
+  total_cholesterol: 'total_cholesterol',
+  hdl: 'hdl_cholesterol',
+  glucose: 'fasting_glucose',
+}
+
+/** The results in the form of questionnaire answers; what the form would reject is left out. */
+export function questionnaireAnswers(entries: LabEntry[]): Partial<QuestionnaireValues> {
+  const answers: Partial<QuestionnaireValues> = {}
+  for (const entry of entries) {
+    const question = QUESTIONS.find(({ id }) => id === QUESTION_OF[entry.testId])
+    const value = parseValue(entry.value)
+    if (question?.kind !== 'number' || value === null) continue
+    const rounded = Math.round(value * factorOf(entry) * 100) / 100
+    if (rounded >= question.min && rounded <= question.max) {
+      answers[question.id] = String(rounded)
+    }
+  }
+  return answers
+}
