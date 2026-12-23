@@ -22,6 +22,10 @@ export type LabTestId =
   | 'hemoglobin'
   | 'hematocrit'
   | 'erythrocytes'
+  | 'mcv'
+  | 'mch'
+  | 'mchc'
+  | 'rdw'
   | 'leukocytes'
   | 'platelets'
   | 'esr'
@@ -127,6 +131,33 @@ export const LAB_TESTS: LabTest[] = [
     units: [{ label: '10¹²/L', factor: 1 }],
     range: { low: 4.2, high: 5.9 },
     plausible: [0.8, 10],
+  },
+  {
+    id: 'mcv',
+    units: [{ label: 'fL', factor: 1 }],
+    range: { low: 80, high: 98 },
+    plausible: [40, 160],
+  },
+  {
+    id: 'mch',
+    units: [{ label: 'pg', factor: 1 }],
+    range: { low: 28, high: 32 },
+    plausible: [10, 60],
+  },
+  {
+    id: 'mchc',
+    units: [
+      { label: 'g/L', factor: 1 },
+      { label: 'g/dL', factor: 10 },
+    ],
+    range: { low: 330, high: 360 },
+    plausible: [200, 450],
+  },
+  {
+    id: 'rdw',
+    units: [{ label: '%', factor: 1 }],
+    range: { low: 9, high: 14.5 },
+    plausible: [5, 50],
   },
   { id: 'leukocytes', units: [GIGA], range: { low: 4, high: 11 }, plausible: [0.1, 500] },
   {
