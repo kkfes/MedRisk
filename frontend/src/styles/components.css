@@ -454,6 +454,8 @@ code, .mono {
 
 .factor__direction { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 
+.factor__detail { font-size: var(--font-size-md); }
+
 .factor__bar {
   height: 8px;
   margin-top: var(--space-2);

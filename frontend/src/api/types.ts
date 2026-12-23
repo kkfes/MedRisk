@@ -92,6 +92,8 @@ export interface FactorContribution {
   /** The risk the factor belongs to; without it the factor explains both. */
   target?: RiskTarget;
   direction: FactorDirection;
+  /** Why the factor points this way, for example the value against the study average. */
+  detail?: string | null;
   /** Relative magnitude, >= 0. The list is sorted by descending magnitude. */
   contribution: number;
 }

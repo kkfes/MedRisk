@@ -248,6 +248,7 @@ function FactorList({
               )}
               , {t('report.factor_share', { share })}
             </p>
+            {factor.detail ? <p className="factor__detail">{factor.detail}</p> : null}
             <div className="factor__bar" aria-hidden="true">
               <span
                 className={factor.direction === 'increases' ? 'is-up' : 'is-down'}

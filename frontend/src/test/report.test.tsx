@@ -209,7 +209,13 @@ describe('the risk report', () => {
       ...RESULT,
       factors: [
         { name: 'Age', target: 'cvd', direction: 'increases', contribution: 0.2 },
-        { name: 'Age', target: 't2d', direction: 'decreases', contribution: 0.1 },
+        {
+          name: 'Age',
+          target: 't2d',
+          direction: 'decreases',
+          contribution: 0.1,
+          detail: 'Your value of 30 is below the study average of 33.',
+        },
       ],
     })
 
@@ -217,6 +223,7 @@ describe('the risk report', () => {
     const t2d = screen.getByRole('list', { name: 'Factors: Type 2 diabetes' })
     expect(within(cvd).getByText(/increases your risk/)).toBeInTheDocument()
     expect(within(t2d).getByText(/decreases your risk/)).toBeInTheDocument()
+    expect(within(t2d).getByText(/below the study average of 33/)).toBeInTheDocument()
   })
 
   it('shows the warnings and the answers the model did not use', async () => {
