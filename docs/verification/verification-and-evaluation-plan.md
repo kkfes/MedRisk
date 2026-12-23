@@ -20,7 +20,7 @@
 | Item | Condition |
 |---|---|
 | Initial data | **Exploratory classification**: UCI Cleveland Heart Disease (n≈303; binary outcome derived from recorded disease presence `num=0` vs `num=1..4`) and Pima Indians Diabetes (n≈768; interpret the diabetes label according to the exact downloaded dataset documentation). Dataset versions and actual valid N must be checked in DIP-12/13. |
-| Clinical ten-year CVD claim | Requires a longitudinal cohort with incident CVD outcome, a ten-year prediction horizon (including appropriate handling of censoring), an aligned time origin, eligible features and an appropriate target population. **Cleveland's disease-presence label does not satisfy this criterion.** The current FR-02 wording remains a cross-document decision pending supervisor review. |
+| Clinical ten-year CVD claim | Requires a longitudinal cohort with incident CVD outcome, a ten-year prediction horizon (including appropriate handling of censoring), an aligned time origin, eligible features and an appropriate target population. **Cleveland's disease-presence label does not satisfy this criterion.** The team removed the ten-year horizon from FR-02 on 23 December 2026; the supervisor has not confirmed this yet. |
 | Feature compatibility | Create a per-dataset feature inventory with units and missingness. For each candidate or published score check whether required questionnaire fields are actually available at prediction time. Do not fabricate missing predictors. |
 | Split | Initial benchmark: stratified 70/30 train/test, seed `42`; save split indices and event counts. Five-fold stratified CV on **training data only** for model/hyperparameter/threshold selection. Use group- or time-aware strategies instead if repeat patients or a longitudinal cohort requires them. |
 | Preprocessing | Fit imputation, indicators, scaling, encoding, feature selection, resampling and probability calibration within training folds only; never fit these to held-out test data. Compare complete-case and imputation variants as secondary analyses where feasible. |
@@ -63,14 +63,14 @@ These are **research targets** rather than clinical validation. Some are already
 
 ### 4.1 Baseline and evaluation results register
 
-| Experiment / measured item | Baseline result | Candidate result | Evidence | Status at M0 |
+| Experiment / measured item | Baseline result | Candidate result | Evidence | Status |
 |---|---|---|---|---|
-| Cleveland recorded heart disease — AUC/Brier | `TBD — DIP-15` | `TBD — DIP-21` | Dataset hashes, frozen split and report | **NOT RUN** |
-| Pima diabetes label — AUC/Brier | `TBD — DIP-15` | `TBD — DIP-22` | Dataset hashes, frozen split and report | **NOT RUN** |
+| Cleveland recorded heart disease — AUC/Brier | 0.669 / 0.231 | 0.714 / 0.215 | [Evaluation report](../evaluation/evaluation-report.md) | **FAIL**: below 0.78 |
+| Pima diabetes label — AUC/Brier | 0.736 / 0.199 | 0.781 / 0.182 | [Evaluation report](../evaluation/evaluation-report.md) | Baseline **FAIL**, candidate **PASS** on AUC |
 | Framingham ten-year incident CVD comparison | `TBD — DIP-16` | `TBD — compatible data` | Longitudinal cohort and outcome contract needed | **BLOCKED: dataset/outcome** |
-| Calibration, 95% CIs, subgroup results | `TBD` | `TBD` | Later evaluation report, DIP-24/27 | **NOT RUN** |
+| Calibration, 95% CIs, subgroup results | see report | see report | [Evaluation report](../evaluation/evaluation-report.md) | Run on 23 December 2026 |
 
-`TBD` and `NOT RUN` are not evaluation results. Replace them only after recording actual executable commands, outputs, data version and code revision. No training or medical model testing is claimed at this pre-defense stage.
+`TBD` and `NOT RUN` are not evaluation results. Replace them only after recording actual executable commands, outputs, data version and code revision. The first results were recorded on 23 December 2026.
 
 ## 5. Software verification activities
 
@@ -92,7 +92,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | Req | Verification method | Evidence artifact |
 |---|---|---|
 | FR-01 | API contract tests (≥15 valid/invalid/boundary cases) | test report |
-| FR-02 | API integration tests for both scores **and** separate review of endpoint definition, predictors, intended population and prediction horizon | test report + approved outcome/dataset decision; ten-year claim blocked pending compatible data |
+| FR-02 | API integration tests for both scores **and** separate review of endpoint definition, predictors, intended population and prediction horizon | test report + outcome/dataset decision (FR-02 without a horizon, supervisor confirmation pending) |
 | FR-03 | E2E DOM assertions on numeric label, category, summary and diagnostic disclaimer | Playwright report |
 | FR-04 | Explanation unit tests and E2E: factors array shape, ordering and consistency with output; user comprehension check | test report + explanation limitations |
 | FR-05 | Authentication integration + negative tests (401 errors) | test report |

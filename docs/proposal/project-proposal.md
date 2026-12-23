@@ -50,7 +50,7 @@ screening coverage in primary care is uneven. Existing instruments do not close 
 ## 4. Aim
 
 **Aim.** To develop and evaluate a web-based intelligent system that assesses an individual's
-10-year risk of cardiovascular disease and type 2 diabetes from questionnaire and clinical
+risk of cardiovascular disease and type 2 diabetes from questionnaire and clinical
 indicators, using machine-learning models that are benchmarked against clinical baselines and
 whose outputs are explained in plain language.
 
@@ -79,7 +79,7 @@ whose outputs are explained in plain language.
 
 ### 7.1 In scope (v1)
 
-- Two risk targets: 10-year CVD risk, T2D risk (separate models, single questionnaire).
+- Two risk targets: CVD risk, T2D risk (separate models, single questionnaire).
 - Input: structured health questionnaire (age, sex, blood pressure, cholesterol, glucose/HbA1c,
   BMI, smoking, activity, family history, prior diagnoses).
 - ML models trained on **public, de-identified datasets** only.
