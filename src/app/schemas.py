@@ -1,0 +1,130 @@
+"""Request and response bodies of the REST API."""
+
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_serializer
+
+Target = Literal["cvd", "t2d"]
+Category = Literal["low", "moderate", "high", "very_high"]
+YesNo = Literal["yes", "no"]
+
+
+def measurement(low: float, high: float):
+    return Field(ge=low, le=high, allow_inf_nan=False)
+
+
+class AssessmentInput(BaseModel):
+    """The questionnaire (FR-01). The four laboratory and pressure values are optional."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    age: Annotated[int, Field(ge=18, le=90)]
+    sex: Literal["female", "male"]
+    height_cm: Annotated[float, measurement(120, 230)]
+    weight_kg: Annotated[float, measurement(30, 250)]
+    systolic_bp: Annotated[int, Field(ge=80, le=250)] | None = None
+    total_cholesterol: Annotated[float, measurement(2, 15)] | None = None
+    hdl_cholesterol: Annotated[float, measurement(0.5, 4)] | None = None
+    fasting_glucose: Annotated[float, measurement(2, 30)] | None = None
+    smoking_status: Literal["no", "yes", "former"]
+    physical_activity_150min: YesNo
+    diagnosed_hypertension: YesNo
+    family_history: YesNo
+
+    @model_serializer(mode="wrap")
+    def omit_skipped_answers(self, handler):
+        return {key: value for key, value in handler(self).items() if value is not None}
+
+
+class RiskSummary(BaseModel):
+    target: Target
+    probability: float = Field(ge=0, le=1)
+    category: Category
+
+
+class RiskEstimate(RiskSummary):
+    summary: str
+    horizon_years: int | None = Field(
+        description="Always null: the training data support no time horizon."
+    )
+    warnings: list[str] = Field(description="Reasons to trust this estimate less.")
+
+
+class FactorContribution(BaseModel):
+    target: Target
+    name: str
+    direction: Literal["increases", "decreases"]
+    contribution: float = Field(ge=0, description="Absolute SHAP value in log-odds.")
+
+
+class AssessmentResult(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
+    id: str
+    created_at: datetime
+    model_version: str
+    risks: list[RiskEstimate]
+    factors: list[FactorContribution]
+    disclaimer: str
+    input: AssessmentInput
+    unused_inputs: list[str] = Field(description="Answers that did not influence the estimates.")
+    imputed_inputs: list[str] = Field(description="Skipped answers replaced by a typical value.")
+
+
+class AssessmentSummary(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
+    id: str
+    created_at: datetime
+    model_version: str
+    risks: list[RiskSummary]
+
+
+class ModelInfo(BaseModel):
+    version: str
+    trained_at: datetime
+    datasets: list[str]
+    metrics: dict[str, float]
+
+
+class Login(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=72)
+
+    @field_validator("email")
+    @classmethod
+    def ignore_case(cls, value: str) -> str:
+        return value.lower()
+
+
+class Registration(Login):
+    password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def fits_bcrypt(cls, value: str) -> str:
+        if len(value.encode()) > 72:
+            raise ValueError("The password must be at most 72 bytes long")
+        return value
+
+
+class UserOut(BaseModel):
+    id: str
+    email: str
+    role: Literal["user", "admin"]
+    created_at: datetime
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int = Field(description="Lifetime in seconds.")
+    user: UserOut
+
+
+class Health(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
+    status: Literal["ok"]
+    model_version: str

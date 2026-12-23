@@ -1,0 +1,120 @@
+"""Database tables (see docs/architecture/diagrams/er-diagram.mmd)."""
+
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    ForeignKey,
+    MetaData,
+    String,
+    Text,
+    TypeDecorator,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class UtcDateTime(TypeDecorator):
+    """Time zone aware on every database: SQLite forgets the zone of a DateTime."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def new_id() -> str:
+    return str(uuid4())
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(
+        naming_convention={
+            "ix": "ix_%(column_0_label)s",
+            "uq": "uq_%(table_name)s_%(column_0_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+            "pk": "pk_%(table_name)s",
+        }
+    )
+    type_annotation_map = {datetime: UtcDateTime}
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    # Random, never reused: the token of a deleted account cannot open a newer one.
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(60))
+    role: Mapped[str] = mapped_column(String(10), default="user")
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    assessments: Mapped[list["Assessment"]] = relationship(cascade="all, delete-orphan")
+
+
+class ModelVersion(Base):
+    __tablename__ = "model_versions"
+    __table_args__ = (UniqueConstraint("version", "target"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    version: Mapped[str] = mapped_column(String(50))
+    target: Mapped[str] = mapped_column(String(3))
+    algorithm: Mapped[str] = mapped_column(String(50))
+    training_data: Mapped[str] = mapped_column(String(200))
+    metrics: Mapped[dict] = mapped_column(JSON)
+    trained_at: Mapped[datetime]
+
+
+class Assessment(Base):
+    __tablename__ = "assessments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime]
+    questionnaire: Mapped[dict] = mapped_column(JSON)
+    unused_inputs: Mapped[list] = mapped_column(JSON)
+    imputed_inputs: Mapped[list] = mapped_column(JSON)
+    disclaimer: Mapped[str] = mapped_column(Text)
+    results: Mapped[list["RiskResult"]] = relationship(
+        cascade="all, delete-orphan", order_by="RiskResult.target", lazy="selectin"
+    )
+
+
+class RiskResult(Base):
+    __tablename__ = "risk_results"
+    __table_args__ = (UniqueConstraint("assessment_id", "target"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(ForeignKey("assessments.id", ondelete="CASCADE"))
+    model_version_id: Mapped[int] = mapped_column(ForeignKey("model_versions.id"))  # NFR-08
+    target: Mapped[str] = mapped_column(String(3))
+    probability: Mapped[float]
+    category: Mapped[str] = mapped_column(String(10))
+    summary: Mapped[str] = mapped_column(Text)
+    warnings: Mapped[list] = mapped_column(JSON)
+    model_version: Mapped[ModelVersion] = relationship(lazy="joined", innerjoin=True)
+    factors: Mapped[list["FactorRow"]] = relationship(
+        cascade="all, delete-orphan", order_by="FactorRow.rank", lazy="selectin"
+    )
+
+
+class FactorRow(Base):
+    __tablename__ = "factor_contributions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    risk_result_id: Mapped[int] = mapped_column(
+        ForeignKey("risk_results.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(100))
+    direction: Mapped[str] = mapped_column(String(10))
+    contribution: Mapped[float]
+    # Position in the whole report, over both targets.
+    rank: Mapped[int]

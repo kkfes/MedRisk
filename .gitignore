@@ -39,3 +39,6 @@ secrets/
 data/raw/
 data/interim/
 data/processed/
+
+# Local SQLite database
+*.db
