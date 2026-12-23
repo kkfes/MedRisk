@@ -42,3 +42,4 @@ data/processed/
 
 # Local SQLite database
 *.db
+.schemathesis/

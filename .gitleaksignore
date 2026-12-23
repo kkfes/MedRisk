@@ -1,0 +1,2 @@
+# A made-up signing secret of the test fixture, not used anywhere else.
+fc4b0941d80cd75e1201b22270d57cb83495f6a8:tests/conftest.py:generic-api-key:33
