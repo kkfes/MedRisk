@@ -243,13 +243,15 @@ export class Director {
     this.intro = Math.min(1, this.intro + seconds / INTRO_SECONDS)
     const opening = this.intro < 1 && first === 0
     const fromPlace = this.place(this.slots[first])
+    // The heart gathers close to its place, so that the text next to it stays free.
+    if (opening) fromPlace.scale *= 0.3
     this.renderer.draw({
       from: opening ? 'cloud' : ready(nameOf(first)),
       to: opening ? 'cvd' : ready(nameOf(second)),
       progress: opening ? this.intro : this.shown - first,
       fromPlace,
-      toPlace: this.place(this.slots[second]),
-      travel,
+      toPlace: this.place(this.slots[opening ? first : second]),
+      travel: opening ? this.intro : travel,
       time: this.time,
       pointer,
       beating: 'cvd',

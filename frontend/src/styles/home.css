@@ -9,6 +9,9 @@
  * ========================================================================== */
 
 .story {
+  /* Where the text of the first screen ends and the heart begins. */
+  --story-split: 55vw;
+  --organ-text-width: 21rem;
   --story-gutter: max(var(--layout-gutter), calc((100vw - var(--layout-content-max-width)) / 2));
   position: relative;
   isolation: isolate;
@@ -52,7 +55,7 @@
 .opening__text {
   position: relative;
   z-index: 3;
-  max-width: 46rem;
+  max-width: calc(var(--story-split) - var(--story-gutter));
 }
 
 .opening__title {
@@ -72,8 +75,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 53vw;
-  width: 45vw;
+  left: var(--story-split);
+  width: 44vw;
   max-width: 860px;
   margin: auto 0;
   aspect-ratio: 1;
@@ -83,7 +86,7 @@
 /* Whoever is disturbed by the movement can stop it (WCAG 2.2.2). */
 .opening__motion {
   position: absolute;
-  right: var(--story-gutter);
+  left: calc(var(--story-gutter) - var(--space-3));
   bottom: var(--space-12);
   z-index: 3;
   display: inline-flex;
@@ -189,14 +192,21 @@
 
 .organ__cells {
   position: absolute;
-  inset: calc(var(--layout-header-height) + var(--space-8)) 0 5svh;
+  inset: calc(var(--layout-header-height) + var(--space-8)) var(--story-gutter) 5svh
+    calc(var(--story-gutter) + var(--organ-text-width) - var(--space-4));
+}
+
+/* The text changes sides from organ to organ, and the organ makes room for it. */
+.organ:nth-child(even) .organ__cells {
+  right: calc(var(--story-gutter) + var(--organ-text-width) - var(--space-4));
+  left: var(--story-gutter);
 }
 
 .organ__text {
   position: absolute;
   bottom: 9svh;
   left: var(--story-gutter);
-  width: 21rem;
+  width: var(--organ-text-width);
 }
 
 .organ:nth-child(even) .organ__text { right: var(--story-gutter); left: auto; }
@@ -301,6 +311,7 @@
     aspect-ratio: auto;
   }
 
+  .opening__text { max-width: 46rem; }
   .opening__lead { font-size: var(--font-size-base); }
 
   .opening__motion {
@@ -316,7 +327,8 @@
   }
 
   .organ__word--glass { display: none; }
-  .organ__cells { inset: 17svh 4vw 37svh; }
+  .organ__cells,
+  .organ:nth-child(even) .organ__cells { inset: 17svh 4vw 37svh; }
 
   .organ__text,
   .organ:nth-child(even) .organ__text {
