@@ -8,7 +8,6 @@
 export const en = {
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
-  'app.tagline': 'Cardiovascular and type 2 diabetes risk estimate',
   'app.skip_to_content': 'Skip to the main content',
   'app.main_navigation': 'Main navigation',
   'app.footer_note':
@@ -16,27 +15,86 @@ export const en = {
     'explains which factors contribute to it. It does not diagnose, does not prescribe ' +
     'and is not a substitute for a consultation with a doctor.',
   'app.mock_notice':
-    'Mock mode: the application shows illustrative example data. The real model and the ' +
-    'backend service are not connected yet, so no real risk is calculated here.',
-  'app.placeholder_badge': 'Not implemented yet',
+    'Demo mode: the risk values are fixed examples and are not calculated from your answers. ' +
+    'Accounts and results are stored in this browser only.',
+  'app.page_title': '{page} | MedRisk',
 
   /* ------------------------------------------------------------ navigation */
-  'nav.home': 'Start page',
-  'nav.assessment': 'Questionnaire',
-  'nav.report': 'Risk report',
+  'nav.home': 'Home',
+  'nav.assessment': 'New assessment',
   'nav.history': 'History',
+  'nav.sign_in': 'Sign in',
+  'nav.register': 'Create account',
+  'nav.sign_out': 'Sign out',
+  'nav.account': 'Your account, {email}',
+
+  /* ------------------------------------------------- accounts and session */
+  'auth.login_title': 'Sign in',
+  'auth.login_intro': 'Open your saved assessments and follow how your risk changes.',
+  'auth.login_submit': 'Sign in',
+  'auth.login_other': 'No account yet?',
+  'auth.login_failed': 'The e-mail or the password is wrong. Check both and try again.',
+  'auth.register_title': 'Create an account',
+  'auth.register_intro':
+    'With an account your assessments are saved, so you can compare them over time.',
+  'auth.register_submit': 'Create account',
+  'auth.register_other': 'Already have an account?',
+  'auth.email_taken': 'An account with this e-mail already exists. Sign in instead.',
+  'auth.from_notice': 'Sign in to open this page.',
+  'auth.email_label': 'E-mail',
+  'auth.email_required': 'Enter your e-mail.',
+  'auth.email_invalid': 'Enter an e-mail such as name@example.com.',
+  'auth.password_label': 'Password',
+  'auth.password_hint': 'At least {min} characters.',
+  'auth.password_required': 'Enter your password.',
+  'auth.password_short': 'Use at least {min} characters.',
+  'auth.password_long': 'This password is too long. Use a shorter one.',
+  'auth.password_show': 'Show password',
+  'auth.password_hide': 'Hide password',
+  'auth.submitting': 'One moment …',
+  'auth.error': 'This did not work. Please try again.',
+  'auth.guest': 'Continue without an account',
+  'auth.demo_note':
+    'Demo mode: the account exists in this browser only. Do not use a password you use elsewhere.',
+  'session.signed_out': 'You are signed out.',
+  'session.expired': 'Your session has ended. Sign in again to continue.',
+  'session.account_deleted': 'The account and all its records were deleted.',
+  'session.dismiss': 'Dismiss',
+
+  /* -------------------------------------------------------------- account */
+  'account.title': 'Your account',
+  'account.email': 'E-mail',
+  'account.created': 'Created on',
 
   /* ---------------------------------------------------------------- home */
-  'home.title': 'Estimate your 10-year risk',
+  'home.title': 'See what shapes your risk of heart disease and diabetes',
   'home.intro':
-    'Answer 12 questions about your age, blood pressure, cholesterol, lifestyle and ' +
-    'family history. You will get an estimate of the 10-year risk of cardiovascular ' +
-    'disease and of type 2 diabetes, together with the factors that contribute most.',
-  'home.start': 'Start the questionnaire',
+    'Answer 12 questions about your health. MedRisk estimates two risks and shows which ' +
+    'of your answers raise or lower each one.',
+  'home.start': 'Start the assessment',
   'home.history': 'View my assessment history',
+  'home.example_title': 'Example report',
+  'home.example_note': 'Made-up values that show what a report looks like.',
+  'home.example_factors': 'What drives this result',
+  'home.example_factor_pressure': 'Systolic blood pressure',
+  'home.example_factor_age': 'Age',
+  'home.example_factor_bmi': 'Body mass index',
+  'home.latest_title': 'Your latest result',
+  'home.latest_date': 'Assessment of {date}',
+  'home.latest_open': 'Open the report',
+  'home.steps_title': 'How it works',
+  'home.step_answer': 'Answer the questions',
+  'home.step_answer_text':
+    'Eight are about you and your lifestyle. Four are measurements, and you can skip any you do not know.',
+  'home.step_read': 'Read your report',
+  'home.step_read_text':
+    'You see both risks, their level and the answers that influenced them most.',
+  'home.step_follow': 'Follow the change',
+  'home.step_follow_text':
+    'With an account every result is saved, and a chart shows how your risk moves.',
   'home.model_title': 'Model information',
   'home.model_version': 'Model version',
-  'home.model_trained_at': 'Trained on',
+  'home.model_trained_at': 'Training date',
   'home.model_datasets': 'Training data',
   'home.model_metrics': 'Evaluation metrics',
   'home.model_pending':
@@ -48,40 +106,40 @@ export const en = {
     'It does not give treatment or medication advice and it does not tell you what to change.',
   'home.cannot_help':
     'It shows where to seek help: with a family doctor, a therapist or an emergency service.',
-  'home.safety_title': 'Safety note',
 
   /* -------------------------------------------------------------- generic */
   'generic.back_home': 'Back to the start page',
   'generic.loading': 'Loading …',
-  'generic.error_title': 'Something went wrong',
   'generic.not_found_title': 'Page not found',
   'generic.not_found_text':
     'The address you opened does not exist. The pages of the application are listed in ' +
     'the navigation above.',
-  'generic.action': 'Action',
 
   /* ------------------------------------------------------- questionnaire */
   'questionnaire.title': 'Health questionnaire',
-  'questionnaire.intro':
-    'Answer the questions about your health and lifestyle. Eight questions are required; ' +
-    'the four measurements are optional and can be skipped if you do not know them. You can ' +
-    'change every answer before you submit.',
   'questionnaire.progress_label': 'Questionnaire progress',
   'questionnaire.progress_text':
-    '{answered} of {total} answered · {answeredRequired} of {required} required · ' +
-    '{optional} optional measurements can be skipped',
-  'questionnaire.required_legend': 'Required questions',
-  'questionnaire.optional_legend': 'Optional measurements',
+    '{answered} of {total} answered, {answeredRequired} of {required} required. ' +
+    'The {optional} measurements can be skipped.',
+  'questionnaire.steps_label': 'Steps of the questionnaire',
+  'questionnaire.step_about': 'About you',
+  'questionnaire.step_lifestyle': 'Lifestyle and history',
+  'questionnaire.step_measurements': 'Measurements',
+  'questionnaire.step_about_text': 'All four answers are required.',
+  'questionnaire.step_lifestyle_text': 'All four answers are required.',
+  'questionnaire.step_measurements_text':
+    'These are optional. Leave a field empty if you do not know the value, do not guess it.',
+  'questionnaire.next': 'Continue',
+  'questionnaire.back': 'Back',
+  'questionnaire.session_expired':
+    'Your session has ended, so this result cannot be saved. Your answers are still here: ' +
+    'sign in again to save it, or calculate it without an account.',
   'questionnaire.required_badge': 'Required',
   'questionnaire.optional_badge': 'Optional',
   'questionnaire.submit': 'Calculate my risk',
   'questionnaire.submitting': 'Calculating …',
-  'questionnaire.back_home': 'Back to the start page',
   'questionnaire.api_error':
     'The risk could not be calculated at the moment. Please try again in a few minutes.',
-  'questionnaire.mock_note':
-    'The example values you will see afterwards are fixed examples of the mock adapter — ' +
-    'they are not calculated from your answers.',
 
   /* ------------------------------------------------------ question labels */
   'question.age.label': 'Age',
@@ -107,6 +165,12 @@ export const en = {
   'question.family_history.label':
     'Do any of your parents or siblings have heart disease or diabetes?',
 
+  /* The same questions as a noun, for a list inside a sentence. */
+  'input.smoking_status': 'Smoking',
+  'input.physical_activity': 'Physical activity',
+  'input.hypertension': 'Diagnosed hypertension',
+  'input.family_history': 'Family history',
+
   /* ---------------------------------------------------------- answer options */
   'option.sex.female': 'Female',
   'option.sex.male': 'Male',
@@ -125,8 +189,7 @@ export const en = {
   'validation.choice_required': 'Select one option for “{label}”.',
   'validation.summary_title': 'The form contains errors',
   'validation.summary_intro':
-    'Fix the {count} errors below and send the form again. Every error links to its field.',
-  'validation.summary_link': 'Go to {label}',
+    'Errors on this step: {count}. Every message below links to its field.',
 
   /* ------------------------------------------------------------- report */
   'report.title': 'Your risk report',
@@ -136,13 +199,21 @@ export const en = {
   'report.entered_title': 'What you entered',
   'report.entered_caption': 'The answers of your questionnaire.',
   'report.risk_title': 'Estimated risk',
-  'report.risk_value_label': 'Estimated 10-year risk',
+  'report.risk_value_label': 'Estimated risk',
   'report.not_answered': 'not answered',
   'report.factors_title': 'What drives your risk',
   'report.factors_list': 'Factors that influence the estimate',
   'report.factors_intro':
     'Each row shows one factor and how much it moved your estimate. The magnitude is ' +
     'given as a share of the largest contribution in this estimate.',
+  'report.factors_for': 'Factors: {risk}',
+  'report.warnings_title': 'Read this estimate with care',
+  'report.unused_inputs': 'The current model does not use these answers: {list}.',
+  'report.imputed_inputs':
+    'You skipped these measurements, so the model used a typical value: {list}.',
+  'report.guest_note':
+    'This result is not saved to an account. Sign in before your next assessment to keep a history.',
+  'report.print': 'Print the report',
   'report.factor_increases': 'increases your risk',
   'report.factor_decreases': 'decreases your risk',
   'report.factor_share': '{share} % of the largest contribution in this estimate',
@@ -175,12 +246,12 @@ export const en = {
   'unit.years': 'years',
   'unit.cm': 'cm',
   'unit.kg': 'kg',
+  'unit.mmhg': 'mmHg',
+  'unit.mmol': 'mmol/L',
 
   /* ------------------------------------------------------------- history */
   'history.title': 'Assessment history',
-  'history.intro':
-    'Every assessment of this account with its date, both risks and their category. ' +
-    'You can delete a single record or the whole account.',
+  'history.intro': 'Every assessment you made while signed in, and how both risks changed.',
   'history.loading': 'Loading the assessments …',
   'history.load_error': 'The assessments could not be loaded.',
   'history.delete_error': 'The record could not be deleted. Please try again.',
@@ -213,9 +284,8 @@ export const en = {
     'You can delete your account with all its assessment records. This cannot be undone.',
   'history.delete_account': 'Delete my account',
   'history.delete_account_confirm':
-    'Delete the account and all {count} records? This cannot be undone.',
+    'Delete the account and all its records? This cannot be undone.',
   'history.delete_account_yes': 'Yes, delete the account',
-  'history.account_deleted': 'The account and all its records were deleted.',
 } as const
 
 export type TranslationKey = keyof typeof en

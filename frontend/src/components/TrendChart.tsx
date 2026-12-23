@@ -19,6 +19,8 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
 
   const maxPercent = chartMaxPercent(points)
   const geometry = chartGeometry(points, maxPercent)
+  // More than four dates would overlap on a phone; the table lists all of them.
+  const labelStep = Math.ceil(points.length / 4)
   const summary = chartSummary(points)
 
   return (
@@ -52,13 +54,15 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
           )
         })}
 
-        {points.map((point, index) => (
+        {points.map((point, index) => index % labelStep !== 0 ? null : (
           <text
             key={point.id}
             className="chart__axis-label"
             x={geometry.x(index)}
             y={geometry.height - geometry.padding.bottom + 20}
-            textAnchor="middle"
+            textAnchor={
+              index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'
+            }
           >
             {point.label}
           </text>

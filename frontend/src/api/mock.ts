@@ -1,13 +1,16 @@
+import { ApiError } from './client'
 import type { MedRiskApi } from './port'
 import type {
   AssessmentInput,
   AssessmentResult,
   AssessmentSummary,
+  AuthSession,
+  Credentials,
   FactorContribution,
   ModelInfo,
   RiskCategory,
   RiskEstimate,
-  RiskTarget,
+  UserAccount,
 } from './types'
 
 /**
@@ -34,7 +37,7 @@ const EXAMPLE_RISKS: RiskEstimate[] = [
     probability: 0.12,
     category: 'moderate',
     summary:
-      'Example summary: the cardiovascular risk is shown at 12 % over the next 10 years. ' +
+      'Example summary: the cardiovascular risk is shown at 12 %. ' +
       'In the real service this sentence is generated from the model output.',
   },
   {
@@ -42,7 +45,7 @@ const EXAMPLE_RISKS: RiskEstimate[] = [
     probability: 0.08,
     category: 'low',
     summary:
-      'Example summary: the type 2 diabetes risk is shown at 8 % over the next 10 years. ' +
+      'Example summary: the type 2 diabetes risk is shown at 8 %. ' +
       'In the real service this sentence is generated from the model output.',
   },
 ]
@@ -78,23 +81,29 @@ function riskCategory(probability: number): RiskCategory {
   return 'very_high'
 }
 
-function exampleResult(id: string, createdAt: string, cvd: number, t2d: number): AssessmentResult {
+function exampleResult(
+  id: string,
+  createdAt: string,
+  cvd: number,
+  t2d: number,
+  input: AssessmentInput = EXAMPLE_INPUT,
+): AssessmentResult {
   const risks: RiskEstimate[] = [
     {
       ...EXAMPLE_RISKS[0],
       probability: cvd,
       category: riskCategory(cvd),
       summary:
-        `Example summary: the cardiovascular risk is shown at ${Math.round(cvd * 100)} % over the ` +
-        'next 10 years. In the real service this sentence is generated from the model output.',
+        `Example summary: the cardiovascular risk is shown at ${Math.round(cvd * 100)} %. ` +
+        'In the real service this sentence is generated from the model output.',
     },
     {
       ...EXAMPLE_RISKS[1],
       probability: t2d,
       category: riskCategory(t2d),
       summary:
-        `Example summary: the type 2 diabetes risk is shown at ${Math.round(t2d * 100)} % over the ` +
-        'next 10 years. In the real service this sentence is generated from the model output.',
+        `Example summary: the type 2 diabetes risk is shown at ${Math.round(t2d * 100)} %. ` +
+        'In the real service this sentence is generated from the model output.',
     },
   ]
   return {
@@ -104,12 +113,12 @@ function exampleResult(id: string, createdAt: string, cvd: number, t2d: number):
     risks,
     factors: EXAMPLE_FACTORS,
     disclaimer: MOCK_DISCLAIMER,
-    input: EXAMPLE_INPUT,
+    input,
   }
 }
 
-/** Two example records so that the trend view (FR-07) has something to show. */
-const SEED_RESULTS: AssessmentResult[] = [
+/** Two example records for the tests of the history and the trend view (FR-07). */
+export const EXAMPLE_RECORDS: AssessmentResult[] = [
   exampleResult('mock-assessment-1', '2026-01-12T09:30:00.000Z', 0.07, 0.04),
   exampleResult('mock-assessment-2', '2026-06-04T09:30:00.000Z', 0.09, 0.05),
 ]
@@ -124,35 +133,91 @@ const EXAMPLE_MODEL: ModelInfo = {
   },
 }
 
+/** An account of the demo mode, with its records. */
+interface DemoAccount {
+  user: UserAccount
+  salt: string
+  passwordHash: string
+  results: AssessmentResult[]
+}
+
+const STORAGE_KEY = 'medrisk.demo.accounts'
+const TOKEN_LIFETIME_SECONDS = 30 * 60
+
+export interface MockMedRiskApiOptions {
+  getAccessToken?: () => string | null
+  onUnauthorized?: () => void
+  /** Where the demo accounts are kept; without it they live in memory only. */
+  storage?: Storage | null
+  /** Records that every new account starts with, used by the tests. */
+  seed?: AssessmentResult[]
+}
+
 /**
- * In-memory adapter with illustrative example data.
+ * The demo adapter: accounts and a history that work without a backend, with
+ * illustrative risk values.
  *
- * The data lives only for the time the page is open — the mock never sends
- * anything to a server and stores nothing.
+ * The accounts are stored in this browser only and nothing is sent to a server.
+ * The password is stored as a salted PBKDF2 hash. This is a demonstration, not
+ * an access control: whoever can open the browser storage can read the records.
  */
 export class MockMedRiskApi implements MedRiskApi {
   readonly mode = 'mock' as const
 
-  private results: AssessmentResult[]
+  private accounts: DemoAccount[]
+  private readonly options: MockMedRiskApiOptions
 
-  constructor(seed: AssessmentResult[] = SEED_RESULTS) {
-    this.results = [...seed]
+  constructor(options: MockMedRiskApiOptions = {}) {
+    this.options = options
+    this.accounts = this.load()
   }
 
-  async createAssessment(_input: AssessmentInput): Promise<AssessmentResult> {
+  async register({ email, password }: Credentials): Promise<AuthSession> {
+    const address = normalizeEmail(email)
+    if (this.accounts.some((account) => account.user.email === address)) {
+      throw new ApiError('An account with this e-mail already exists.', 409)
+    }
+    const salt = randomId()
+    const account: DemoAccount = {
+      user: { id: randomId(), email: address, created_at: new Date().toISOString() },
+      salt,
+      passwordHash: await hashPassword(password, salt),
+      results: [...(this.options.seed ?? [])],
+    }
+    this.accounts = [...this.accounts, account]
+    this.save()
+    return authSession(account)
+  }
+
+  async login({ email, password }: Credentials): Promise<AuthSession> {
+    const address = normalizeEmail(email)
+    const account = this.accounts.find((entry) => entry.user.email === address)
+    if (!account || (await hashPassword(password, account.salt)) !== account.passwordHash) {
+      throw new ApiError('Wrong e-mail or password.', 401)
+    }
+    return authSession(account)
+  }
+
+  async createAssessment(input: AssessmentInput): Promise<AssessmentResult> {
+    const account = this.options.getAccessToken?.() ? this.requireAccount() : null
     const created = exampleResult(
-      `mock-assessment-${this.results.length + 1}`,
+      randomId(),
       new Date().toISOString(),
       EXAMPLE_RISKS[0].probability,
       EXAMPLE_RISKS[1].probability,
+      input,
     )
-    this.results = [created, ...this.results]
+    // The result of a guest is not stored, as in the real service (NFR-04).
+    if (account) {
+      account.results = [created, ...account.results]
+      this.save()
+    }
     return created
   }
 
   async listAssessments(): Promise<AssessmentSummary[]> {
     // FR-06: the assessments are returned with the newest first.
-    return [...this.results]
+    return [...this.requireAccount().results]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((result) => ({
         id: result.id,
@@ -167,25 +232,93 @@ export class MockMedRiskApi implements MedRiskApi {
   }
 
   async getAssessment(id: string): Promise<AssessmentResult> {
-    const found = this.results.find((result) => result.id === id)
+    const found = this.requireAccount().results.find((result) => result.id === id)
     if (!found) {
-      throw new Error(`The assessment "${id}" was not found.`)
+      throw new ApiError('The requested record was not found.', 404)
     }
     return found
   }
 
   async deleteAssessment(id: string): Promise<void> {
-    this.results = this.results.filter((result) => result.id !== id)
+    const account = this.requireAccount()
+    account.results = account.results.filter((result) => result.id !== id)
+    this.save()
   }
 
   async deleteAccount(): Promise<void> {
-    this.results = []
+    const account = this.requireAccount()
+    this.accounts = this.accounts.filter((entry) => entry !== account)
+    this.save()
   }
 
   async getCurrentModel(): Promise<ModelInfo> {
     return EXAMPLE_MODEL
   }
+
+  private requireAccount(): DemoAccount {
+    const token = this.options.getAccessToken?.() ?? null
+    const account = this.accounts.find((entry) => demoToken(entry) === token)
+    if (!account) {
+      if (token) {
+        this.options.onUnauthorized?.()
+      }
+      throw new ApiError('Please sign in to see your assessments.', 401)
+    }
+    return account
+  }
+
+  private load(): DemoAccount[] {
+    try {
+      const stored: unknown = JSON.parse(this.options.storage?.getItem(STORAGE_KEY) ?? '[]')
+      return Array.isArray(stored) ? (stored as DemoAccount[]) : []
+    } catch {
+      return []
+    }
+  }
+
+  private save(): void {
+    this.options.storage?.setItem(STORAGE_KEY, JSON.stringify(this.accounts))
+  }
 }
 
-/** The risk target in the order in which the results are displayed. */
-export const RISK_TARGETS: RiskTarget[] = ['cvd', 't2d']
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase()
+}
+
+function demoToken(account: DemoAccount): string {
+  return `demo-${account.user.id}`
+}
+
+function authSession(account: DemoAccount): AuthSession {
+  return {
+    access_token: demoToken(account),
+    token_type: 'bearer',
+    expires_in: TOKEN_LIFETIME_SECONDS,
+    user: account.user,
+  }
+}
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function randomId(): string {
+  return toHex(crypto.getRandomValues(new Uint8Array(16)))
+}
+
+async function hashPassword(password: string, salt: string): Promise<string> {
+  // The browser offers crypto.subtle on https and on localhost only.
+  if (!crypto.subtle) {
+    throw new Error('Demo accounts work on https or localhost only. You can continue as a guest.')
+  }
+  const encoder = new TextEncoder()
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, [
+    'deriveBits',
+  ])
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: encoder.encode(salt), iterations: 100_000 },
+    key,
+    256,
+  )
+  return toHex(new Uint8Array(bits))
+}

@@ -42,11 +42,12 @@ h1, h2, h3, h4 {
   margin: 0 0 var(--space-3);
 }
 
+h1, h2, h3, h4 { text-wrap: balance; }
 h1 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
 h2 { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
-h3 { font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); }
+h3, h4 { font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); }
 
-p { margin: 0 0 var(--space-4); }
+p { margin: 0 0 var(--space-4); max-width: 75ch; }
 
 a {
   color: var(--color-primary);
@@ -148,6 +149,36 @@ code, .mono {
 .btn--danger:hover { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
 
 .btn--block { width: 100%; }
+
+.btn--small { padding: var(--space-2) var(--space-4); font-size: var(--font-size-md); }
+
+/* The main action on the deep surface of the start page. */
+.btn--on-deep {
+  background: var(--color-surface);
+  border-color: var(--color-surface);
+  color: var(--color-primary-hover);
+}
+
+.btn--on-deep:hover,
+.btn--on-deep:active {
+  background: var(--color-primary-subtle);
+  border-color: var(--color-primary-subtle);
+}
+
+/* An action that reads as text, with the height of a full control. */
+.link-button {
+  min-height: var(--control-height-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link-button:hover { color: var(--color-primary-hover); }
 
 .btn[disabled],
 .btn[aria-disabled="true"] {
@@ -306,11 +337,8 @@ code, .mono {
 }
 
 .result-table thead th {
-  background: var(--color-surface-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-wide);
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
   white-space: nowrap;
 }
@@ -368,6 +396,31 @@ code, .mono {
 
 .risk-badge__symbol { font-weight: var(--font-weight-bold); }
 
+.risk-scale {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.risk-scale__level {
+  padding: var(--space-1) 0;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.risk-scale__level:first-child { border-radius: var(--radius-full) 0 0 var(--radius-full); }
+.risk-scale__level:last-child { border-radius: 0 var(--radius-full) var(--radius-full) 0; }
+
+/* The filled segment swaps the text and the background colour of its badge. */
+.risk-scale__level.is-current { color: var(--color-text-inverse); }
+.risk-scale__level.risk-badge--low { background: var(--color-risk-low); }
+.risk-scale__level.risk-badge--moderate { background: var(--color-risk-moderate); }
+.risk-scale__level.risk-badge--high { background: var(--color-risk-high); }
+.risk-scale__level.risk-badge--very-high { background: var(--color-risk-very-high); }
+
 /* ------------------------------------------------------ 6.8 progress bar */
 
 .progress {
@@ -393,7 +446,9 @@ code, .mono {
 
 /* -------------------------------------------------------- 6.9 factor bar */
 
-.factor { margin-bottom: var(--space-4); }
+.factor { margin-bottom: var(--space-5); }
+
+.factor p { margin: 0; }
 
 .factor__name { font-weight: var(--font-weight-semibold); color: var(--color-text); }
 

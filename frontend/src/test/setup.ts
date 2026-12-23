@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 
+window.scrollTo = () => {}
+
 // The tests run in jsdom, which does not implement these browser APIs.
 // The application itself does not use them, but jsdom logs a warning otherwise.
 if (!window.matchMedia) {

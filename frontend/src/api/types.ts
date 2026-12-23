@@ -74,16 +74,23 @@ export interface AssessmentInput {
 /** One risk estimate (FR-02, FR-03). */
 export interface RiskEstimate {
   target: RiskTarget;
-  /** Probability of the event within 10 years, 0 … 1. */
+  /**
+   * The model output, 0 … 1. No time horizon is attached to it: the public
+   * datasets do not support a claim about a number of years.
+   */
   probability: number;
   category: RiskCategory;
   /** Plain-language summary shown to the user (FR-03). */
   summary: string;
+  /** Reasons to read this estimate with extra care. */
+  warnings?: string[];
 }
 
 /** One explaining factor (FR-04). */
 export interface FactorContribution {
   name: string;
+  /** The risk the factor belongs to; without it the factor explains both. */
+  target?: RiskTarget;
   direction: FactorDirection;
   /** Relative magnitude, >= 0. The list is sorted by descending magnitude. */
   contribution: number;
@@ -104,6 +111,10 @@ export interface AssessmentResult {
   disclaimer: string;
   /** The values that were submitted, echoed back for the "what you entered" block. */
   input: AssessmentInput;
+  /** Answers the current model cannot use, as keys of `AssessmentInput`. */
+  unused_inputs?: string[];
+  /** Skipped answers that the model replaced with a typical value. */
+  imputed_inputs?: string[];
 }
 
 /** One row of the assessment history (FR-06). */
@@ -127,4 +138,26 @@ export interface ModelInfo {
   datasets: string[];
   /** Headline evaluation metrics, for example `{ "cvd_auc": 0.78 }`. */
   metrics: Record<string, number>;
+}
+
+/** The answers of the sign-in and the registration form (FR-05). */
+export interface Credentials {
+  email: string;
+  password: string;
+}
+
+/** The account of a registered user (FR-05). */
+export interface UserAccount {
+  id: string;
+  email: string;
+  created_at: string;
+}
+
+/** The answer to a successful sign-in or registration (FR-05, NFR-03). */
+export interface AuthSession {
+  access_token: string;
+  token_type: string;
+  /** Lifetime of the token in seconds, at most 30 minutes (NFR-03). */
+  expires_in: number;
+  user: UserAccount;
 }
