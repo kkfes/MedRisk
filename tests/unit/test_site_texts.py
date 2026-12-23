@@ -33,7 +33,8 @@ HEALTHY = {
 }  # fmt: skip
 EXTREME = {
     "age": 18, "height_cm": 120, "weight_kg": 250, "systolic_bp": 250,
-    "hdl_cholesterol": 4, "fasting_glucose": 9,
+    "total_cholesterol": 15, "hdl_cholesterol": 4, "fasting_glucose": 9,
+    "diagnosed_diabetes": "yes",
 }  # fmt: skip
 
 

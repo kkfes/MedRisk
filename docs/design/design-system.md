@@ -61,6 +61,8 @@ disclaimer did not change. The prototype keeps the first look as a record of the
 | Accent | `--color-mint` / `--color-sky` | `#c4f3e2` / `#cbe4fd` | the gradient behind the pages, on accent cards and icon tiles |
 | | `--color-heart` / `-subtle` | `#c22f4e` / `#fde6eb` | cardiovascular disease, on every page |
 | | `--color-sugar` / `-subtle` | `#1763ab` / `#ddedfc` | type 2 diabetes, on every page |
+| | `--color-kidney` / `-subtle` | `#7a45b5` / `#efe6fa` | chronic kidney disease, on every page |
+| | `--color-liver` / `-subtle` | `#8a5a12` / `#f7ebd8` | fatty liver disease, on every page |
 | Risk | `--color-risk-low` / `-subtle` | `#0b5c3c` / `#e0f6ea` | risk level *low* |
 | | `--color-risk-moderate` / `-subtle` | `#7a5200` / `#fdf1d6` | risk level *moderate* |
 | | `--color-risk-high` / `-subtle` | `#8a3b00` / `#fde8dc` | risk level *high* |
@@ -69,10 +71,12 @@ disclaimer did not change. The prototype keeps the first look as a record of the
 | | `--color-fill-high` / `-very-high` | `#d95d0e` / `#d2334b` | the same, for the upper levels |
 | Chart | `--color-chart-series-1` | `#c22f4e` | cardiovascular risk (solid line) |
 | | `--color-chart-series-2` | `#1763ab` | diabetes risk (dashed line) |
+| | `--color-chart-series-3` | `#7a45b5` | kidney risk (dotted line) |
+| | `--color-chart-series-4` | `#8a5a12` | liver risk (dash-dot line) |
 | | `--color-chart-grid` | `#d9e6ea` | grid lines |
 
 The palette uses **teal** for every action, **one fixed colour per disease** (rose for the
-heart, blue for diabetes) and a warm amber-to-red ramp for the risk levels. A colour-blind user still gets the full meaning, because the ramp is
+heart, blue for diabetes, violet for the kidneys, brown for the liver) and a warm amber-to-red ramp for the risk levels. A colour-blind user still gets the full meaning, because the ramp is
 always accompanied by a text label and a symbol (§2.3).
 
 ### 2.2 Measured contrast (WCAG 2.1 AA)
@@ -372,8 +376,8 @@ A decorative 8 px bar. It is always `aria-hidden="true"` and is always accompani
 
 ### 6.10 Chart legend
 
-The legend states the line style, not only the colour: "Cardiovascular disease — solid
-line", "Type 2 diabetes — dashed line".
+The legend shows a sample of every line with its dash pattern, not only the colour: solid, dashed,
+dotted and dash-dot.
 
 ### 6.11 Ring
 
@@ -456,8 +460,8 @@ The React application imports the same files once in `frontend/src/main.tsx`.
    dark surface will need its own risk ramp.
 2. **Kazakh (FR-12).** Not translated yet. The font has the letters.
 3. **Usability.** The new look was not tested with users (DIP-39).
-4. **Chart palette.** Two series are enough for v1 (CVD, diabetes). A third and fourth
-   series would need a non-colour distinction as well (dash pattern, marker shape).
+4. **Chart palette.** Four series with four dash patterns. A fifth one would need another way to
+   tell the lines apart, for example a small chart per disease.
 5. **Supervisor review.** The palette and the risk ramp should be confirmed with the
    supervisor and with the doctor-interview participant (DIP-44) — especially whether four
    risk levels are the right granularity for a lay audience.

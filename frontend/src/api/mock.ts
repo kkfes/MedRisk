@@ -15,6 +15,7 @@ import type {
   ModelInfo,
   RiskCategory,
   RiskEstimate,
+  RiskTarget,
   UserAccount,
 } from './types'
 
@@ -36,23 +37,11 @@ export const MOCK_DISCLAIMER =
   'Illustrative example produced by the mock adapter. These values are fixed examples ' +
   'and are not calculated from your answers. This is not a diagnosis and not medical advice.'
 
-const EXAMPLE_RISKS: RiskEstimate[] = [
-  {
-    target: 'cvd',
-    probability: 0.12,
-    category: 'moderate',
-    summary:
-      'Example summary: the cardiovascular risk is shown at 12 %. ' +
-      'In the real service this sentence is generated from the model output.',
-  },
-  {
-    target: 't2d',
-    probability: 0.08,
-    category: 'low',
-    summary:
-      'Example summary: the type 2 diabetes risk is shown at 8 %. ' +
-      'In the real service this sentence is generated from the model output.',
-  },
+const EXAMPLE_RISKS: Array<{ target: RiskTarget; name: string; probability: number }> = [
+  { target: 'cvd', name: 'cardiovascular', probability: 0.12 },
+  { target: 't2d', name: 'type 2 diabetes', probability: 0.08 },
+  { target: 'ckd', name: 'kidney disease', probability: 0.06 },
+  { target: 'fld', name: 'fatty liver', probability: 0.24 },
 ]
 
 const EXAMPLE_FACTORS: FactorContribution[] = [
@@ -76,6 +65,7 @@ const EXAMPLE_INPUT: AssessmentInput = {
   smoking_status: 'former',
   physical_activity_150min: 'no',
   diagnosed_hypertension: 'yes',
+  diagnosed_diabetes: 'no',
   family_history: 'yes',
 }
 
@@ -89,28 +79,17 @@ function riskCategory(probability: number): RiskCategory {
 function exampleResult(
   id: string,
   createdAt: string,
-  cvd: number,
-  t2d: number,
   input: AssessmentInput = EXAMPLE_INPUT,
+  probabilities: number[] = EXAMPLE_RISKS.map((risk) => risk.probability),
 ): AssessmentResult {
-  const risks: RiskEstimate[] = [
-    {
-      ...EXAMPLE_RISKS[0],
-      probability: cvd,
-      category: riskCategory(cvd),
-      summary:
-        `Example summary: the cardiovascular risk is shown at ${Math.round(cvd * 100)} %. ` +
-        'In the real service this sentence is generated from the model output.',
-    },
-    {
-      ...EXAMPLE_RISKS[1],
-      probability: t2d,
-      category: riskCategory(t2d),
-      summary:
-        `Example summary: the type 2 diabetes risk is shown at ${Math.round(t2d * 100)} %. ` +
-        'In the real service this sentence is generated from the model output.',
-    },
-  ]
+  const risks: RiskEstimate[] = EXAMPLE_RISKS.map(({ target, name }, index) => ({
+    target,
+    probability: probabilities[index],
+    category: riskCategory(probabilities[index]),
+    summary:
+      `Example summary: the ${name} risk is shown at ${Math.round(probabilities[index] * 100)} %. ` +
+      'In the real service this sentence is generated from the model output.',
+  }))
   return {
     id,
     created_at: createdAt,
@@ -124,18 +103,15 @@ function exampleResult(
 
 /** Two example records for the tests of the history and the trend view (FR-07). */
 export const EXAMPLE_RECORDS: AssessmentResult[] = [
-  exampleResult('mock-assessment-1', '2026-01-12T09:30:00.000Z', 0.07, 0.04),
-  exampleResult('mock-assessment-2', '2026-06-04T09:30:00.000Z', 0.09, 0.05),
+  exampleResult('mock-assessment-1', '2026-01-12T09:30:00.000Z', EXAMPLE_INPUT, [0.07, 0.04, 0.03, 0.18]),
+  exampleResult('mock-assessment-2', '2026-06-04T09:30:00.000Z', EXAMPLE_INPUT, [0.09, 0.05, 0.03, 0.15]),
 ]
 
 const EXAMPLE_MODEL: ModelInfo = {
   version: 'mock-illustrative-1.0',
   trained_at: '2026-01-01T00:00:00.000Z',
   datasets: ['example dataset A (illustrative)', 'example dataset B (illustrative)'],
-  metrics: {
-    cvd_auc: 0,
-    t2d_auc: 0,
-  },
+  metrics: Object.fromEntries(EXAMPLE_RISKS.map(({ target }) => [`${target}_auc`, 0])),
 }
 
 /** An account of the demo mode, with its records. */
@@ -233,8 +209,6 @@ export class MockMedRiskApi implements MedRiskApi {
     const created = exampleResult(
       randomId(),
       new Date().toISOString(),
-      EXAMPLE_RISKS[0].probability,
-      EXAMPLE_RISKS[1].probability,
       input,
     )
     // The result of a guest is not stored, as in the real service (NFR-04).
@@ -310,7 +284,7 @@ export class MockMedRiskApi implements MedRiskApi {
   async listModels(): Promise<AdminModel[]> {
     this.requireAdmin()
     const results = this.accounts.reduce((sum, account) => sum + account.results.length, 0)
-    return (['cvd', 't2d'] as const).map((target) => ({
+    return EXAMPLE_RISKS.map(({ target }) => ({
       version: EXAMPLE_MODEL.version,
       target,
       algorithm: 'example',

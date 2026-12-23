@@ -20,11 +20,12 @@ import type { AssessmentSummary, ModelInfo, RiskCategory, RiskTarget } from '../
 import { useSession } from '../auth/SessionContext'
 import { RangeBar } from '../components/RangeBar'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
+import { TARGET_ICONS } from '../components/icons'
 import { useInView } from '../components/useInView'
 import { formatNumber, t, type TranslationKey } from '../i18n'
 import { metricName, serverText, unitText } from '../i18n/serverText'
 import type { LabTestId, Range } from '../labs/tests'
-import { riskTargetTitle } from '../risk/format'
+import { RISK_TARGETS, riskTargetTitle } from '../risk/format'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
@@ -72,6 +73,25 @@ export function HomePage() {
         </div>
         {session ? <LatestResult key={session.user.id} /> : <ExampleReport />}
       </div>
+
+      <section className="section" aria-labelledby="diseases-title">
+        <h2 id="diseases-title">{t('home.diseases_title')}</h2>
+        <p>{t('home.diseases_intro')}</p>
+        <ul className="diseases">
+          {RISK_TARGETS.map((target) => {
+            const Icon = TARGET_ICONS[target]
+            return (
+              <li className="card" key={target}>
+                <span className={`icon-tile icon-tile--${target}`} aria-hidden="true">
+                  <Icon />
+                </span>
+                <h3>{riskTargetTitle(target)}</h3>
+                <p>{t(`home.disease_${target}`)}</p>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
 
       <Steps />
 
@@ -157,7 +177,7 @@ function SheetRisk({
   return (
     <div className="sheet__risk">
       <RiskRing target={target} probability={probability} category={category} />
-      <h3>{riskTargetTitle(target)}</h3>
+      <h3>{t(`risk_short.${target}`)}</h3>
       <RiskBadge category={category} />
     </div>
   )
@@ -178,6 +198,8 @@ function ExampleReport() {
       <div className="sheet__risks">
         <SheetRisk target="cvd" probability={0.24} category="high" />
         <SheetRisk target="t2d" probability={0.08} category="low" />
+        <SheetRisk target="ckd" probability={0.1} category="moderate" />
+        <SheetRisk target="fld" probability={0.19} category="low" />
       </div>
       <h3>{t('home.example_factors')}</h3>
       <ul className="sheet__factors">
@@ -291,7 +313,8 @@ function ModelInfoBlock() {
         <dd>
           {Object.entries(model.metrics).map(([name, value]) => (
             <span className="metric" key={name}>
-              {metricName(name, riskTargetTitle)}: {formatNumber(value)}
+              {metricName(name, (target) => t(`risk_short.${target}`))}:{' '}
+              {formatNumber(Math.round(value * 1000) / 1000)}
             </span>
           ))}
         </dd>

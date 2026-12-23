@@ -15,6 +15,10 @@ const TEXTS: Record<string, string> = {
     'Это статистическая оценка из учебного исследовательского проекта, а не диагноз и не медицинский совет. Вопросы о своём здоровье обсудите с врачом.',
   'The model does not use your fasting glucose. A value of 7.0 mmol/L or more should be checked by a doctor, whatever this estimate says.':
     'Модель не учитывает вашу глюкозу натощак. Со значением 7,0 ммоль/л или выше нужно обратиться к врачу, что бы ни показала эта оценка.',
+  'You already have a diagnosis of diabetes. The model does not take it into account, so follow your doctor and not this estimate.':
+    'У вас уже есть диагноз «диабет». Модель его не учитывает, поэтому ориентируйтесь на своего врача, а не на эту оценку.',
+  'For people under 40 the kidney model was hardly better than chance in our test. Only blood and urine tests can show how your kidneys work.':
+    'Для людей младше 40 лет модель почек в нашей проверке почти не отличалась от случайного угадывания. Как работают почки, покажут только анализы крови и мочи.',
   'In the survey, people with this answer had the disease more often.':
     'В исследовании люди с таким ответом болели чаще.',
   'In the survey, people with this answer had the disease less often.':
@@ -24,8 +28,10 @@ const TEXTS: Record<string, string> = {
   Sex: 'Пол',
   'Body mass index': 'Индекс массы тела',
   'Systolic blood pressure': 'Верхнее давление',
+  'Total cholesterol': 'Общий холестерин',
   'HDL cholesterol': 'Холестерин ЛПВП',
   'Diagnosed high blood pressure': 'Диагноз «гипертония»',
+  'Diagnosed diabetes': 'Диагноз «диабет»',
   Smoking: 'Курение',
   'Family history': 'Семейная история',
   'Physical activity': 'Физическая активность',
@@ -47,6 +53,18 @@ const DISEASES: Record<string, string> = {
   'a cardiovascular disease (heart disease or stroke)':
     'болезни сердца и сосудов (в том числе инсульт) уже были',
   'diabetes, diagnosed or not': 'диабет, выявленный или нет, уже был',
+  'signs of chronic kidney disease in their blood or urine':
+    'признаки хронической болезни почек в анализах крови или мочи уже были',
+  'fatty liver disease on an ultrasound examination':
+    'жировая болезнь печени по данным ультразвука уже была',
+}
+
+/** The names in the example sentence of the demo mode. */
+const EXAMPLE_DISEASES: Record<string, string> = {
+  cardiovascular: 'болезней сердца и сосудов',
+  'type 2 diabetes': 'диабета 2 типа',
+  'kidney disease': 'болезни почек',
+  'fatty liver': 'жировой болезни печени',
 }
 
 const POSITIONS: Record<string, string> = {
@@ -117,10 +135,12 @@ const PATTERNS: Pattern[] = [
   ],
   [/^NHANES (\d{4}) to March (\d{4})$/, (from, to) => `NHANES, с ${from} года по март ${to}`],
   [
-    /^Example summary: the (cardiovascular|type 2 diabetes) risk is shown at (\d+) %\. In the real service this sentence is generated from the model output\.$/,
+    /^Example summary: the (.+) risk is shown at (\d+) %\. In the real service this sentence is generated from the model output\.$/,
     (target, percent) =>
-      `Пример вывода: риск ${target === 'cardiovascular' ? 'болезней сердца и сосудов' : 'диабета 2 типа'} ` +
-      `показан как ${percent} %. В настоящем сервисе это предложение строится по результату модели.`,
+      EXAMPLE_DISEASES[target]
+        ? `Пример вывода: риск ${EXAMPLE_DISEASES[target]} показан как ${percent} %. ` +
+          'В настоящем сервисе это предложение строится по результату модели.'
+        : null,
   ],
 ]
 
@@ -145,7 +165,7 @@ export function serverText(text: string): string {
 
 /** The name of a headline metric, for example `cvd_auc`. */
 export function metricName(name: string, targetTitle: (target: RiskTarget) => string): string {
-  const match = /^(cvd|t2d)_(auc|brier)$/.exec(name)
+  const match = /^(cvd|t2d|ckd|fld)_(auc|brier)$/.exec(name)
   if (!match) return name
   return `${targetTitle(match[1] as RiskTarget)}, ${match[2] === 'auc' ? 'ROC-AUC' : 'Brier'}`
 }

@@ -20,6 +20,7 @@ INPUT = {
     "smoking_status": "former",
     "physical_activity_150min": "no",
     "diagnosed_hypertension": "yes",
+    "diagnosed_diabetes": "no",
     "family_history": "yes",
 }
 

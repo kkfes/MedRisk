@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 
 CYCLES = ("G", "H", "I", "P")  # 2011-2012, 2013-2014, 2015-2016, 2017-March 2020
-FILES = ("DEMO", "BMX", "TCHOL", "HDL", "GLU", "GHB", "MCQ", "DIQ", "BPQ", "SMQ", "PAQ")
+FILES = ("DEMO", "BMX", "TCHOL", "HDL", "GLU", "GHB", "MCQ", "DIQ", "BPQ", "SMQ", "PAQ",
+         "BIOPRO", "ALB_CR")  # fmt: skip
+OUTCOMES = ("cvd", "t2d", "ckd", "fld")
 CARDIOVASCULAR = ["MCQ160B", "MCQ160C", "MCQ160D", "MCQ160E", "MCQ160F"]
 # Question, days per week, minutes per day, and the WHO weight: a vigorous minute counts twice.
 ACTIVITIES = (
@@ -17,6 +19,7 @@ ACTIVITIES = (
     ("PAQ665", "PAQ670", "PAD675", 1),  # moderate recreation
 )
 SURVEY_YEARS = 9.2
+FATTY_LIVER_CAP = 285  # dB/m, ultrasound attenuation of the liver (Siddiqui et al., 2019)
 
 
 def load_cycle(directory: Path, cycle: str) -> pd.DataFrame:
@@ -30,6 +33,13 @@ def load_cycle(directory: Path, cycle: str) -> pd.DataFrame:
     for name in FILES[1:]:
         table = read(name)
         frame = frame.join(table[table.columns.difference(frame.columns)])
+    # Only the last cycle examined the liver by elastography.
+    if prepandemic:
+        liver = read("LUX")
+        # 1 = a complete examination; the values of a partial one are not reliable.
+        frame["liver_cap"] = liver["LUXCAPM"].where(liver["LUAXSTAT"] == 1)
+    else:
+        frame["liver_cap"] = np.nan
     # Since 2017 the pressure is measured by another device and stored under other names.
     pressure, prefix = (read("BPXO"), "BPXOSY") if prepandemic else (read("BPX"), "BPXSY")
     frame["systolic_bp"] = pressure[[f"{prefix}{i}" for i in (1, 2, 3)]].mean(axis=1)
@@ -61,8 +71,31 @@ def active_150_minutes(raw: pd.DataFrame) -> np.ndarray:
     return np.where(np.isnan(total), np.nan, (total >= 150).astype(float))
 
 
+def filtration_rate(raw: pd.DataFrame) -> pd.Series:
+    """eGFR in ml/min/1.73 m² from serum creatinine in mg/dL (CKD-EPI 2021, without race)."""
+    female = raw["RIAGENDR"] == 2
+    ratio = raw["LBXSCR"] / np.where(female, 0.7, 0.9)
+    return (
+        142
+        * ratio.clip(upper=1) ** np.where(female, -0.241, -0.302)
+        * ratio.clip(lower=1) ** -1.200
+        * 0.9938 ** raw["RIDAGEYR"]
+        * np.where(female, 1.012, 1)
+    )
+
+
+def kidney_disease(raw: pd.DataFrame) -> np.ndarray:
+    """A KDIGO sign of kidney disease: a low filtration rate or albumin in the urine.
+
+    The survey measured once, while the diagnosis needs the sign for three months.
+    """
+    rate, albumin = filtration_rate(raw), raw["URDACT"]
+    known = rate.notna() & albumin.notna()
+    return np.where((rate < 60) | (albumin >= 30), 1.0, np.where(known, 0.0, np.nan))
+
+
 def prepare(raw: pd.DataFrame) -> pd.DataFrame:
-    """Examined adults from 20 years who are not pregnant, with both outcomes."""
+    """Examined adults from 20 years who are not pregnant, with every outcome."""
     raw = raw[(raw["RIDAGEYR"] >= 20) & (raw["RIDEXPRG"] != 1) & (raw["survey_weight"] > 0)]
     smoked = yes(raw["SMQ020"])
     now = raw["SMQ040"].map({1: 1.0, 2: 1.0, 3: 0.0})
@@ -81,6 +114,8 @@ def prepare(raw: pd.DataFrame) -> pd.DataFrame:
             "smoking_current": np.where(smoked == 0, 0.0, np.where(smoked == 1, now, np.nan)),
             "smoking_former": np.where(smoked == 0, 0.0, np.where(smoked == 1, 1 - now, np.nan)),
             "family_history": any_yes(raw[["MCQ300A", "MCQ300C"]]),
+            # Borderline diabetes is not a diagnosis.
+            "diagnosed_diabetes": raw["DIQ010"].map({1: 1.0, 2: 0.0, 3: 0.0}),
             "active": active_150_minutes(raw),
             "survey_weight": raw["survey_weight"],
             "cvd": any_yes(raw[CARDIOVASCULAR]),
@@ -89,6 +124,12 @@ def prepare(raw: pd.DataFrame) -> pd.DataFrame:
                 1.0,
                 np.where(no_diagnosis & raw["LBXGH"].notna(), 0.0, np.nan),
             ),
+            "ckd": kidney_disease(raw),
+            "fld": np.where(
+                raw["liver_cap"].notna(),
+                (raw["liver_cap"] >= FATTY_LIVER_CAP).astype(float),
+                np.nan,
+            ),
         }
     ).reset_index(drop=True)
 
@@ -96,6 +137,6 @@ def prepare(raw: pd.DataFrame) -> pd.DataFrame:
 def load(directory: Path, outcome: str) -> pd.DataFrame:
     frame = prepare(pd.concat([load_cycle(directory, cycle) for cycle in CYCLES]))
     target = frame[outcome]
-    frame = frame.drop(columns=["cvd", "t2d"]).assign(target=target)
+    frame = frame.drop(columns=list(OUTCOMES)).assign(target=target)
     frame = frame[target.notna()].reset_index(drop=True)
     return frame.astype({"target": int})

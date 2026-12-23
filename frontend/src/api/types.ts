@@ -33,8 +33,11 @@ export type SmokingStatus = 'no' | 'yes' | 'former';
 /** A yes/no answer as recorded by the questionnaire (FR-01). */
 export type YesNo = 'yes' | 'no';
 
-/** The two risk targets estimated by the system (FR-02). */
-export type RiskTarget = 'cvd' | 't2d';
+/**
+ * The diseases whose risk the system estimates (FR-02): heart and vessels, diabetes,
+ * chronic kidney disease and fatty liver disease.
+ */
+export type RiskTarget = 'cvd' | 't2d' | 'ckd' | 'fld';
 
 /** Risk categories (FR-02). The order is the order of increasing risk. */
 export type RiskCategory = 'low' | 'moderate' | 'high' | 'very_high';
@@ -45,7 +48,7 @@ export type FactorDirection = 'increases' | 'decreases';
 /**
  * The questionnaire input (FR-01).
  *
- * Eight answers are mandatory, four are optional; the optional ones are the
+ * Nine answers are mandatory, four are optional; the optional ones are the
  * laboratory and blood-pressure measurements that the participant may not know.
  */
 export interface AssessmentInput {
@@ -68,6 +71,8 @@ export interface AssessmentInput {
   /** At least 150 minutes of physical activity per week. */
   physical_activity_150min: YesNo;
   diagnosed_hypertension: YesNo;
+  /** Missing in the records made before version 0.3.0 of the models. */
+  diagnosed_diabetes?: YesNo;
   family_history: YesNo;
 }
 

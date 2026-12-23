@@ -1,4 +1,4 @@
-"""Turns questionnaire answers into the two explained risk estimates (FR-02 to FR-04)."""
+"""Turns questionnaire answers into the explained risk estimates (FR-02 to FR-04)."""
 
 import math
 from bisect import bisect_right
@@ -25,18 +25,21 @@ FACTOR_NAMES = {
     "sex_male": "Sex",
     "bmi": "Body mass index",
     "systolic_bp": "Systolic blood pressure",
+    "total_cholesterol": "Total cholesterol",
     "hdl_cholesterol": "HDL cholesterol",
     "hypertension": "Diagnosed high blood pressure",
     "smoking_current": "Smoking",
     "smoking_former": "Smoking",
     "family_history": "Family history",
     "active": "Physical activity",
+    "diagnosed_diabetes": "Diagnosed diabetes",
 }
 # Unit and decimal places of the measured features. The others are yes/no answers.
 UNITS = {
     "age": ("years", 0),
     "bmi": ("kg/m²", 1),
     "systolic_bp": ("mmHg", 0),
+    "total_cholesterol": ("mmol/L", 1),
     "hdl_cholesterol": ("mmol/L", 1),
 }
 # Model feature -> questionnaire answers it is made of.
@@ -45,16 +48,20 @@ INPUTS_OF = {
     "sex_male": ("sex",),
     "bmi": ("height_cm", "weight_kg"),
     "systolic_bp": ("systolic_bp",),
+    "total_cholesterol": ("total_cholesterol",),
     "hdl_cholesterol": ("hdl_cholesterol",),
     "hypertension": ("diagnosed_hypertension",),
     "smoking_current": ("smoking_status",),
     "smoking_former": ("smoking_status",),
     "family_history": ("family_history",),
     "active": ("physical_activity_150min",),
+    "diagnosed_diabetes": ("diagnosed_diabetes",),
 }
 DISEASES = {
     "cvd": "a cardiovascular disease (heart disease or stroke)",
     "t2d": "diabetes, diagnosed or not",
+    "ckd": "signs of chronic kidney disease in their blood or urine",
+    "fld": "fatty liver disease on an ultrasound examination",
 }
 POSITION = (
     "in the lowest quarter",
@@ -68,6 +75,8 @@ SUMMARY = (
     "what will happen in the future."
 )
 OLDEST_RECORDED_AGE = 80  # the survey stores every higher age as 80
+# Test AUC of the kidney model below this age: 0.56, hardly better than chance.
+KIDNEY_MODEL_AGE = 40
 DIABETES_RANGE_GLUCOSE = 7.0  # mmol/L, WHO fasting plasma glucose criterion
 
 
@@ -77,12 +86,18 @@ def model_values(answers: AssessmentInput) -> dict[str, float | None]:
         "sex_male": float(answers.sex == "male"),
         "bmi": answers.weight_kg / (answers.height_cm / 100) ** 2,
         "systolic_bp": answers.systolic_bp,
+        "total_cholesterol": answers.total_cholesterol,
         "hdl_cholesterol": answers.hdl_cholesterol,
         "hypertension": float(answers.diagnosed_hypertension == "yes"),
         "smoking_current": float(answers.smoking_status == "yes"),
         "smoking_former": float(answers.smoking_status == "former"),
         "family_history": float(answers.family_history == "yes"),
         "active": float(answers.physical_activity_150min == "yes"),
+        "diagnosed_diabetes": (
+            None
+            if answers.diagnosed_diabetes is None
+            else float(answers.diagnosed_diabetes == "yes")
+        ),
     }
 
 
@@ -108,6 +123,16 @@ def warnings_for(
         warnings.append(
             "The model does not use your fasting glucose. A value of 7.0 mmol/L or more "
             "should be checked by a doctor, whatever this estimate says."
+        )
+    if target == "ckd" and answers.age < KIDNEY_MODEL_AGE:
+        warnings.append(
+            "For people under 40 the kidney model was hardly better than chance in our test. "
+            "Only blood and urine tests can show how your kidneys work."
+        )
+    if target == "t2d" and answers.diagnosed_diabetes == "yes":
+        warnings.append(
+            "You already have a diagnosis of diabetes. The model does not take it into account, "
+            "so follow your doctor and not this estimate."
         )
     return warnings
 

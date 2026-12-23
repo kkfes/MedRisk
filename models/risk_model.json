@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "version": "0.2.0",
-  "trained_at": "2026-12-23T04:31:41+00:00",
+  "version": "0.3.0",
+  "trained_at": "2026-12-23T17:02:39+00:00",
   "models": {
     "cvd": {
       "algorithm": "logistic_regression",
@@ -195,6 +195,176 @@
           "mean": 0.6065908954236575,
           "scale": 0.4885062753054283,
           "coefficient": -0.14139068988404985,
+          "min": 0.0,
+          "max": 1.0
+        }
+      ]
+    },
+    "ckd": {
+      "algorithm": "logistic_regression",
+      "dataset": "NHANES 2011 to March 2020",
+      "outcome": "eGFR below 60 ml/min/1.73 m2 or urine albumin of at least 30 mg/g, measured once",
+      "horizon_years": null,
+      "category_thresholds": [
+        0.05675577303736526,
+        0.12642993520119722,
+        0.28045534028384767
+      ],
+      "metrics": {
+        "roc_auc": 0.7754,
+        "roc_auc_ci95": [
+          0.7609,
+          0.7913
+        ],
+        "brier": 0.1256
+      },
+      "intercept": -1.8321375462401648,
+      "features": [
+        {
+          "name": "age",
+          "median": 50.0,
+          "mean": 50.045894919885725,
+          "scale": 17.531133623055872,
+          "coefficient": 0.6699483743187999,
+          "min": 20.0,
+          "max": 80.0
+        },
+        {
+          "name": "bmi",
+          "median": 28.3,
+          "mean": 29.411414731089305,
+          "scale": 7.125111517245018,
+          "coefficient": 0.02856908630041336,
+          "min": 13.4,
+          "max": 86.2
+        },
+        {
+          "name": "systolic_bp",
+          "median": 122.0,
+          "mean": 124.3963896824411,
+          "scale": 17.99097621693402,
+          "coefficient": 0.23766669975866792,
+          "min": 64.66666666666667,
+          "max": 234.66666666666666
+        },
+        {
+          "name": "hdl_cholesterol",
+          "median": 1.32,
+          "mean": 1.377300335362067,
+          "scale": 0.4173578212532488,
+          "coefficient": -0.09382600297422897,
+          "min": 0.13,
+          "max": 5.84
+        },
+        {
+          "name": "hypertension",
+          "median": 0.0,
+          "mean": 0.37597813936157,
+          "scale": 0.48437441931194297,
+          "coefficient": 0.3067267863903269,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "active",
+          "median": 1.0,
+          "mean": 0.6109800024841635,
+          "scale": 0.4875278854061736,
+          "coefficient": -0.11837696771489985,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "diagnosed_diabetes",
+          "median": 0.0,
+          "mean": 0.14209414979505652,
+          "scale": 0.34914667747105455,
+          "coefficient": 0.31181761309283923,
+          "min": 0.0,
+          "max": 1.0
+        }
+      ]
+    },
+    "fld": {
+      "algorithm": "logistic_regression",
+      "dataset": "NHANES 2017 to March 2020",
+      "outcome": "liver fat at elastography, controlled attenuation parameter of at least 285 dB/m",
+      "horizon_years": null,
+      "category_thresholds": [
+        0.1639397511701573,
+        0.3284317776266872,
+        0.5467498590447702
+      ],
+      "metrics": {
+        "roc_auc": 0.8105,
+        "roc_auc_ci95": [
+          0.792,
+          0.827
+        ],
+        "brier": 0.1712
+      },
+      "intercept": -0.6965433200611827,
+      "features": [
+        {
+          "name": "age",
+          "median": 52.0,
+          "mean": 50.61727202472952,
+          "scale": 17.27140841573875,
+          "coefficient": 0.2615282979991666,
+          "min": 20.0,
+          "max": 80.0
+        },
+        {
+          "name": "sex_male",
+          "median": 1.0,
+          "mean": 0.5021251931993818,
+          "scale": 0.49999548353346684,
+          "coefficient": 0.27295554114481363,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "bmi",
+          "median": 28.7,
+          "mean": 29.712982998454404,
+          "scale": 7.113484858764927,
+          "coefficient": 1.0717592051648026,
+          "min": 14.6,
+          "max": 82.0
+        },
+        {
+          "name": "total_cholesterol",
+          "median": 4.73,
+          "mean": 4.794615533230294,
+          "scale": 1.0184856924193346,
+          "coefficient": 0.262467836233971,
+          "min": 1.84,
+          "max": 11.15
+        },
+        {
+          "name": "hdl_cholesterol",
+          "median": 1.32,
+          "mean": 1.3818817619783619,
+          "scale": 0.3970608963584656,
+          "coefficient": -0.45677937450895084,
+          "min": 0.28,
+          "max": 4.84
+        },
+        {
+          "name": "active",
+          "median": 1.0,
+          "mean": 0.6371715610510046,
+          "scale": 0.48081593446851423,
+          "coefficient": -0.059620836680831124,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "diagnosed_diabetes",
+          "median": 0.0,
+          "mean": 0.1489567233384853,
+          "scale": 0.3560458087251516,
+          "coefficient": 0.21284804474514896,
           "min": 0.0,
           "max": 1.0
         }

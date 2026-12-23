@@ -40,11 +40,20 @@ export const DIRECTION_SYMBOLS = {
 } as const
 
 /** The risk targets in the order in which the results are displayed. */
-export const RISK_TARGETS: RiskTarget[] = ['cvd', 't2d']
+export const RISK_TARGETS: RiskTarget[] = ['cvd', 't2d', 'ckd', 'fld']
+
+/** The estimates above the middle of the survey, the most noticeable first. */
+export function raisedTargets(risks: Array<{ target: RiskTarget; category: RiskCategory }>): RiskTarget[] {
+  return (['very_high', 'high'] as const).flatMap((level) =>
+    RISK_TARGETS.filter((target) =>
+      risks.some((risk) => risk.target === target && risk.category === level),
+    ),
+  )
+}
 
 /** The title of a risk target. */
 export function riskTargetTitle(target: RiskTarget): string {
-  return t(target === 'cvd' ? 'risk.cvd' : 'risk.t2d')
+  return t(`risk.${target}`)
 }
 
 /** Formats a probability of 0…1 as a percentage with one decimal-free integer. */

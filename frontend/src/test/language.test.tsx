@@ -36,7 +36,7 @@ describe('the languages (FR-12)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Русский' }))
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Узнайте, что влияет')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Оцените риск заболеваний')
     expect(screen.getByRole('link', { name: 'Анализы' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Русский' })).toHaveAttribute('aria-pressed', 'true')
     expect(document.documentElement.lang).toBe('ru')
@@ -44,7 +44,7 @@ describe('the languages (FR-12)', () => {
     expect(localStorage.getItem('medrisk.locale')).toBe('ru')
 
     await user.click(screen.getByRole('button', { name: 'English' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('See what shapes')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Estimate your risk')
   })
 
   it('keeps the answers and the open question when the language changes', async () => {

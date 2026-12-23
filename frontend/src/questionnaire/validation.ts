@@ -146,6 +146,7 @@ function toAssessmentInput(
     smoking_status: choices.smoking as SmokingStatus,
     physical_activity_150min: choices.physical_activity as YesNo,
     diagnosed_hypertension: choices.hypertension as YesNo,
+    diagnosed_diabetes: choices.diabetes as YesNo,
     family_history: choices.family_history as YesNo,
   }
 

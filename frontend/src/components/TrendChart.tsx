@@ -1,15 +1,16 @@
 import { t } from '../i18n'
 import type { RiskTarget } from '../api/types'
+import { RISK_TARGETS, riskTargetTitle } from '../risk/format'
 import { chartGeometry, chartMaxPercent, chartSummary, type TrendPoint } from '../risk/trend'
 
 /**
  * The trend chart (FR-07).
  *
- * The chart is an inline SVG with no chart library: two lines (one per risk) over
+ * The chart is an inline SVG with no chart library: one line per disease over
  * the assessments, the oldest on the left. It is not the only representation of
  * the data — the table of the history below it contains the same values, and the
- * chart itself carries a text summary in its accessible name. The two lines are
- * distinguished by the line style (solid / dashed) and by the legend, not by the
+ * chart itself carries a text summary in its accessible name. The lines are
+ * distinguished by their dash pattern and by the legend, not by the
  * colour alone (WCAG 1.4.1).
  */
 export function TrendChart({ points }: { points: TrendPoint[] }) {
@@ -22,6 +23,9 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
   // More than four dates would overlap on a phone; the table lists all of them.
   const labelStep = Math.ceil(points.length / 4)
   const summary = chartSummary(points)
+  const targets = RISK_TARGETS.filter((target) =>
+    points.some((point) => point.values[target] !== null),
+  )
 
   return (
     <figure className="chart">
@@ -68,35 +72,20 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
           </text>
         ))}
 
-        <Series points={points} geometry={geometry} target="cvd" />
-        <Series points={points} geometry={geometry} target="t2d" />
+        {targets.map((target) => (
+          <Series key={target} points={points} geometry={geometry} target={target} />
+        ))}
       </svg>
 
       <figcaption className="chart__legend">
-        <span className="chart__legend-item">
-          <svg className="chart__legend-sample" viewBox="0 0 40 10" aria-hidden="true">
-            <line
-              className="chart__line chart__line--cvd"
-              x1="0"
-              y1="5"
-              x2="40"
-              y2="5"
-            />
-          </svg>
-          {t('history.legend_cvd')}
-        </span>
-        <span className="chart__legend-item">
-          <svg className="chart__legend-sample" viewBox="0 0 40 10" aria-hidden="true">
-            <line
-              className="chart__line chart__line--t2d"
-              x1="0"
-              y1="5"
-              x2="40"
-              y2="5"
-            />
-          </svg>
-          {t('history.legend_t2d')}
-        </span>
+        {targets.map((target) => (
+          <span className="chart__legend-item" key={target}>
+            <svg className="chart__legend-sample" viewBox="0 0 48 10" aria-hidden="true">
+              <line className={`chart__line chart__line--${target}`} x1="2" y1="5" x2="46" y2="5" />
+            </svg>
+            {riskTargetTitle(target)}
+          </span>
+        ))}
       </figcaption>
     </figure>
   )

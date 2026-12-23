@@ -21,6 +21,6 @@ sequenceDiagram
     RS->>RS: categorize risk + plain-language templates
     RS->>DB: persist assessment, results, contributions, model_version
     DB-->>RS: OK
-    RS-->>API: AssessmentReport (both risks + factors + disclaimer)
+    RS-->>API: AssessmentReport (every risk + factors + disclaimer)
     API-->>UI: 201 Created
     UI-->>U: Show report: probabilities, categories, factor bars, disclaimer

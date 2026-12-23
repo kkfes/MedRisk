@@ -1,5 +1,6 @@
 import { getLocale, t } from '../i18n'
 import type { AssessmentSummary, RiskTarget } from '../api/types'
+import { RISK_TARGETS, riskTargetTitle } from './format'
 
 /**
  * The data of the trend chart (FR-07).
@@ -8,7 +9,7 @@ import type { AssessmentSummary, RiskTarget } from '../api/types'
  * list of the assessments and can therefore be tested without a browser.
  */
 
-/** One point of the trend: one assessment with its date and its two risks. */
+/** One point of the trend: one assessment with its date and its risks. */
 export interface TrendPoint {
   id: string
   /** The date of the assessment, as `YYYY-MM-DD`. */
@@ -49,6 +50,8 @@ export function buildTrendPoints(assessments: AssessmentSummary[]): TrendPoint[]
       values: {
         cvd: probabilityOf(assessment, 'cvd'),
         t2d: probabilityOf(assessment, 't2d'),
+        ckd: probabilityOf(assessment, 'ckd'),
+        fld: probabilityOf(assessment, 'fld'),
       },
     }))
 }
@@ -110,29 +113,27 @@ export function chartGeometry(points: TrendPoint[], maxPercent: number): ChartGe
  * table below it does not say.
  */
 export function chartSummary(points: TrendPoint[]): string {
-  const first = points[0]
-  const last = points[points.length - 1]
-  if (!first || !last) {
-    return ''
-  }
   const parts: string[] = []
-  for (const target of ['cvd', 't2d'] as RiskTarget[]) {
-    const from = first.values[target]
-    const to = last.values[target]
-    if (from === null || to === null) {
+  for (const target of RISK_TARGETS) {
+    // An older record can lack a disease that was added later.
+    const known = points.flatMap((point) => point.values[target] ?? [])
+    if (known.length < 2) {
       continue
     }
+    const from = known[0]
+    const to = known[known.length - 1]
     const direction = to > from ? 'rose' : to < from ? 'fell' : 'same'
     parts.push(
-      t(`history.trend_${target}_${direction}`, {
+      t(`history.trend_${direction}`, {
+        risk: riskTargetTitle(target),
         from: Math.round(from * 100),
         to: Math.round(to * 100),
       }),
     )
   }
   return t('history.chart_summary', {
-    parts: parts.join(', '),
-    from: first.label,
-    to: last.label,
+    parts: parts.join('; '),
+    from: points[0].label,
+    to: points[points.length - 1].label,
   })
 }

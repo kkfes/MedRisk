@@ -2,12 +2,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ml.pipeline.nhanes import prepare
+from ml.pipeline.nhanes import filtration_rate, prepare
 
 NOBODY = {
     "RIDAGEYR": 50, "RIAGENDR": 2, "RIDEXPRG": np.nan, "survey_weight": 1.0, "BMXBMI": 25.0,
     "systolic_bp": 120.0, "LBDTCSI": 5.0, "LBDHDDSI": 1.4, "LBDGLUSI": np.nan, "LBXGH": 5.4,
     "BPQ020": 2, "SMQ020": 2, "SMQ040": np.nan, "MCQ300A": 2, "MCQ300C": 2, "DIQ010": 2,
+    "LBXSCR": 0.7, "URDACT": 5.0, "liver_cap": 220.0,
     **{f"MCQ160{letter}": 2 for letter in "BCDEF"},
     **{question: 2 for question in ("PAQ605", "PAQ620", "PAQ635", "PAQ650", "PAQ665")},
     **{days: np.nan for days in ("PAQ610", "PAQ625", "PAQ640", "PAQ655", "PAQ670")},
@@ -22,7 +23,7 @@ def person(**changes) -> pd.Series:
 def test_healthy_person_has_no_disease_and_no_risk_habits():
     row = person()
 
-    assert (row["cvd"], row["t2d"]) == (0, 0)
+    assert (row["cvd"], row["t2d"], row["ckd"], row["fld"]) == (0, 0, 0, 0)
     assert (row["smoking_current"], row["smoking_former"], row["active"]) == (0, 0, 0)
 
 
@@ -43,6 +44,36 @@ def test_diabetes_is_a_diagnosis_or_a_laboratory_value(changes):
 
 def test_undiagnosed_person_without_laboratory_value_is_unknown():
     assert np.isnan(person(LBXGH=np.nan)["t2d"])
+
+
+@pytest.mark.parametrize(
+    ("sex", "age", "creatinine", "expected"),
+    [(2, 50, 0.7, 105.3), (1, 50, 0.9, 104.0), (1, 70, 1.8, 40.0), (2, 30, 0.5, 129.4)],
+)
+def test_filtration_rate_follows_ckd_epi_2021(sex, age, creatinine, expected):
+    raw = pd.DataFrame([{"RIAGENDR": sex, "RIDAGEYR": age, "LBXSCR": creatinine}])
+
+    assert filtration_rate(raw).iloc[0] == pytest.approx(expected, abs=0.5)
+
+
+@pytest.mark.parametrize("changes", [{"LBXSCR": 2.0}, {"URDACT": 30.0}])
+def test_one_sign_of_kidney_disease_is_enough(changes):
+    assert person(**changes)["ckd"] == 1
+
+
+def test_healthy_kidneys_need_both_tests():
+    assert np.isnan(person(URDACT=np.nan)["ckd"])
+    assert person(URDACT=np.nan, LBXSCR=2.0)["ckd"] == 1
+
+
+def test_fatty_liver_starts_at_285_and_needs_the_examination():
+    assert [person(liver_cap=cap)["fld"] for cap in (284.0, 285.0)] == [0, 1]
+    assert np.isnan(person(liver_cap=np.nan)["fld"])
+
+
+def test_borderline_diabetes_is_not_a_diagnosis():
+    assert [person(DIQ010=answer)["diagnosed_diabetes"] for answer in (1, 2, 3)] == [1, 0, 0]
+    assert np.isnan(person(DIQ010=9)["diagnosed_diabetes"])
 
 
 def test_smoking_separates_current_and_former():

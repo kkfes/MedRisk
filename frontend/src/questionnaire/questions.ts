@@ -7,7 +7,7 @@ import type { TranslationKey } from '../i18n'
  * and the tests all read the same list, so a question can never be added to the
  * form without its rule. The ranges are the ones of the prototype (DIP-8).
  *
- * Eight questions are required, four are optional measurements that a
+ * Nine questions are required, four are optional measurements that a
  * participant may not know — that is the limit of the FR-01 questionnaire.
  */
 export type QuestionId =
@@ -22,6 +22,7 @@ export type QuestionId =
   | 'smoking'
   | 'physical_activity'
   | 'hypertension'
+  | 'diabetes'
   | 'family_history'
 
 /** The raw answers of the form. Everything is a string while the user types. */
@@ -191,6 +192,16 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
+    id: 'diabetes',
+    kind: 'choice',
+    labelKey: 'question.diabetes.label',
+    required: true,
+    options: [
+      { value: 'no', labelKey: 'option.yesno.no' },
+      { value: 'yes', labelKey: 'option.yesno.yes' },
+    ],
+  },
+  {
     id: 'family_history',
     kind: 'choice',
     labelKey: 'question.family_history.label',
@@ -201,8 +212,6 @@ export const QUESTIONS: Question[] = [
     ],
   },
 ]
-
-/** The questions of the first group — they have to be answered. */
 
 /** The questions of the second group — they can be skipped. */
 export const OPTIONAL_QUESTIONS = QUESTIONS.filter((question) => !question.required)
@@ -225,7 +234,13 @@ export const SECTIONS: QuestionnaireSection[] = [
   },
   {
     titleKey: 'questionnaire.section_lifestyle',
-    questions: questionsById('smoking', 'physical_activity', 'hypertension', 'family_history'),
+    questions: questionsById(
+      'smoking',
+      'physical_activity',
+      'hypertension',
+      'diabetes',
+      'family_history',
+    ),
   },
   {
     titleKey: 'questionnaire.section_measurements',
