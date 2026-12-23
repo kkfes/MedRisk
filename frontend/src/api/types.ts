@@ -134,6 +134,8 @@ export interface AssessmentSummary {
     probability: number;
     category: RiskCategory;
   }>;
+  /** The answers, for the charts of the measurements on the account page. */
+  input: AssessmentInput;
 }
 
 /** Metadata of the current model (FR-09). */

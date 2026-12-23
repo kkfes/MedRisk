@@ -1144,6 +1144,9 @@
             },
             "type": "array",
             "title": "Risks"
+          },
+          "input": {
+            "$ref": "#/components/schemas/AssessmentInput"
           }
         },
         "type": "object",
@@ -1151,7 +1154,8 @@
           "id",
           "created_at",
           "model_version",
-          "risks"
+          "risks",
+          "input"
         ],
         "title": "AssessmentSummary"
       },

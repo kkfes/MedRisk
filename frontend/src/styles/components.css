@@ -648,30 +648,6 @@ code, .mono {
 .factor__bar .is-up { background: var(--color-fill-very-high); }
 .factor__bar .is-down { background: var(--color-fill-low); }
 
-/* ------------------------------------------------------ 6.10 chart legend */
-
-.chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--font-size-sm);
-  color: var(--color-text);
-}
-
-.chart-legend__item { display: inline-flex; align-items: center; gap: var(--space-2); }
-
-.chart-legend__swatch {
-  display: inline-block;
-  width: 28px;
-  height: 0;
-  border-top: 3px solid var(--color-chart-series-1);
-}
-
-.chart-legend__swatch--dashed { border-top-style: dashed; border-top-color: var(--color-chart-series-2); }
-
 /* --------------------------------------------------------------- motion */
 
 @keyframes enter {

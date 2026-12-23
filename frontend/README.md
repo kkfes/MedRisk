@@ -9,7 +9,7 @@ the static prototype in `/prototype` (DIP-8) and uses the design system of
 | DIP-35 | The scaffold: build configuration, the typed API client, the mock adapter, the application shell with landmarks, navigation and the i18n table. |
 | DIP-36 | The questionnaire: 13 questions, validation and progress; later the new look, one question per screen and the Russian language. |
 | DIP-37 | The risk report: every risk, the categories, the factor list and the disclaimer. |
-| DIP-38 | The history and the trend view. |
+| DIP-38 | The history, the charts and the comparison of the account page. |
 | DIP-31 | The accounts: registration, sign-in, session and account deletion; the new start page, the questionnaire in three steps and the phone layout. |
 
 ## Requirements
@@ -148,28 +148,29 @@ Total cholesterol, HDL cholesterol and glucose can be taken over into the questi
 The formatting rules live in `src/risk/format.ts` (symbols, badge classes,
 percentages, the sorting), the list of the answers in `src/risk/describeInput.ts`.
 
-## The history and the trend
+## The history and the account page
 
-`src/pages/HistoryPage.tsx` shows the history of the account (FR-06, FR-07,
-NFR-04):
+`src/pages/HistoryPage.tsx` is the list of all assessments (FR-06): the date, every risk with its
+number and category, the model version, a link to the report and the deletion of a single record
+after a confirmation.
 
-- the **trend chart** (`src/components/TrendChart.tsx`) — one line per risk over
-  the assessments, the oldest on the left. It is an inline SVG without a chart
-  library; the lines are distinguished by their dash pattern and
-  by the legend, not by the colour alone (WCAG 1.4.1). The chart carries a text
-  summary in its accessible name, and the table below it contains the same
-  values. With less than two assessments a hint is shown instead of the chart.
-- the **table of all assessments** — the date, every risk with their number and
-  their category, the version of the model that produced the record, a link to
-  the report and the button to delete the record. The records are listed with
-  the newest first, as the API returns them (FR-06).
-- the **deletion of a single record** — the button first asks for a
-  confirmation, and the focus moves to the confirming button. The record is
-  deleted only after the confirmation.
+`src/pages/AccountPage.tsx` shows what the records say together. Its sections are in `src/account/`:
 
-The preparation of the chart data (the points, the scale, the geometry and the
-summary of the trend) is in `src/risk/trend.ts` as pure functions, so it can be
-tested without a browser.
+| Section | What it shows |
+|---|---|
+| `LatestResult` | the last estimates and their change since the assessment before |
+| `RiskCharts` | one line chart per disease (FR-07); with less than two assessments a hint |
+| `Comparison` | any two records: the estimates, the answers that differ, what moved each estimate |
+| `MeasureCharts` | weight, body mass index, blood pressure, cholesterol and glucose from the questionnaires |
+
+- `src/components/LineChart.tsx` draws one value over time as an inline SVG. The points stand at
+  their real distance in time. The same values are under "Show the values as a table".
+- The causes of a difference come from the stored factor contributions. The models add them up, so
+  they can be subtracted within one model version. Between two versions the page says that the
+  model changed and names no cause; on the charts a dotted vertical line marks the new version.
+- A change has a neutral colour and a sentence says that it does not prove that a treatment helped.
+
+The calculations are pure functions in `src/risk/trend.ts` and `src/risk/compare.ts`.
 
 ## The languages (FR-12)
 

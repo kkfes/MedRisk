@@ -97,6 +97,7 @@ def summaries(session: Session, user: User) -> list[AssessmentSummary]:
                 RiskSummary(target=r.target, probability=r.probability, category=r.category)
                 for r in row.results
             ],
+            input=AssessmentInput(**row.questionnaire),
         )
         for row in rows
     ]
