@@ -103,6 +103,41 @@ export interface FactorContribution {
   contribution: number;
 }
 
+/** The recommendations the service can give (FR-16). Their texts are in `src/i18n/advice.ts`. */
+export type RecommendationId =
+  | 'pressure_urgent'
+  | 'glucose_urgent'
+  | 'glucose_very_low'
+  | 'quit_smoking'
+  | 'move_more'
+  | 'lose_weight'
+  | 'less_salt'
+  | 'eat_well'
+  | 'measure_pressure'
+  | 'diabetes_checks'
+  | 'check_glucose'
+  | 'glucose_raised'
+  | 'lipids_outside'
+  | 'check_lipids'
+  | 'check_kidneys'
+  | 'check_liver'
+  | 'pressure_high'
+  | 'pressure_low'
+  | 'glucose_high'
+  | 'glucose_low'
+  | 'underweight'
+  | 'raised_estimates'
+  | 'routine_visit';
+
+/** What should not wait, what to change, which tests to ask about, which doctor to see. */
+export type RecommendationGroup = 'today' | 'change' | 'tests' | 'doctor';
+
+/** One recommendation. It follows from the answers, not from the factors (FR-16). */
+export interface Recommendation {
+  id: RecommendationId;
+  group: RecommendationGroup;
+}
+
 /** The full result of one assessment (FR-02 … FR-04, FR-11). */
 export interface AssessmentResult {
   id: string;
@@ -114,6 +149,8 @@ export interface AssessmentResult {
   risks: RiskEstimate[];
   /** At least five factors with direction and magnitude (FR-04). */
   factors: FactorContribution[];
+  /** General advice; missing in the demo records of older versions of the site. */
+  recommendations?: Recommendation[];
   /** The "this is not a diagnosis" text (FR-03, NFR-06). */
   disclaimer: string;
   /** The values that were submitted, echoed back for the "what you entered" block. */

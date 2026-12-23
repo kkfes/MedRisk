@@ -296,6 +296,26 @@ body {
   color: var(--color-primary);
 }
 
+.icon-list h4 { margin: 0 0 var(--space-1); }
+.icon-list p { margin: 0; }
+
+.advice-today {
+  margin-bottom: var(--space-6);
+  border: 2px solid var(--color-danger);
+}
+
+.advice-today h3,
+.advice-today svg { color: var(--color-danger); }
+
+.advice-column {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+.advice-emergency { margin-top: var(--space-6); }
+.advice-sources summary { min-height: 44px; padding: var(--space-3) 0; cursor: pointer; }
+
 .empty {
   padding: var(--space-6) 0;
   text-align: center;

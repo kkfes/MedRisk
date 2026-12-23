@@ -1,4 +1,4 @@
-import type { RiskCategory, RiskEstimate, RiskTarget } from '../api/types'
+import type { AssessmentInput, RiskCategory, RiskEstimate, RiskTarget } from '../api/types'
 import { formatNumber, t, type TranslationKey } from '../i18n'
 
 /**
@@ -49,6 +49,14 @@ export function raisedTargets(risks: Array<{ target: RiskTarget; category: RiskC
       risks.some((risk) => risk.target === target && risk.category === level),
     ),
   )
+}
+
+/** Weight in kilograms by the square of the height in metres. */
+export function bodyMassIndex({
+  weight_kg,
+  height_cm,
+}: Pick<AssessmentInput, 'weight_kg' | 'height_cm'>): number {
+  return weight_kg / (height_cm / 100) ** 2
 }
 
 /** The title of a risk target. */

@@ -162,6 +162,11 @@ next" list (which came close to lifestyle advice) and replacing it with "who to 
 what to ask" keeps the interface inside the decision-support scope while still giving the
 user an actionable next step. This was the single most important safety edit of DIP-8.
 
+**Changed on 23 December 2026 (FR-16).** The report again has a section "What you can do". The
+participants asked what they can change ([user research](../evidence/user-research.md)), and the
+team lead asked for recommendations. The scope still excludes treatment: the advice is general,
+follows published guidelines, names no medicine and does not use the model's factor contributions.
+
 ### 3.7 The prototype degrades gracefully without JavaScript
 
 `js/prototype.js` only *adds* the progress indicator, the inline validation and the echo of

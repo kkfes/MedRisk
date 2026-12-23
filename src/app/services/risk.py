@@ -14,6 +14,7 @@ from app.schemas import (
     RiskEstimate,
     Target,
 )
+from app.services.recommendations import DIABETES_RANGE_GLUCOSE, recommend
 
 DISCLAIMER = (
     "This is a statistical estimate from an educational research project, not a diagnosis and "
@@ -77,7 +78,6 @@ SUMMARY = (
 OLDEST_RECORDED_AGE = 80  # the survey stores every higher age as 80
 # Test AUC of the kidney model below this age: 0.56, hardly better than chance.
 KIDNEY_MODEL_AGE = 40
-DIABETES_RANGE_GLUCOSE = 7.0  # mmol/L, WHO fasting plasma glucose criterion
 
 
 def model_values(answers: AssessmentInput) -> dict[str, float | None]:
@@ -205,6 +205,7 @@ def assess(answers: AssessmentInput, bundle: ModelBundle) -> AssessmentResult:
         model_version=bundle.version,
         risks=risks,
         factors=sorted(factors, key=lambda factor: -factor.contribution),
+        recommendations=recommend(answers, risks),
         disclaimer=DISCLAIMER,
         input=answers,
         unused_inputs=[name for name in given if name not in used_inputs],

@@ -144,9 +144,12 @@ Total cholesterol, HDL cholesterol and glucose can be taken over into the questi
 - the **factor list**, one per risk when the API names the risk of a factor: every factor with its direction (a word and a symbol, never
   a colour alone) and its magnitude as a share of the largest contribution,
   sorted by the size of the contribution (FR-04);
-- the blocks **“Who can help you interpret this result”** and
-  **“What this tool cannot tell you”** — the tool names where to seek help and
-  states that it does not diagnose and does not give treatment advice.
+- the **recommendations** (FR-16, `src/components/Recommendations.tsx`): what should not wait, what
+  to change, which tests to ask about, which doctor to see, and the sources. The service chooses
+  them (`src/app/services/recommendations.py`), the texts are in `src/i18n/advice.ts` and
+  `advice.ru.ts`. The demo mode shows a fixed list;
+- the block **“What this tool cannot tell you”** — it does not diagnose and does not prescribe
+  treatment or medicines.
 
 The formatting rules live in `src/risk/format.ts` (symbols, badge classes,
 percentages, the sorting), the list of the answers in `src/risk/describeInput.ts`.

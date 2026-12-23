@@ -16,6 +16,7 @@ def test_guest_gets_every_risk_and_nothing_is_stored(client, sign_up):
     assert [item["target"] for item in body["risks"]] == ["cvd", "t2d", "ckd", "fld"]
     assert all(0 < item["probability"] < 1 for item in body["risks"])
     assert "not a diagnosis" in body["disclaimer"]
+    assert {"id": "move_more", "group": "change"} in body["recommendations"]
     assert body["input"] == INPUT
     assert client.get(f"{URL}/{body['id']}", headers=sign_up()).status_code == 404
 
