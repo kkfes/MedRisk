@@ -37,7 +37,7 @@ describe('the administration page (FR-08)', () => {
     renderApp(await signedInMock())
 
     expect(screen.getByText('This page is for administrators only.')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Administration' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull()
     expect(screen.queryByRole('table')).toBeNull()
   })
 
@@ -47,7 +47,7 @@ describe('the administration page (FR-08)', () => {
     const row = await screen.findByRole('row', { name: /user@example\.com/ })
     expect(within(row).getByText('Active')).toBeInTheDocument()
     expect(within(row).getByText('2')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Administration' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument()
     expect(await screen.findAllByText('in use')).toHaveLength(2)
   })
 

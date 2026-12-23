@@ -7,7 +7,7 @@ the static prototype in `/prototype` (DIP-8) and uses the design system of
 | Task | What it adds |
 |---|---|
 | DIP-35 | The scaffold: build configuration, the typed API client, the mock adapter, the application shell with landmarks, navigation and the i18n table. |
-| DIP-36 | The questionnaire: 12 questions, validation, progress and the error summary. |
+| DIP-36 | The questionnaire: 12 questions, validation and progress; later the new look, one question per screen and the Russian language. |
 | DIP-37 | The risk report: both risks, the categories, the factor list and the disclaimer. |
 | DIP-38 | The history and the trend view. |
 | DIP-31 | The accounts: registration, sign-in, session and account deletion; the new start page, the questionnaire in three steps and the phone layout. |
@@ -76,7 +76,7 @@ same build works without CORS.
 ## The questionnaire
 
 The 12 questions of FR-01 are defined as data in `src/questionnaire/questions.ts`:
-the label, the hint, the range, the step and whether the question is required.
+the question, the hint, the range and whether the question is required.
 The form (`src/pages/QuestionnairePage.tsx`) and the validation
 (`src/questionnaire/validation.ts`) both read that list, so a question cannot
 appear in the form without its rule.
@@ -95,11 +95,11 @@ Behaviour of the form:
 
 - every field has a real `<label>`; the error message is linked to the field
   with `aria-describedby`, and the field is marked with `aria-invalid`;
-- the form has three steps (`STEPS` in `questions.ts`): about you, lifestyle and
-  history, optional measurements. A step is checked when the user leaves it;
-- the error summary at the top of the step lists every error and links to its
-  field; after a failed check the focus moves to the summary;
-- the progress line counts the answered and the answered required questions;
+- the form asks one question per screen (`STEPS` in `questions.ts`). A question is checked when
+  the user leaves it, and after a failed check the focus moves to the field;
+- a click on an answer opens the next question; with the keyboard "Continue" does it;
+- an optional measurement can be skipped;
+- the progress bar and the text next to it say "Question 5 of 12";
 - the answers are sent to the API adapter; the button is disabled while the
   request is running (`aria-busy` on the form).
 
@@ -114,7 +114,10 @@ and the values are neither sent nor stored.
 | `src/labs/parse.ts` | Finds the test, the value, the unit and the printed range in a line. What is not clear is reported as unread, never guessed. A test without its own rules is shown with the name and the range of the report, and without an explanation. |
 | `src/labs/tests.ts` | The 29 tests with their units, general ranges, urgent limits and sources. |
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
-| `src/i18n/labs.ts` | What a value may mean and what to do. No text names a medicine to take. No physician has reviewed the texts yet. |
+| `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
+
+The page starts with an overall verdict and a ring with the number of normal values. Every value
+outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
 Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
 `src/test/fixtures/lab-report.pdf` is a made-up report for the tests and the demonstration.
@@ -125,11 +128,11 @@ Total cholesterol, HDL cholesterol and glucose can be taken over into the questi
 
 - the **disclaimer** of the API response at the top of the screen (mandatory on
   every result screen, NFR-06);
-- the table **“What you entered”** — the answers of the questionnaire, with the
+- the block **“What you entered”** — the answers of the questionnaire, with the
   same labels as the form; an optional measurement that was not answered is
   shown as “not answered”;
 - **both risks** (cardiovascular disease and type 2 diabetes): the numeric value
-  in percent, the category with its symbol **and** its text label, and the
+  in a ring that fills to the percentage, the category with its symbol **and** its text label, and the
   plain-language summary of the API;
 - the **warnings** of the API, the answers the model did not use and the skipped
   measurements it replaced with a typical value;
@@ -141,7 +144,7 @@ Total cholesterol, HDL cholesterol and glucose can be taken over into the questi
   states that it does not diagnose and does not give treatment advice.
 
 The formatting rules live in `src/risk/format.ts` (symbols, badge classes,
-percentages, the sorting), the table of the answers in `src/risk/describeInput.ts`.
+percentages, the sorting), the list of the answers in `src/risk/describeInput.ts`.
 
 ## The history and the trend
 
@@ -165,6 +168,22 @@ NFR-04):
 The preparation of the chart data (the points, the scale, the geometry and the
 summary of the trend) is in `src/risk/trend.ts` as pure functions, so it can be
 tested without a browser.
+
+## The languages (FR-12)
+
+| File | What it does |
+|---|---|
+| `src/i18n/index.ts` | The current language, `t()`, numbers and ages. The first visit takes the language of the browser, the choice is kept in `localStorage`. |
+| `src/i18n/en.ts`, `ru.ts` | The texts. TypeScript refuses a Russian file with a missing key. |
+| `src/i18n/serverText.ts` | The Russian version of the sentences that the service sends in English (factors, summaries, warnings, units). |
+
+The service and its database stay in English, so a saved report can be read in both languages.
+`tests/unit/test_site_texts.py` fails when the service gets a sentence that the site does not know;
+it says how to write the list `src/test/fixtures/server-texts.json` again. An unknown sentence is
+shown in English.
+
+To add Kazakh: copy `ru.ts` and `labs.ru.ts`, and add the language to `LOCALES` and `dictionaries`
+in `index.ts` and the sentences to `serverText.ts`.
 
 ## The API layer
 
@@ -195,7 +214,8 @@ The application follows WCAG 2.1 AA:
 - no state is shown by colour alone — the risk levels carry a text label and a
   symbol;
 - the skip link, the landmarks (`header`, `nav`, `main`, `footer`) and the
-  `lang="en"` attribute are part of the shell;
+  `lang` attribute, which follows the chosen language, are part of the shell;
+- under `prefers-reduced-motion` nothing moves;
 - the text colours are the tokens of the design system, whose contrast ratios
   are measured in `docs/design/design-system.md` §2.
 

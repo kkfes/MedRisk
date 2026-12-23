@@ -1,3 +1,4 @@
+import { getLocale, t } from '../i18n'
 import type { AssessmentSummary, RiskTarget } from '../api/types'
 
 /**
@@ -26,9 +27,10 @@ function probabilityOf(
   return risk ? risk.probability : null
 }
 
-/** The date of an assessment as `YYYY-MM-DD` — unambiguous and locale-independent. */
+/** The date as `YYYY-MM-DD` in English, which is unambiguous, and `DD.MM.YYYY` in Russian. */
 export function formatDate(isoDate: string): string {
-  return isoDate.slice(0, 10)
+  const date = isoDate.slice(0, 10)
+  return getLocale() === 'ru' ? date.split('-').reverse().join('.') : date
 }
 
 /**
@@ -42,7 +44,7 @@ export function buildTrendPoints(assessments: AssessmentSummary[]): TrendPoint[]
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .map((assessment) => ({
       id: assessment.id,
-      date: formatDate(assessment.created_at),
+      date: assessment.created_at.slice(0, 10),
       label: formatDate(assessment.created_at),
       values: {
         cvd: probabilityOf(assessment, 'cvd'),
@@ -120,11 +122,17 @@ export function chartSummary(points: TrendPoint[]): string {
     if (from === null || to === null) {
       continue
     }
-    const direction = to > from ? 'rose' : to < from ? 'fell' : 'stayed the same'
+    const direction = to > from ? 'rose' : to < from ? 'fell' : 'same'
     parts.push(
-      `the ${target === 'cvd' ? 'cardiovascular' : 'type 2 diabetes'} risk ${direction} ` +
-        `from ${Math.round(from * 100)} % to ${Math.round(to * 100)} %`,
+      t(`history.trend_${target}_${direction}`, {
+        from: Math.round(from * 100),
+        to: Math.round(to * 100),
+      }),
     )
   }
-  return `${parts.join(', ')} between ${first.label} and ${last.label}.`
+  return t('history.chart_summary', {
+    parts: parts.join(', '),
+    from: first.label,
+    to: last.label,
+  })
 }

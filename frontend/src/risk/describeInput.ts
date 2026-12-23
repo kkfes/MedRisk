@@ -1,8 +1,10 @@
-import type { AssessmentInput, Sex, SmokingStatus, YesNo } from '../api/types'
-import { t, type TranslationKey } from '../i18n'
+import type { AssessmentInput } from '../api/types'
+import { formatNumber, formatYears, t, type TranslationKey } from '../i18n'
+import type { QuestionId } from '../questionnaire/questions'
 
-/** One row of the table "What you entered". */
+/** One answer of the list "What you entered". */
 export interface EnteredValue {
+  id: QuestionId
   label: string
   value: string
 }
@@ -22,50 +24,31 @@ function optionLabel(
 }
 
 /**
- * The answers of the questionnaire as rows of the table "What you entered".
- *
- * The labels are the labels of the questionnaire (FR-03), so the report and the
- * form always use the same words. An optional measurement that was not
- * answered is shown as "not answered" instead of an empty cell.
+ * The answers of the questionnaire as the list "What you entered" (FR-03). An
+ * optional measurement that was not answered is shown as "not answered".
  */
 export function describeInput(input: AssessmentInput): EnteredValue[] {
-  const rows: EnteredValue[] = [
-    { label: t('question.age.label'), value: `${input.age} ${t('unit.years')}` },
-    { label: t('question.sex.label'), value: optionLabel('sex', input.sex as Sex) },
-    { label: t('question.height.label'), value: `${input.height_cm} ${t('unit.cm')}` },
-    { label: t('question.weight.label'), value: `${input.weight_kg} ${t('unit.kg')}` },
+  const measured = (value: number | undefined, unit: TranslationKey) =>
+    value === undefined ? t('report.not_answered') : `${formatNumber(value)} ${t(unit)}`
+  const values: Array<[QuestionId, keyof AssessmentInput, string]> = [
+    ['age', 'age', formatYears(input.age)],
+    ['sex', 'sex', optionLabel('sex', input.sex)],
+    ['height', 'height_cm', measured(input.height_cm, 'unit.cm')],
+    ['weight', 'weight_kg', measured(input.weight_kg, 'unit.kg')],
+    ['smoking', 'smoking_status', optionLabel('smoking', input.smoking_status)],
+    [
+      'physical_activity',
+      'physical_activity_150min',
+      optionLabel('yesno', input.physical_activity_150min),
+    ],
+    ['hypertension', 'diagnosed_hypertension', optionLabel('yesno', input.diagnosed_hypertension)],
+    ['family_history', 'family_history', optionLabel('yesno', input.family_history)],
+    ['systolic_bp', 'systolic_bp', measured(input.systolic_bp, 'unit.mmhg')],
+    ['total_cholesterol', 'total_cholesterol', measured(input.total_cholesterol, 'unit.mmol')],
+    ['hdl_cholesterol', 'hdl_cholesterol', measured(input.hdl_cholesterol, 'unit.mmol')],
+    ['fasting_glucose', 'fasting_glucose', measured(input.fasting_glucose, 'unit.mmol')],
   ]
-
-  const optional: Array<[string, number | undefined, string]> = [
-    [t('question.systolic_bp.label'), input.systolic_bp, t('unit.mmhg')],
-    [t('question.total_cholesterol.label'), input.total_cholesterol, t('unit.mmol')],
-    [t('question.hdl_cholesterol.label'), input.hdl_cholesterol, t('unit.mmol')],
-    [t('question.fasting_glucose.label'), input.fasting_glucose, t('unit.mmol')],
-  ]
-  for (const [label, value, unit] of optional) {
-    rows.push({
-      label,
-      value: value === undefined ? t('report.not_answered') : `${value} ${unit}`,
-    })
-  }
-
-  rows.push(
-    { label: t('question.smoking.label'), value: optionLabel('smoking', input.smoking_status as SmokingStatus) },
-    {
-      label: t('question.physical_activity.label'),
-      value: optionLabel('yesno', input.physical_activity_150min as YesNo),
-    },
-    {
-      label: t('question.hypertension.label'),
-      value: optionLabel('yesno', input.diagnosed_hypertension as YesNo),
-    },
-    {
-      label: t('question.family_history.label'),
-      value: optionLabel('yesno', input.family_history as YesNo),
-    },
-  )
-
-  return rows
+  return values.map(([id, key, value]) => ({ id, label: t(INPUT_LABELS[key]), value }))
 }
 
 const INPUT_LABELS: Record<keyof AssessmentInput, TranslationKey> = {

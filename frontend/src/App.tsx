@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ClipboardList, FlaskConical, History, House, LogOut, ShieldUser, UserRound } from 'lucide-react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ApiContext } from './api/ApiContext'
 import type { MedRiskApi } from './api/port'
 import { RequireSession } from './auth/RequireSession'
 import { SessionContext, useSession, useSessionStore } from './auth/SessionContext'
 import { SessionStore } from './auth/sessionStore'
-import { t } from './i18n'
+import { LanguageSwitch } from './components/LanguageSwitch'
+import { t, useLocale } from './i18n'
 import { EMPTY_LABS, LabContext, useLabs } from './labs/store'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/AdminPage'
@@ -35,12 +37,14 @@ export function AppShell({
   const [store] = useState(() => session ?? new SessionStore())
   const draft = useState(EMPTY_DRAFT)
   const labs = useState(EMPTY_LABS)
+  const locale = useLocale()
 
   return (
     <ApiContext.Provider value={api}>
       <SessionContext.Provider value={store}>
         <DraftContext.Provider value={draft}>
           <LabContext.Provider value={labs}>
+            <div className="backdrop" aria-hidden="true" />
             <a className="skip-link" href="#main-content">
               {t('app.skip_to_content')}
             </a>
@@ -49,7 +53,10 @@ export function AppShell({
 
             {api.mode === 'mock' ? <p className="demo-notice">{t('app.mock_notice')}</p> : null}
 
-            <MainContent>{children}</MainContent>
+            <MainContent>
+              {/* A new language builds the page again. What the person entered is kept above. */}
+              <Fragment key={locale}>{children}</Fragment>
+            </MainContent>
 
             <footer className="site-footer">
               <p>{t('app.footer_note')}</p>
@@ -78,37 +85,64 @@ function SiteHeader() {
     <header className="site-header">
       <div className="site-header__inner">
         <Link className="site-header__brand" to="/">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="10" />
+            <path d="M5 17h5l3-8 5 15 3.5-10 1.5 3h4" />
+          </svg>
           {t('app.name')}
         </Link>
         <nav className="site-nav" aria-label={t('app.main_navigation')}>
           <NavLink to="/" end>
+            <House aria-hidden="true" />
             {t('nav.home')}
           </NavLink>
-          <NavLink to="/assessment">{t('nav.assessment')}</NavLink>
-          <NavLink to="/labs">{t('nav.labs')}</NavLink>
-          <NavLink to="/history">{t('nav.history')}</NavLink>
+          <NavLink to="/assessment">
+            <ClipboardList aria-hidden="true" />
+            {t('nav.assessment')}
+          </NavLink>
+          <NavLink to="/labs">
+            <FlaskConical aria-hidden="true" />
+            {t('nav.labs')}
+          </NavLink>
+          <NavLink to="/history">
+            <History aria-hidden="true" />
+            {t('nav.history')}
+          </NavLink>
           {session?.user.role === 'admin' ? (
-            <NavLink to="/admin">{t('nav.admin')}</NavLink>
+            <NavLink to="/admin">
+              <ShieldUser aria-hidden="true" />
+              {t('nav.admin')}
+            </NavLink>
           ) : null}
         </nav>
         <div className="site-header__account">
+          <LanguageSwitch />
           {session ? (
             <>
               <Link
-                className="site-header__email"
+                className="site-header__user"
                 to="/account"
                 aria-label={t('nav.account', { email: session.user.email })}
               >
-                {session.user.email}
+                <UserRound aria-hidden="true" />
+                <span>{session.user.email}</span>
               </Link>
-              <button className="link-button" type="button" onClick={signOut}>
-                {t('nav.sign_out')}
+              <button
+                className="icon-button"
+                type="button"
+                title={t('nav.sign_out')}
+                aria-label={t('nav.sign_out')}
+                onClick={signOut}
+              >
+                <LogOut aria-hidden="true" />
               </button>
             </>
           ) : (
             <>
-              <Link to="/login">{t('nav.sign_in')}</Link>
-              <Link className="btn btn--secondary btn--small" to="/register">
+              <Link className="site-header__sign-in" to="/login">
+                {t('nav.sign_in')}
+              </Link>
+              <Link className="btn btn--small site-header__register" to="/register">
                 {t('nav.register')}
               </Link>
             </>

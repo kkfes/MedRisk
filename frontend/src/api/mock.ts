@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { ApiError } from './client'
 import type { MedRiskApi } from './port'
 import type {
@@ -183,7 +184,7 @@ export class MockMedRiskApi implements MedRiskApi {
   async register({ email, password }: Credentials): Promise<AuthSession> {
     const address = normalizeEmail(email)
     if (this.accounts.some((account) => account.user.email === address)) {
-      throw new ApiError('An account with this e-mail already exists.', 409)
+      throw new ApiError(t('auth.email_taken'), 409)
     }
     const salt = randomId()
     const account: DemoAccount = {
@@ -206,10 +207,10 @@ export class MockMedRiskApi implements MedRiskApi {
     const address = normalizeEmail(email)
     const account = this.accounts.find((entry) => entry.user.email === address)
     if (!account || (await hashPassword(password, account.salt)) !== account.passwordHash) {
-      throw new ApiError('Wrong e-mail or password.', 401)
+      throw new ApiError(t('auth.login_failed'), 401)
     }
     if (account.deactivated) {
-      throw new ApiError('This action is not allowed for your account.', 403)
+      throw new ApiError(t('error.forbidden'), 403)
     }
     return authSession(account)
   }
@@ -250,7 +251,7 @@ export class MockMedRiskApi implements MedRiskApi {
   async getAssessment(id: string): Promise<AssessmentResult> {
     const found = this.requireAccount().results.find((result) => result.id === id)
     if (!found) {
-      throw new ApiError('The requested record was not found.', 404)
+      throw new ApiError(t('error.not_found'), 404)
     }
     return found
   }
@@ -283,10 +284,10 @@ export class MockMedRiskApi implements MedRiskApi {
     const admin = this.requireAdmin()
     const account = this.accounts.find((entry) => entry.user.id === id)
     if (!account) {
-      throw new ApiError('The requested record was not found.', 404)
+      throw new ApiError(t('error.not_found'), 404)
     }
     if (account === admin && !active) {
-      throw new ApiError('You cannot deactivate your own account.', 409)
+      throw new ApiError(t('error.own_account'), 409)
     }
     account.deactivated = !active
     this.save()
@@ -311,7 +312,7 @@ export class MockMedRiskApi implements MedRiskApi {
   private requireAdmin(): DemoAccount {
     const account = this.requireAccount()
     if (account.user.role !== 'admin') {
-      throw new ApiError('This action is not allowed for your account.', 403)
+      throw new ApiError(t('error.forbidden'), 403)
     }
     return account
   }
@@ -325,7 +326,7 @@ export class MockMedRiskApi implements MedRiskApi {
       if (token) {
         this.options.onUnauthorized?.()
       }
-      throw new ApiError('Please sign in to see your assessments.', 401)
+      throw new ApiError(t('error.sign_in'), 401)
     }
     return account
   }
@@ -381,7 +382,7 @@ function randomId(): string {
 async function hashPassword(password: string, salt: string): Promise<string> {
   // The browser offers crypto.subtle on https and on localhost only.
   if (!crypto.subtle) {
-    throw new Error('Demo accounts work on https or localhost only. You can continue as a guest.')
+    throw new Error(t('error.demo_insecure'))
   }
   const encoder = new TextEncoder()
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, [

@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes, AppShell } from '../App'
+import { choose, next, skipToLast, typeAnswer } from './answers'
 import { MockMedRiskApi } from '../api/mock'
 import { t } from '../i18n'
 import { en } from '../i18n/en'
@@ -297,6 +298,9 @@ describe('the lab results page', () => {
     await user.upload(screen.getByLabelText('PDF with your results'), pdfFile())
 
     expect(await screen.findByText('9 of 20 values are outside their range.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Several values need attention' }),
+    ).toBeInTheDocument()
     // Tests that MedRisk does not know stand in the table too.
     expect(screen.getByRole('row', { name: /^Билирубин прямой 2.1 µmol\/L up to 5/ })).toHaveTextContent('Normal')
     expect(screen.getByRole('row', { name: /^Глюкоза \(urine\) 0 mmol\/L/ })).toBeInTheDocument()
@@ -309,15 +313,18 @@ describe('the lab results page', () => {
     expect(screen.getByLabelText('Female')).toBeChecked()
 
     await user.click(screen.getByRole('button', { name: 'Continue to the questionnaire' }))
+    await typeAnswer(user, 'age', '52')
+    await next(user)
     expect(screen.getByLabelText('Female')).toBeChecked()
-    await user.type(screen.getByLabelText(/^Age/), '52')
-    await user.type(screen.getByLabelText(/^Height/), '165')
-    await user.type(screen.getByLabelText(/^Weight/), '70')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    for (const id of ['smoking', 'physical_activity', 'hypertension', 'family_history']) {
-      await user.click(screen.getByLabelText('No', { selector: `#${id}-no` }))
+    await next(user)
+    await typeAnswer(user, 'height', '165')
+    await next(user)
+    await typeAnswer(user, 'weight', '70')
+    await next(user)
+    for (const id of ['smoking', 'physical_activity', 'hypertension', 'family_history'] as const) {
+      await choose(user, id, 'no')
     }
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await skipToLast(user)
     await user.click(screen.getByRole('button', { name: 'Calculate my risk' }))
     expect(createAssessment).toHaveBeenCalledWith(
       expect.objectContaining({ total_cholesterol: 6.42, hdl_cholesterol: 1.08, fasting_glucose: 7.3 }),

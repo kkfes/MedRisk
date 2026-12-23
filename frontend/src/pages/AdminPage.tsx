@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useApi } from '../api/ApiContext'
 import type { AdminModel, AdminUser, AdminUserPage } from '../api/types'
 import { useSession } from '../auth/SessionContext'
-import { t } from '../i18n'
+import { formatNumber, t } from '../i18n'
+import { serverText } from '../i18n/serverText'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
@@ -104,7 +105,7 @@ function Accounts({ ownId }: { ownId: string }) {
   const end = page ? query.offset + page.items.length : 0
 
   return (
-    <section className="section" aria-labelledby="users-title">
+    <section className="card section" aria-labelledby="users-title">
       <h2 id="users-title">{t('admin.users_title')}</h2>
 
       <form className="admin-search" role="search" onSubmit={handleSearch}>
@@ -138,7 +139,7 @@ function Accounts({ ownId }: { ownId: string }) {
 
       {page === null ? (
         error ? null : (
-          <p>{t('admin.loading')}</p>
+          <p className="loading">{t('admin.loading')}</p>
         )
       ) : page.items.length === 0 ? (
         <p>{t('admin.users_empty')}</p>
@@ -268,14 +269,14 @@ function Models() {
   }, [api])
 
   return (
-    <section className="section" aria-labelledby="models-title">
+    <section className="card section" aria-labelledby="models-title">
       <h2 id="models-title">{t('admin.models_title')}</h2>
       {error ? (
         <p className="disclaimer-top" role="alert">
           {error}
         </p>
       ) : models === null ? (
-        <p>{t('admin.loading')}</p>
+        <p className="loading">{t('admin.loading')}</p>
       ) : (
         <table className="result-table history-table admin-table">
           <caption>{t('admin.models_caption')}</caption>
@@ -294,7 +295,7 @@ function Models() {
             {models.map((model) => (
               <tr key={`${model.version}-${model.target}`}>
                 <th scope="row">
-                  {t(model.target === 'cvd' ? 'history.column_cvd' : 'history.column_t2d')}
+                  {t(model.target === 'cvd' ? 'risk.cvd' : 'risk.t2d')}
                 </th>
                 <td data-label={t('admin.column_version')}>
                   {model.version}
@@ -303,7 +304,7 @@ function Models() {
                   ) : null}
                 </td>
                 <td data-label={t('admin.column_trained')}>{formatDate(model.trained_at)}</td>
-                <td data-label={t('admin.column_data')}>{model.training_data}</td>
+                <td data-label={t('admin.column_data')}>{model.training_data.split(', ').map(serverText).join(', ')}</td>
                 <td data-label={t('admin.column_auc')}>{metric(model, 'roc_auc')}</td>
                 <td data-label={t('admin.column_brier')}>{metric(model, 'brier')}</td>
                 <td data-label={t('admin.column_results')}>{model.results}</td>
@@ -318,5 +319,5 @@ function Models() {
 
 function metric(model: AdminModel, name: string): string {
   const value = model.metrics[name]
-  return typeof value === 'number' ? value.toFixed(3) : '—'
+  return typeof value === 'number' ? formatNumber(value.toFixed(3)) : '—'
 }

@@ -1,17 +1,30 @@
+import {
+  CircleAlert,
+  ClipboardPlus,
+  FileText,
+  History,
+  Info,
+  PillBottle,
+  Printer,
+  Stethoscope,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, RiskEstimate } from '../api/types'
 import { useSession } from '../auth/SessionContext'
-import { RiskBadge, RiskScale } from '../components/RiskLevel'
+import { QUESTION_ICONS, factorIcon } from '../components/icons'
+import { RiskBadge, RiskRing } from '../components/RiskLevel'
+import { useInView } from '../components/useInView'
 import { t } from '../i18n'
+import { serverText } from '../i18n/serverText'
 import { describeInput, inputLabels } from '../risk/describeInput'
 import {
-  DIRECTION_SYMBOLS,
   RISK_TARGETS,
-  RISK_TARGET_TITLES,
-  formatProbability,
   largestContribution,
+  riskTargetTitle,
   shareOfLargest,
   sortFactorsByContribution,
 } from '../risk/format'
@@ -77,7 +90,7 @@ export function ReportPage() {
     return (
       <>
         <h1>{t('report.title')}</h1>
-        <p>{t('report.loading')}</p>
+        <p className="loading">{t('report.loading')}</p>
       </>
     )
   }
@@ -90,12 +103,13 @@ export function ReportPage() {
       </p>
 
       {/* The disclaimer is mandatory on every result screen (FR-03, NFR-06). */}
-      <p className="disclaimer" role="note">
-        {result.disclaimer}
+      <p className="note" role="note">
+        <Info aria-hidden="true" />
+        <span>{serverText(result.disclaimer)}</span>
       </p>
 
       <section aria-labelledby="risk-title">
-        <h2 id="risk-title">{t('report.risk_title')}</h2>
+        <h2 className="visually-hidden" id="risk-title">{t('report.risk_title')}</h2>
         <div className="risk-grid">
           {result.risks.map((risk) => (
             <RiskBlock key={risk.target} risk={risk} />
@@ -109,7 +123,7 @@ export function ReportPage() {
         <Factors factors={result.factors} />
       </section>
 
-      <section className="section" aria-labelledby="entered-title">
+      <section className="card section" aria-labelledby="entered-title">
         <h2 id="entered-title">{t('report.entered_title')}</h2>
         {result.unused_inputs?.length ? (
           <p className="notice">
@@ -121,43 +135,65 @@ export function ReportPage() {
             {t('report.imputed_inputs', { list: inputLabels(result.imputed_inputs) })}
           </p>
         ) : null}
-        <table className="result-table">
-          <caption>{t('report.entered_caption')}</caption>
-          <tbody>
-            {describeInput(result.input).map((row) => (
-              <tr key={row.label}>
-                <th scope="row">{row.label}</th>
-                <td>{row.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <dl className="entered">
+          {describeInput(result.input).map(({ id: question, label, value }) => {
+            const Icon = QUESTION_ICONS[question]
+            return (
+              <div key={question}>
+                <dt>
+                  <Icon aria-hidden="true" />
+                  {label}
+                </dt>
+                <dd>{value}</dd>
+              </div>
+            )
+          })}
+        </dl>
       </section>
 
-      <section className="section" aria-labelledby="help-title">
-        <h2 id="help-title">
-          {t('report.help_title')}
-        </h2>
-        <ul>
-          <li>{t('report.help_physician')}</li>
-          <li>{t('report.help_diagnosed')}</li>
-          <li>{t('report.help_take_page')}</li>
-        </ul>
-        <h3>{t('report.cannot_title')}</h3>
-        <ul>
-          <li>{t('report.cannot_diagnosis')}</li>
-          <li>{t('report.cannot_treatment')}</li>
-        </ul>
-      </section>
+      <div className="columns section">
+        <section className="card" aria-labelledby="help-title">
+          <h2 id="help-title">{t('report.help_title')}</h2>
+          <ul className="icon-list">
+            <li>
+              <Stethoscope aria-hidden="true" />
+              <span>{t('report.help_physician')}</span>
+            </li>
+            <li>
+              <ClipboardPlus aria-hidden="true" />
+              <span>{t('report.help_diagnosed')}</span>
+            </li>
+            <li>
+              <FileText aria-hidden="true" />
+              <span>{t('report.help_take_page')}</span>
+            </li>
+          </ul>
+        </section>
+        <section className="card" aria-labelledby="cannot-title">
+          <h2 id="cannot-title">{t('report.cannot_title')}</h2>
+          <ul className="icon-list">
+            <li>
+              <CircleAlert aria-hidden="true" />
+              <span>{t('report.cannot_diagnosis')}</span>
+            </li>
+            <li>
+              <PillBottle aria-hidden="true" />
+              <span>{t('report.cannot_treatment')}</span>
+            </li>
+          </ul>
+        </section>
+      </div>
 
       <p className="actions">
         <Link className="btn" to="/assessment">
           {t('report.new_assessment')}
         </Link>
         <Link className="btn btn--secondary" to="/history">
+          <History aria-hidden="true" />
           {t('report.history')}
         </Link>
         <button className="btn btn--secondary" type="button" onClick={() => window.print()}>
+          <Printer aria-hidden="true" />
           {t('report.print')}
         </button>
       </p>
@@ -175,22 +211,20 @@ export function ReportPage() {
 function RiskBlock({ risk }: { risk: RiskEstimate }) {
   return (
     <article className="card risk-block" aria-labelledby={`risk-${risk.target}`}>
-      <h3 id={`risk-${risk.target}`}>{RISK_TARGET_TITLES[risk.target]}</h3>
-      <p className="risk-value">
-        <span className="visually-hidden">{t('report.risk_value_label')}: </span>
-        {formatProbability(risk.probability)}
-      </p>
-      <RiskScale category={risk.category} />
-      <p>
-        <RiskBadge category={risk.category} />
-      </p>
-      <p>{risk.summary}</p>
+      <div className="risk-block__head">
+        <RiskRing target={risk.target} probability={risk.probability} category={risk.category} />
+        <div>
+          <h3 id={`risk-${risk.target}`}>{riskTargetTitle(risk.target)}</h3>
+          <RiskBadge category={risk.category} />
+        </div>
+      </div>
+      <p>{serverText(risk.summary)}</p>
       {risk.warnings?.length ? (
         <div className="notice">
           <h4>{t('report.warnings_title')}</h4>
           <ul>
             {risk.warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
+              <li key={warning}>{serverText(warning)}</li>
             ))}
           </ul>
         </div>
@@ -202,16 +236,20 @@ function RiskBlock({ risk }: { risk: RiskEstimate }) {
 /** The factors, one list per risk when the API names the risk of each factor. */
 function Factors({ factors }: { factors: AssessmentResult['factors'] }) {
   if (factors.some((factor) => !factor.target)) {
-    return <FactorList factors={factors} label={t('report.factors_list')} />
+    return (
+      <div className="card">
+        <FactorList factors={factors} label={t('report.factors_list')} />
+      </div>
+    )
   }
 
   return (
     <div className="risk-grid">
       {RISK_TARGETS.map((target) => {
         const own = factors.filter((factor) => factor.target === target)
-        const title = RISK_TARGET_TITLES[target]
+        const title = riskTargetTitle(target)
         return own.length > 0 ? (
-          <div key={target}>
+          <div className="card" key={target}>
             <h3>{title}</h3>
             <FactorList factors={own} label={t('report.factors_for', { risk: title })} />
           </div>
@@ -232,28 +270,29 @@ function FactorList({
   const sorted = useMemo(() => sortFactorsByContribution(factors), [factors])
   const largest = useMemo(() => largestContribution(sorted), [sorted])
 
+  const [ref, seen] = useInView<HTMLUListElement>()
+
   return (
-    <ul className="factors" aria-label={label}>
+    <ul className={`factors${seen ? '' : ' is-waiting'}`} aria-label={label} ref={ref}>
       {sorted.map((factor) => {
         const share = shareOfLargest(Math.abs(factor.contribution), largest)
+        const increases = factor.direction === 'increases'
+        const Icon = factorIcon(factor.name)
+        const Direction = increases ? TrendingUp : TrendingDown
         return (
           <li className="factor" key={factor.name}>
-            <p className="factor__name">{factor.name}</p>
-            <p className="factor__direction">
-              <span aria-hidden="true">{DIRECTION_SYMBOLS[factor.direction]}</span>{' '}
-              {t(
-                factor.direction === 'increases'
-                  ? 'report.factor_increases'
-                  : 'report.factor_decreases',
-              )}
-              , {t('report.factor_share', { share })}
-            </p>
-            {factor.detail ? <p className="factor__detail">{factor.detail}</p> : null}
-            <div className="factor__bar" aria-hidden="true">
-              <span
-                className={factor.direction === 'increases' ? 'is-up' : 'is-down'}
-                style={{ width: `${share}%` }}
-              />
+            <Icon className="factor__icon" aria-hidden="true" />
+            <div>
+              <p className="factor__name">{serverText(factor.name)}</p>
+              <p className={`factor__direction ${increases ? 'is-up' : 'is-down'}`}>
+                <Direction aria-hidden="true" />
+                {t(increases ? 'report.factor_increases' : 'report.factor_decreases')}
+                <span className="visually-hidden">, {t('report.factor_share', { share })}</span>
+              </p>
+              <div className="factor__bar" aria-hidden="true">
+                <span className={increases ? 'is-up' : 'is-down'} style={{ width: `${share}%` }} />
+              </div>
+              {factor.detail ? <p className="factor__detail">{serverText(factor.detail)}</p> : null}
             </div>
           </li>
         )

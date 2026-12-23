@@ -3,9 +3,9 @@ import { labs } from './labs'
 /**
  * English translation table (FR-12).
  *
- * Every user-visible string of the application comes from this table, so that
- * Russian and Kazakh can be added later without touching the components.
- * The keys are grouped by the screen that uses them.
+ * Every user-visible string of the application comes from this table or from its
+ * Russian counterpart in `ru.ts`, which has to have the same keys. The keys are
+ * grouped by the screen that uses them.
  */
 export const en = {
   ...labs,
@@ -22,13 +22,28 @@ export const en = {
     'Demo mode: the risk values are fixed examples and are not calculated from your answers. ' +
     'Accounts and results are stored in this browser only.',
   'app.page_title': '{page} | MedRisk',
+  'app.language': 'Language',
+
+  /* ----------------------------------------------------------- api errors */
+  'error.unreachable': 'The MedRisk service is not reachable. Please try again later.',
+  'error.sign_in': 'Please sign in to see your assessments.',
+  'error.forbidden': 'This action is not allowed for your account.',
+  'error.not_found': 'The requested record was not found.',
+  'error.invalid': 'Some of the values were not accepted. Please check your answers.',
+  'error.too_many_minutes': 'Too many attempts. Please try again in {minutes} min.',
+  'error.too_many': 'Too many attempts. Please try again later.',
+  'error.unavailable': 'The MedRisk service is temporarily unavailable. Please try again later.',
+  'error.other': 'The request failed (HTTP {status}).',
+  'error.own_account': 'You cannot deactivate your own account.',
+  'error.demo_insecure':
+    'Demo accounts work on https or localhost only. You can continue as a guest.',
 
   /* ------------------------------------------------------------ navigation */
   'nav.home': 'Home',
-  'nav.assessment': 'New assessment',
+  'nav.assessment': 'Assessment',
   'nav.labs': 'Lab results',
   'nav.history': 'History',
-  'nav.admin': 'Administration',
+  'nav.admin': 'Admin',
   'nav.sign_in': 'Sign in',
   'nav.register': 'Create account',
   'nav.sign_out': 'Sign out',
@@ -83,9 +98,11 @@ export const en = {
   'home.example_title': 'Example report',
   'home.example_note': 'Made-up values that show what a report looks like.',
   'home.example_factors': 'What drives this result',
-  'home.example_factor_pressure': 'Systolic blood pressure',
+  'home.example_factor_pressure': 'Blood pressure',
   'home.example_factor_age': 'Age',
   'home.example_factor_bmi': 'Body mass index',
+  'home.example_raises': 'raises the risk',
+  'home.example_lowers': 'lowers the risk',
   'home.labs_title': 'Have lab results?',
   'home.labs_text':
     'Open the PDF from your laboratory and see which values are outside the normal range and what ' +
@@ -130,25 +147,20 @@ export const en = {
   /* ------------------------------------------------------- questionnaire */
   'questionnaire.title': 'Health questionnaire',
   'questionnaire.progress_label': 'Questionnaire progress',
-  'questionnaire.progress_text':
-    '{answered} of {total} answered, {answeredRequired} of {required} required. ' +
-    'The {optional} measurements can be skipped.',
-  'questionnaire.steps_label': 'Steps of the questionnaire',
-  'questionnaire.step_about': 'About you',
-  'questionnaire.step_lifestyle': 'Lifestyle and history',
-  'questionnaire.step_measurements': 'Measurements',
-  'questionnaire.step_about_text': 'All four answers are required.',
-  'questionnaire.step_lifestyle_text': 'All four answers are required.',
-  'questionnaire.step_measurements_text':
-    'These are optional. Leave a field empty if you do not know the value, do not guess it.',
+  'questionnaire.progress': 'Question {number} of {total}',
+  'questionnaire.section_about': 'About you',
+  'questionnaire.section_lifestyle': 'Lifestyle and history',
+  'questionnaire.section_measurements': 'Measurements',
+  'questionnaire.optional_text':
+    'You can skip this one. Leave the field empty if you do not know the value, do not guess it.',
+  'questionnaire.choice_hint': 'The next question opens after you tap an answer.',
   'questionnaire.labs_link': 'Take the values from a PDF of my laboratory',
   'questionnaire.next': 'Continue',
+  'questionnaire.skip': 'Skip',
   'questionnaire.back': 'Back',
   'questionnaire.session_expired':
     'Your session has ended, so this result cannot be saved. Your answers are still here: ' +
     'sign in again to save it, or calculate it without an account.',
-  'questionnaire.required_badge': 'Required',
-  'questionnaire.optional_badge': 'Optional',
   'questionnaire.submit': 'Calculate my risk',
   'questionnaire.submitting': 'Calculating …',
   'questionnaire.api_error':
@@ -156,20 +168,28 @@ export const en = {
 
   /* ------------------------------------------------------ question labels */
   'question.age.label': 'Age',
-  'question.age.hint': 'Years (18–90)',
+  'question.age.title': 'How old are you?',
+  'question.age.hint': 'From 18 to 90 years',
   'question.sex.label': 'Sex',
+  'question.sex.title': 'What is your sex?',
   'question.height.label': 'Height',
-  'question.height.hint': 'Centimetres (120–230)',
+  'question.height.title': 'How tall are you?',
+  'question.height.hint': 'From 120 to 230 cm',
   'question.weight.label': 'Weight',
-  'question.weight.hint': 'Kilograms (30–250, step 0.5)',
+  'question.weight.title': 'How much do you weigh?',
+  'question.weight.hint': 'From 30 to 250 kg, half a kilogram counts too',
   'question.systolic_bp.label': 'Systolic blood pressure',
-  'question.systolic_bp.hint': 'mmHg (80–250). Leave the field empty if you do not know it.',
+  'question.systolic_bp.title': 'What is your upper blood pressure?',
+  'question.systolic_bp.hint': 'The first of the two numbers, from 80 to 250 mmHg',
   'question.total_cholesterol.label': 'Total cholesterol',
-  'question.total_cholesterol.hint': 'mmol/L (2–15). Leave the field empty if you do not know it.',
+  'question.total_cholesterol.title': 'What is your total cholesterol?',
+  'question.total_cholesterol.hint': 'From 2 to 15 mmol/L',
   'question.hdl_cholesterol.label': 'HDL cholesterol',
-  'question.hdl_cholesterol.hint': 'mmol/L (0.5–4). Leave the field empty if you do not know it.',
+  'question.hdl_cholesterol.title': 'What is your HDL cholesterol?',
+  'question.hdl_cholesterol.hint': 'The “good” cholesterol, from 0.5 to 4 mmol/L',
   'question.fasting_glucose.label': 'Fasting glucose',
-  'question.fasting_glucose.hint': 'mmol/L (2–30). Leave the field empty if you do not know it.',
+  'question.fasting_glucose.title': 'What is your blood sugar on an empty stomach?',
+  'question.fasting_glucose.hint': 'From 2 to 30 mmol/L',
   'question.smoking.label': 'Do you smoke?',
   'question.physical_activity.label':
     'Physical activity of at least 150 minutes per week?',
@@ -200,9 +220,6 @@ export const en = {
   'validation.range': 'The value for “{label}” must be between {min} and {max} {unit}.',
   'validation.step': 'The value for “{label}” must be a multiple of {step}.',
   'validation.choice_required': 'Select one option for “{label}”.',
-  'validation.summary_title': 'The form contains errors',
-  'validation.summary_intro':
-    'Errors on this step: {count}. Every message below links to its field.',
 
   /* ------------------------------------------------------------- report */
   'report.title': 'Your risk report',
@@ -210,15 +227,13 @@ export const en = {
   'report.not_found':
     'The assessment could not be found. It may have been deleted.',
   'report.entered_title': 'What you entered',
-  'report.entered_caption': 'The answers of your questionnaire.',
   'report.risk_title': 'Estimated risk',
   'report.risk_value_label': 'Estimated risk',
   'report.not_answered': 'not answered',
   'report.factors_title': 'What drives your risk',
   'report.factors_list': 'Factors that influence the estimate',
   'report.factors_intro':
-    'Each row shows one factor and how much it moved your estimate. The magnitude is ' +
-    'given as a share of the largest contribution in this estimate.',
+    'Each row shows one factor. The longer the bar, the more it moved your estimate.',
   'report.factors_for': 'Factors: {risk}',
   'report.warnings_title': 'Read this estimate with care',
   'report.unused_inputs': 'The current model does not use these answers: {list}.',
@@ -250,6 +265,8 @@ export const en = {
   'report.created_at': 'Date of the assessment',
 
   /* --------------------------------------------------------- risk levels */
+  'risk.cvd': 'Cardiovascular disease',
+  'risk.t2d': 'Type 2 diabetes',
   'risk_category.low': 'Low risk',
   'risk_category.moderate': 'Moderate risk',
   'risk_category.high': 'High risk',
@@ -277,6 +294,13 @@ export const en = {
   'history.trend_hint':
     'Make at least two assessments to see the trend of your risk over time.',
   'history.chart_label': 'Line chart of the two risks over time: {summary}',
+  'history.chart_summary': '{parts} between {from} and {to}.',
+  'history.trend_cvd_rose': 'the cardiovascular risk rose from {from} % to {to} %',
+  'history.trend_cvd_fell': 'the cardiovascular risk fell from {from} % to {to} %',
+  'history.trend_cvd_same': 'the cardiovascular risk stayed the same from {from} % to {to} %',
+  'history.trend_t2d_rose': 'the type 2 diabetes risk rose from {from} % to {to} %',
+  'history.trend_t2d_fell': 'the type 2 diabetes risk fell from {from} % to {to} %',
+  'history.trend_t2d_same': 'the type 2 diabetes risk stayed the same from {from} % to {to} %',
   'history.legend_cvd': 'Cardiovascular disease (solid line)',
   'history.legend_t2d': 'Type 2 diabetes (dashed line)',
   'history.list_title': 'All assessments',

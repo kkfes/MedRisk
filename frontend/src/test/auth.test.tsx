@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes, AppShell } from '../App'
 import { HttpMedRiskApi } from '../api/client'
 import { SessionStore } from '../auth/sessionStore'
+import { answerRequired, skipToLast } from './answers'
 import { CREDENTIALS, connectedMock, signedInMock } from './signedIn'
 
 type Connected = ReturnType<typeof connectedMock>
@@ -117,19 +118,12 @@ describe('the accounts (FR-05)', () => {
     const connected = connectedMock()
     const user = renderApp(connected, '/assessment')
 
-    await user.type(screen.getByLabelText(/^Age/), '44')
-    await user.click(screen.getByLabelText('Male'))
-    await user.type(screen.getByLabelText(/^Height/), '180')
-    await user.type(screen.getByLabelText(/^Weight/), '82.5')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    for (const id of ['smoking', 'physical_activity', 'hypertension', 'family_history']) {
-      await user.click(screen.getByLabelText('No', { selector: `#${id}-no` }))
-    }
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await answerRequired(user)
+    await skipToLast(user)
     await user.click(screen.getByRole('button', { name: 'Calculate my risk' }))
 
     await waitFor(() => expect(heading()).toHaveTextContent('Your risk report'))
-    expect(screen.getByText('44 years')).toBeInTheDocument()
+    expect(screen.getByText('52 years')).toBeInTheDocument()
     expect(screen.getByText(/This result is not saved to an account/)).toBeInTheDocument()
   })
 
@@ -137,15 +131,8 @@ describe('the accounts (FR-05)', () => {
     const connected = await signedInMock()
     const user = renderApp(connected, '/assessment')
 
-    await user.type(screen.getByLabelText(/^Age/), '44')
-    await user.click(screen.getByLabelText('Male'))
-    await user.type(screen.getByLabelText(/^Height/), '180')
-    await user.type(screen.getByLabelText(/^Weight/), '82.5')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    for (const id of ['smoking', 'physical_activity', 'hypertension', 'family_history']) {
-      await user.click(screen.getByLabelText('No', { selector: `#${id}-no` }))
-    }
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await answerRequired(user)
+    await skipToLast(user)
 
     // The service no longer accepts the token.
     await connected.api.deleteAccount()

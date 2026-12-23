@@ -1,8 +1,13 @@
-import type { RiskCategory } from '../api/types'
+import type { RiskCategory, RiskTarget } from '../api/types'
 import { t } from '../i18n'
-import { RISK_BADGE_CLASSES, RISK_CATEGORY_LABELS, RISK_SYMBOLS } from '../risk/format'
-
-const LEVELS: RiskCategory[] = ['low', 'moderate', 'high', 'very_high']
+import {
+  RISK_BADGE_CLASSES,
+  RISK_CATEGORY_LABELS,
+  RISK_SYMBOLS,
+  formatProbability,
+} from '../risk/format'
+import { TARGET_ICONS } from './icons'
+import { Ring } from './Ring'
 
 /** The category of a risk as a symbol and a word. */
 export function RiskBadge({ category }: { category: RiskCategory }) {
@@ -16,23 +21,24 @@ export function RiskBadge({ category }: { category: RiskCategory }) {
   )
 }
 
-/**
- * The four levels side by side with the current one filled. It shows where the
- * level sits among the others; the badge next to it says the same in words.
- */
-export function RiskScale({ category }: { category: RiskCategory }) {
+/** A risk as a circle that is filled to its percentage, with the number inside. */
+export function RiskRing({
+  target,
+  probability,
+  category,
+}: {
+  target: RiskTarget
+  probability: number
+  category: RiskCategory
+}) {
+  const Icon = TARGET_ICONS[target]
   return (
-    <div className="risk-scale" aria-hidden="true">
-      {LEVELS.map((level) => (
-        <span
-          key={level}
-          className={`risk-scale__level${
-            level === category ? ` is-current ${RISK_BADGE_CLASSES[level]}` : ''
-          }`}
-        >
-          {RISK_SYMBOLS[level]}
-        </span>
-      ))}
-    </div>
+    <Ring share={probability} tone={category}>
+      <Icon className={`ring__icon ring__icon--${target}`} aria-hidden="true" />
+      <p className="risk-value">
+        <span className="visually-hidden">{t('report.risk_value_label')}: </span>
+        <span>{formatProbability(probability)}</span>
+      </p>
+    </Ring>
   )
 }

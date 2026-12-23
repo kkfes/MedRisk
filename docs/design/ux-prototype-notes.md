@@ -246,7 +246,7 @@ The palette is formalised as design tokens in DIP-19
 | 2 | Move the questionnaire into a component with server-side-driven validation messages | DIP-36 | `FR-01`, single source of truth for the rules |
 | 3 | Replace the factor list with real SHAP contributions and generated plain-language sentences | DIP-37 | `FR-04` |
 | 4 | Real history, real trend chart, real deletion | DIP-38 | `FR-06`, `FR-07`, `NFR-04` |
-| 5 | Extract all strings into an i18n table (en → ru → kz) | DIP-36 / DIP-37 | `FR-12` |
+| 5 | Extract all strings into an i18n table (done for en and ru; kz is planned) | DIP-36 / DIP-37 | `FR-12` |
 | 6 | Add the "data quality" hint: which measurements are missing and how that affects the estimate | DIP-37 | transparency for low-health-literacy users |
 | 7 | Re-check the wording of every disclaimer with the supervisor and the doctor-interview participant | DIP-44 | `NFR-06` |
 | 8 | Turn the tokens into the shared style guide | DIP-19 | consistency between prototype and product |

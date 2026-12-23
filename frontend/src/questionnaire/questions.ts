@@ -29,15 +29,18 @@ export type QuestionnaireValues = Record<QuestionId, string>
 
 interface BaseQuestion {
   id: QuestionId
+  /** The short name of the answer, for messages and for the report. */
   labelKey: TranslationKey
+  /** The question as it is asked; without one the label is a question already. */
+  titleKey?: TranslationKey
   required: boolean
 }
 
 export interface NumberQuestion extends BaseQuestion {
   kind: 'number'
   hintKey: TranslationKey
-  /** The unit of the value, for example `years` or `mmHg`. */
-  unit: string
+  /** The unit of the value, for example years or mmHg. */
+  unitKey: TranslationKey
   min: number
   max: number
   /** The step the value has to be a multiple of. */
@@ -58,8 +61,9 @@ export const QUESTIONS: Question[] = [
     id: 'age',
     kind: 'number',
     labelKey: 'question.age.label',
+    titleKey: 'question.age.title',
     hintKey: 'question.age.hint',
-    unit: 'years',
+    unitKey: 'unit.years',
     min: 18,
     max: 90,
     step: 1,
@@ -70,6 +74,7 @@ export const QUESTIONS: Question[] = [
     id: 'sex',
     kind: 'choice',
     labelKey: 'question.sex.label',
+    titleKey: 'question.sex.title',
     required: true,
     options: [
       { value: 'female', labelKey: 'option.sex.female' },
@@ -80,8 +85,9 @@ export const QUESTIONS: Question[] = [
     id: 'height',
     kind: 'number',
     labelKey: 'question.height.label',
+    titleKey: 'question.height.title',
     hintKey: 'question.height.hint',
-    unit: 'cm',
+    unitKey: 'unit.cm',
     min: 120,
     max: 230,
     step: 1,
@@ -92,8 +98,9 @@ export const QUESTIONS: Question[] = [
     id: 'weight',
     kind: 'number',
     labelKey: 'question.weight.label',
+    titleKey: 'question.weight.title',
     hintKey: 'question.weight.hint',
-    unit: 'kg',
+    unitKey: 'unit.kg',
     min: 30,
     max: 250,
     step: 0.5,
@@ -104,8 +111,9 @@ export const QUESTIONS: Question[] = [
     id: 'systolic_bp',
     kind: 'number',
     labelKey: 'question.systolic_bp.label',
+    titleKey: 'question.systolic_bp.title',
     hintKey: 'question.systolic_bp.hint',
-    unit: 'mmHg',
+    unitKey: 'unit.mmhg',
     min: 80,
     max: 250,
     step: 1,
@@ -116,8 +124,9 @@ export const QUESTIONS: Question[] = [
     id: 'total_cholesterol',
     kind: 'number',
     labelKey: 'question.total_cholesterol.label',
+    titleKey: 'question.total_cholesterol.title',
     hintKey: 'question.total_cholesterol.hint',
-    unit: 'mmol/L',
+    unitKey: 'unit.mmol',
     min: 2,
     max: 15,
     step: 0.01,
@@ -128,8 +137,9 @@ export const QUESTIONS: Question[] = [
     id: 'hdl_cholesterol',
     kind: 'number',
     labelKey: 'question.hdl_cholesterol.label',
+    titleKey: 'question.hdl_cholesterol.title',
     hintKey: 'question.hdl_cholesterol.hint',
-    unit: 'mmol/L',
+    unitKey: 'unit.mmol',
     min: 0.5,
     max: 4,
     step: 0.01,
@@ -140,8 +150,9 @@ export const QUESTIONS: Question[] = [
     id: 'fasting_glucose',
     kind: 'number',
     labelKey: 'question.fasting_glucose.label',
+    titleKey: 'question.fasting_glucose.title',
     hintKey: 'question.fasting_glucose.hint',
-    unit: 'mmol/L',
+    unitKey: 'unit.mmol',
     min: 2,
     max: 30,
     step: 0.01,
@@ -192,15 +203,13 @@ export const QUESTIONS: Question[] = [
 ]
 
 /** The questions of the first group — they have to be answered. */
-export const REQUIRED_QUESTIONS = QUESTIONS.filter((question) => question.required)
 
 /** The questions of the second group — they can be skipped. */
 export const OPTIONAL_QUESTIONS = QUESTIONS.filter((question) => !question.required)
 
-/** One step of the form: a few questions that belong together. */
-export interface QuestionnaireStep {
+/** A few questions that belong together. */
+export interface QuestionnaireSection {
   titleKey: TranslationKey
-  textKey: TranslationKey
   questions: Question[]
 }
 
@@ -208,24 +217,24 @@ function questionsById(...ids: QuestionId[]): Question[] {
   return ids.map((id) => QUESTIONS.find((question) => question.id === id) as Question)
 }
 
-/** The steps of the form, with the sections of the prototype (DIP-8). */
-export const STEPS: QuestionnaireStep[] = [
+/** The sections of the form, as in the prototype (DIP-8). */
+export const SECTIONS: QuestionnaireSection[] = [
   {
-    titleKey: 'questionnaire.step_about',
-    textKey: 'questionnaire.step_about_text',
+    titleKey: 'questionnaire.section_about',
     questions: questionsById('age', 'sex', 'height', 'weight'),
   },
   {
-    titleKey: 'questionnaire.step_lifestyle',
-    textKey: 'questionnaire.step_lifestyle_text',
+    titleKey: 'questionnaire.section_lifestyle',
     questions: questionsById('smoking', 'physical_activity', 'hypertension', 'family_history'),
   },
   {
-    titleKey: 'questionnaire.step_measurements',
-    textKey: 'questionnaire.step_measurements_text',
+    titleKey: 'questionnaire.section_measurements',
     questions: OPTIONAL_QUESTIONS,
   },
 ]
+
+/** The questions in the order in which the form asks them, one per screen. */
+export const STEPS: Question[] = SECTIONS.flatMap((section) => section.questions)
 
 /** An empty answer set. */
 export const EMPTY_VALUES: QuestionnaireValues = QUESTIONS.reduce(

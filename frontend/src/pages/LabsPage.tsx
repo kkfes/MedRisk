@@ -1,11 +1,27 @@
+import {
+  CircleCheckBig,
+  FileUp,
+  HeartHandshake,
+  Info,
+  Lightbulb,
+  LockKeyhole,
+  MessageCircleQuestionMark,
+  Printer,
+  Siren,
+  Trash2,
+} from 'lucide-react'
 import { useState, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Sex } from '../api/types'
-import { t, type TranslationKey } from '../i18n'
+import { RangeBar } from '../components/RangeBar'
+import { Ring } from '../components/Ring'
+import { formatNumber, t, type TranslationKey } from '../i18n'
 import { en } from '../i18n/en'
+import { unitText } from '../i18n/serverText'
 import {
   interpret,
   otherStatus,
+  parseValue,
   questionnaireAnswers,
   type Interpretation,
   type LabEntry,
@@ -126,28 +142,30 @@ export function LabsPage() {
   return (
     <>
       <h1>{t('labs.title')}</h1>
-      <p>{t('labs.intro')}</p>
-      <p className="disclaimer" role="note">
-        {t('labs.disclaimer')}
-      </p>
+      <p className="lead">{t('labs.intro')}</p>
 
-      <div className="labs-form">
-        <div className="field">
+      <div className="card labs-form">
+        <div>
           <label className="field__label" htmlFor="labs-file">
             {t('labs.file_label')}
           </label>
-          <p className="field__hint" id="labs-file-hint">
+          {/* The input lies over the whole area, so it takes a click and a dropped file. */}
+          <div className={`dropzone${reading ? ' is-reading' : ''}`}>
+            <FileUp aria-hidden="true" />
+            <span aria-hidden="true">{t(reading ? 'labs.file_reading' : 'labs.file_drop')}</span>
+            <input
+              id="labs-file"
+              type="file"
+              accept="application/pdf,.pdf"
+              disabled={reading}
+              onChange={handleFile}
+              aria-describedby="labs-file-hint"
+            />
+          </div>
+          <p className="labs-form__privacy" id="labs-file-hint">
+            <LockKeyhole aria-hidden="true" />
             {t('labs.privacy')}
           </p>
-          <input
-            className="field__input"
-            id="labs-file"
-            type="file"
-            accept="application/pdf,.pdf"
-            disabled={reading}
-            onChange={handleFile}
-            aria-describedby="labs-file-hint"
-          />
         </div>
 
         <fieldset className="choice-group">
@@ -169,8 +187,13 @@ export function LabsPage() {
         </fieldset>
       </div>
 
+      <p className="note" role="note">
+        <Info aria-hidden="true" />
+        <span>{t('labs.disclaimer')}</span>
+      </p>
+
       <div role="status">
-        {reading ? <p>{t('labs.file_reading')}</p> : null}
+        {reading ? <p className="visually-hidden">{t('labs.file_reading')}</p> : null}
         {message && !message.failed ? <p className="notice">{message.text}</p> : null}
       </div>
       {message?.failed ? (
@@ -184,7 +207,7 @@ export function LabsPage() {
 
       <Findings rows={rows} others={labs.others} />
 
-      <section className="section" aria-labelledby="labs-table-title">
+      <section className="card section" aria-labelledby="labs-table-title">
         <h2 id="labs-table-title">{t('labs.table_title')}</h2>
         {hasValues ? (
           <table className="result-table history-table labs-table">
@@ -206,7 +229,7 @@ export function LabsPage() {
               ))}
               {labs.others.map((result) => (
                 <OtherRow
-                  key={`${otherName(result)} ${result.value} ${result.unit}`}
+                  key={otherKey(result)}
                   result={result}
                   onRemove={removeOther}
                 />
@@ -240,6 +263,7 @@ export function LabsPage() {
         {hasValues ? (
           <p className="actions">
             <button className="btn btn--secondary" type="button" onClick={() => window.print()}>
+              <Printer aria-hidden="true" />
               {t('labs.print')}
             </button>
             <button
@@ -250,6 +274,7 @@ export function LabsPage() {
                 setMessage(null)
               }}
             >
+              <Trash2 aria-hidden="true" />
               {t('labs.clear')}
             </button>
           </p>
@@ -257,12 +282,12 @@ export function LabsPage() {
       </section>
 
       {answered.length > 0 ? (
-        <section className="section" aria-labelledby="labs-use-title">
+        <section className="card section card--accent" aria-labelledby="labs-use-title">
           <h2 id="labs-use-title">{t('labs.use_title')}</h2>
           <p>
             {t('labs.use_text', {
               list: answered
-                .map((id) => t(`question.${id}.label` as TranslationKey).toLowerCase().replace('hdl', 'HDL'))
+                .map((id) => inSentence(t(`question.${id}.label` as TranslationKey)))
                 .join(', '),
             })}
           </p>
@@ -294,6 +319,11 @@ function names(ids: LabTestId[]): string {
   return ids.map((id) => t(`labs.${id}`)).join(', ')
 }
 
+/** A name inside a sentence; one that starts with an abbreviation keeps its letters. */
+function inSentence(name: string): string {
+  return /^\p{Lu}{2}/u.test(name) ? name : name[0].toLowerCase() + name.slice(1)
+}
+
 function rangeText(range: Range | null): string {
   if (!range) return t('labs.range_needs_sex')
   const { low, high } = range
@@ -305,6 +335,15 @@ function otherName({ name, sample }: OtherResult): string {
   return sample === 'blood' ? name : `${name} (${t(`labs.sample_${sample}`)})`
 }
 
+/** The value the way the report prints it, for example "<0.25 mg/L". */
+function otherValue({ value, unit }: OtherResult): string {
+  return `${formatNumber(value)} ${unitText(unit)}`.trim()
+}
+
+function otherKey(result: OtherResult): string {
+  return `${otherName(result)} ${result.value} ${result.unit}`
+}
+
 /** The text of a test for one side of the range, if it has its own. */
 function finding(testId: LabTestId, status: 'low' | 'high', part: '' | '_advice'): string {
   const key = `labs.${testId}.${status}${part}`
@@ -312,7 +351,47 @@ function finding(testId: LabTestId, status: 'low' | 'high', part: '' | '_advice'
   return t(part ? 'labs.minor_advice' : `labs.${status}_minor`)
 }
 
-/** The values outside their range, the urgent ones first, with what to do. */
+/** The overall result in one sentence: how much is fine and what to read next. */
+function Verdict({ total, outside, others }: { total: number; outside: Row[]; others: number }) {
+  const count = outside.length + others
+  const urgent = outside.some((row) => row.urgent)
+  const normal = total - count
+  const kind = urgent
+    ? 'urgent'
+    : count === 0
+      ? 'none'
+      : count * 3 <= total
+        ? 'some'
+        : 'many'
+  return (
+    <div className={`card verdict verdict--${kind}`}>
+      <Ring share={normal / total} tone={kind === 'urgent' ? 'very_high' : 'brand'}>
+        <p className="verdict__count" aria-hidden="true">
+          <strong>{normal}</strong>
+          <span>{t('labs.count_normal')}</span>
+        </p>
+      </Ring>
+      <div>
+        <h2 id="labs-summary-title">{t(`labs.verdict_${kind}`)}</h2>
+        <p className="verdict__summary">
+          {count > 0
+            ? t('labs.summary_some', { count, total })
+            : t('labs.summary_none', { total })}
+        </p>
+        <p>
+          {outside.length > 0
+            ? t('labs.verdict_some_text', {
+                list: outside.map((row) => inSentence(t(`labs.${row.testId}`))).join(', '),
+              })
+            : t(others > 0 ? 'labs.others_text' : 'labs.verdict_none_text')}
+        </p>
+      </div>
+      {kind === 'none' ? <CircleCheckBig className="verdict__icon" aria-hidden="true" /> : null}
+    </div>
+  )
+}
+
+/** The verdict and the values outside their range, the urgent ones first, with what to do. */
 function Findings({ rows, others }: { rows: Row[]; others: OtherResult[] }) {
   const judged = rows.filter((row) => row.status !== null)
   const judgedOthers = others.filter((result) => otherStatus(result) !== null)
@@ -328,65 +407,96 @@ function Findings({ rows, others }: { rows: Row[]; others: OtherResult[] }) {
 
   return (
     <section className="section" aria-labelledby="labs-summary-title">
-      <h2 id="labs-summary-title">{t('labs.summary_title')}</h2>
       {urgent.length > 0 ? (
-        <div className="disclaimer-top" role="alert">
-          <h3>{t('labs.urgent_title')}</h3>
-          <p>{t('labs.urgent_text', { list: names(urgent.map((row) => row.testId)) })}</p>
+        <div className="disclaimer-top urgent" role="alert">
+          <Siren aria-hidden="true" />
+          <div>
+            <h3>{t('labs.urgent_title')}</h3>
+            <p>{t('labs.urgent_text', { list: names(urgent.map((row) => row.testId)) })}</p>
+          </div>
         </div>
       ) : null}
-      <p>
-        {count > 0
-          ? t('labs.summary_some', { count, total })
-          : t('labs.summary_none', { total })}
-      </p>
+      <Verdict total={total} outside={outside} others={outsideOthers.length} />
+      {count > 0 ? <h2 className="findings__title">{t('labs.summary_title')}</h2> : null}
       <div className="risk-grid">
-        {outside.map((row) => {
-          const side = row.status === 'low' ? 'low' : 'high'
-          return (
-            <article className="card" key={row.testId} aria-labelledby={`finding-${row.testId}`}>
-              <h3 id={`finding-${row.testId}`}>{t(`labs.${row.testId}`)}</h3>
-              <p>
-                <StatusBadge status={row.status} />
-              </p>
-              <p>
-                {t('labs.your_value', {
-                  value: row.value,
-                  unit: row.unit,
-                  range: rangeText(row.range),
-                })}
-              </p>
-              <h4>{t('labs.why')}</h4>
-              <p>{finding(row.testId, side, '')}</p>
-              <h4>{t('labs.advice')}</h4>
-              {row.diabetesRange ? <p>{t('labs.diabetes_range')}</p> : null}
-              <p>
-                {row.urgent ? t('labs.urgent_advice') : finding(row.testId, side, '_advice')}
-              </p>
-            </article>
-          )
-        })}
+        {outside.map((row) => (
+          <Finding key={row.testId} row={row} />
+        ))}
         {outsideOthers.length > 0 ? (
-          <article className="card" aria-labelledby="finding-others">
+          <article className="card finding" aria-labelledby="finding-others">
             <h3 id="finding-others">{t('labs.others_title')}</h3>
-            <ul>
+            <p className="finding__about">{t('labs.others_text')}</p>
+            <ul className="finding__others">
               {outsideOthers.map((result) => (
-                <li key={`${otherName(result)} ${result.value} ${result.unit}`}>
-                  {t('labs.others_item', {
-                    name: otherName(result),
-                    value: result.value,
-                    unit: result.unit,
-                    range: rangeText(result.printedRange as Range),
-                  })}{' '}
-                  <StatusBadge status={otherStatus(result)} />
-                </li>
+                <OtherFinding key={otherKey(result)} result={result} />
               ))}
             </ul>
-            <p>{t('labs.others_text')}</p>
           </article>
         ) : null}
       </div>
     </section>
+  )
+}
+
+function Finding({ row }: { row: Row }) {
+  const side = row.status === 'low' ? 'low' : 'high'
+  const value = parseValue(row.value)
+  return (
+    <article className="card finding" aria-labelledby={`finding-${row.testId}`}>
+      <div className="finding__head">
+        <h3 id={`finding-${row.testId}`}>{t(`labs.${row.testId}`)}</h3>
+        <StatusBadge status={row.status} />
+      </div>
+      <p className="finding__about">{t(`labs.${row.testId}.about`)}</p>
+      <p className="finding__value" aria-hidden="true">
+        <strong>{formatNumber(row.value)}</strong> {unitText(row.unit)}
+      </p>
+      {value !== null && row.range ? <RangeBar value={value} range={row.range} /> : null}
+      <p className="visually-hidden">
+        {t('labs.your_value', {
+          value: formatNumber(row.value),
+          unit: unitText(row.unit),
+          range: rangeText(row.range),
+        })}
+      </p>
+      <div className="finding__text">
+        <MessageCircleQuestionMark aria-hidden="true" />
+        <div>
+          <h4>{t('labs.why')}</h4>
+          <p>{finding(row.testId, side, '')}</p>
+        </div>
+      </div>
+      <div className="finding__text">
+        {row.urgent ? <HeartHandshake aria-hidden="true" /> : <Lightbulb aria-hidden="true" />}
+        <div>
+          <h4>{t('labs.advice')}</h4>
+          {row.diabetesRange ? <p>{t('labs.diabetes_range')}</p> : null}
+          <p>{row.urgent ? t('labs.urgent_advice') : finding(row.testId, side, '_advice')}</p>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/** A value outside the printed range, of a test that has no explanation here. */
+function OtherFinding({ result }: { result: OtherResult }) {
+  const range = result.printedRange as Range
+  const value = parseValue(result.value.replace(/^[<>≤≥=]+/, ''))
+  return (
+    <li>
+      <div className="finding__head">
+        <h4>{otherName(result)}</h4>
+        <StatusBadge status={otherStatus(result)} />
+      </div>
+      <p className="finding__about">
+        {t('labs.your_value', {
+          value: formatNumber(result.value),
+          unit: unitText(result.unit),
+          range: rangeText(range),
+        })}
+      </p>
+      {value !== null ? <RangeBar value={value} range={range} /> : null}
+    </li>
   )
 }
 
@@ -415,7 +525,10 @@ function LabRow({
   const { units } = labTest(row.testId)
   return (
     <tr>
-      <th scope="row">{test}</th>
+      <th scope="row">
+        {test}
+        <span className="labs-source">{t(`labs.${row.testId}.about`)}</span>
+      </th>
       <td data-label={t('labs.column_value')}>
         <span className="labs-value">
           <input
@@ -424,7 +537,7 @@ function LabRow({
             inputMode="decimal"
             value={row.value}
             onChange={(event) => onChange(row.testId, { value: event.target.value })}
-            aria-label={t('labs.value_label', { test, unit: row.unit })}
+            aria-label={t('labs.value_label', { test, unit: unitText(row.unit) })}
           />
           {/* A printed range belongs to the printed unit. */}
           {units.length > 1 && !row.printedRange ? (
@@ -435,11 +548,13 @@ function LabRow({
               aria-label={t('labs.unit_label', { test })}
             >
               {units.map(({ label }) => (
-                <option key={label}>{label}</option>
+                <option key={label} value={label}>
+                  {unitText(label)}
+                </option>
               ))}
             </select>
           ) : (
-            <span>{row.unit}</span>
+            <span>{unitText(row.unit)}</span>
           )}
         </span>
       </td>
@@ -456,12 +571,13 @@ function LabRow({
       </td>
       <td>
         <button
-          className="link-button"
+          className="icon-button"
           type="button"
           onClick={() => onRemove(row.testId)}
+          title={t('labs.remove')}
           aria-label={t('labs.remove_label', { test })}
         >
-          {t('labs.remove')}
+          <Trash2 aria-hidden="true" />
         </button>
       </td>
     </tr>
@@ -481,7 +597,7 @@ function OtherRow({
     <tr>
       <th scope="row">{name}</th>
       <td data-label={t('labs.column_value')}>
-        {result.value ? `${result.value} ${result.unit}` : t('labs.value_missing')}
+        {result.value ? otherValue(result) : t('labs.value_missing')}
       </td>
       <td data-label={t('labs.column_range')}>
         {result.printedRange ? rangeText(result.printedRange) : t('labs.range_missing')}
@@ -494,12 +610,13 @@ function OtherRow({
       </td>
       <td>
         <button
-          className="link-button"
+          className="icon-button"
           type="button"
           onClick={() => onRemove(result)}
+          title={t('labs.remove')}
           aria-label={t('labs.remove_label', { test: name })}
         >
-          {t('labs.remove')}
+          <Trash2 aria-hidden="true" />
         </button>
       </td>
     </tr>
