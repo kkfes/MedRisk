@@ -84,10 +84,10 @@ export const ru: Record<TranslationKey, string> = {
   'account.created': 'Дата создания',
 
   /* ---------------------------------------------------------------- home */
-  'home.title': 'Узнайте, что влияет на ваш риск болезней сердца и диабета',
+  'home.title': 'Оцените риск заболеваний по своим медицинским данным',
   'home.intro':
-    'Ответьте на 12 вопросов о здоровье. MedRisk оценит два риска и покажет, какие ответы ' +
-    'повышают или снижают каждый из них.',
+    'Ответьте на 13 вопросов о здоровье. MedRisk оценит риск четырёх распространённых ' +
+    'заболеваний и покажет, какие ответы повышают или снижают каждый из них.',
   'home.start': 'Пройти оценку',
   'home.history': 'Открыть историю оценок',
   'home.example_title': 'Пример отчёта',
@@ -105,13 +105,24 @@ export const ru: Record<TranslationKey, string> = {
   'home.latest_title': 'Ваш последний результат',
   'home.latest_date': 'Оценка от {date}',
   'home.latest_open': 'Открыть отчёт',
+  'home.diseases_title': 'Какие заболевания оценивает MedRisk',
+  'home.diseases_intro':
+    'Одна анкета и четыре отдельные оценки. Для каждой есть своя модель, обученная и ' +
+    'проверенная на данных большого исследования здоровья.',
+  'home.disease_cvd':
+    'Ишемическая болезнь сердца, стенокардия, инфаркт, сердечная недостаточность и инсульт.',
+  'home.disease_t2d': 'Повышенный сахар в крови, даже если диагноз ещё не поставлен.',
+  'home.disease_ckd': 'Почки медленнее фильтруют кровь или пропускают белок.',
+  'home.disease_fld': 'Избыток жира в печени, который годами может не давать симптомов.',
   'home.steps_title': 'Как это работает',
   'home.step_answer': 'Ответьте на вопросы',
   'home.step_answer_text':
-    'Восемь вопросов о вас и образе жизни. Ещё четыре о показателях здоровья, их можно пропустить.',
+    'Девять вопросов о вас и образе жизни. Ещё четыре о показателях здоровья, их можно ' +
+    'пропустить.',
   'home.step_read': 'Прочитайте отчёт',
   'home.step_read_text':
-    'Вы увидите оба риска, их уровень и ответы, которые повлияли сильнее всего.',
+    'Вы увидите общую картину, риск каждого заболевания и ответы, которые повлияли сильнее ' +
+    'всего.',
   'home.step_follow': 'Следите за изменениями',
   'home.step_follow_text':
     'С аккаунтом каждый результат сохраняется, а график показывает, как меняется риск.',
@@ -184,6 +195,7 @@ export const ru: Record<TranslationKey, string> = {
   'question.physical_activity.label': 'Вы двигаетесь не меньше 150 минут в неделю?',
   'question.hypertension.label':
     'Вам ставили диагноз «повышенное давление» (гипертония)?',
+  'question.diabetes.label': 'Вам ставили диагноз «сахарный диабет»?',
   'question.family_history.label':
     'Есть ли у ваших родителей, братьев или сестёр болезни сердца или диабет?',
 
@@ -191,6 +203,7 @@ export const ru: Record<TranslationKey, string> = {
   'input.smoking_status': 'Курение',
   'input.physical_activity': 'Физическая активность',
   'input.hypertension': 'Диагноз «гипертония»',
+  'input.diabetes': 'Диагноз «диабет»',
   'input.family_history': 'Семейная история',
 
   /* ---------------------------------------------------------- answer options */
@@ -216,6 +229,15 @@ export const ru: Record<TranslationKey, string> = {
   'report.not_found': 'Оценка не найдена. Возможно, её удалили.',
   'report.entered_title': 'Что вы указали',
   'report.risk_title': 'Оценка риска',
+  'report.overview_title': 'Общая картина',
+  'report.overview_raised':
+    'Выше, чем у половины участников исследования, оценок: {count} из {total}. Начните с них: ' +
+    '{list}.',
+  'report.overview_none':
+    'Ни одна из оценок ({total}) не выше, чем у половины участников исследования.',
+  'report.overview_note':
+    'Каждое заболевание оценивается отдельно. Единого числа для всех болезней нет, потому что ' +
+    'у одного человека их может быть несколько.',
   'report.risk_value_label': 'Оценка риска',
   'report.not_answered': 'нет ответа',
   'report.factors_title': 'Что влияет на ваш риск',
@@ -253,6 +275,12 @@ export const ru: Record<TranslationKey, string> = {
   /* --------------------------------------------------------- risk levels */
   'risk.cvd': 'Болезни сердца и сосудов',
   'risk.t2d': 'Диабет 2 типа',
+  'risk.ckd': 'Хроническая болезнь почек',
+  'risk.fld': 'Жировая болезнь печени',
+  'risk_short.cvd': 'Сердце и сосуды',
+  'risk_short.t2d': 'Диабет',
+  'risk_short.ckd': 'Почки',
+  'risk_short.fld': 'Печень',
   'risk_category.low': 'Низкий риск',
   'risk_category.moderate': 'Умеренный риск',
   'risk_category.high': 'Высокий риск',
@@ -267,7 +295,7 @@ export const ru: Record<TranslationKey, string> = {
 
   /* ------------------------------------------------------------- history */
   'history.title': 'История оценок',
-  'history.intro': 'Все оценки, которые вы сделали в своём аккаунте, и как менялись оба риска.',
+  'history.intro': 'Все оценки, которые вы сделали в своём аккаунте, и как менялись ваши риски.',
   'history.loading': 'Загружаем оценки …',
   'history.load_error': 'Не удалось загрузить оценки.',
   'history.delete_error': 'Не удалось удалить запись. Попробуйте ещё раз.',
@@ -275,25 +303,18 @@ export const ru: Record<TranslationKey, string> = {
   'history.start': 'Пройти оценку',
   'history.trend_title': 'Как меняется ваш риск',
   'history.trend_intro':
-    'Каждая точка показывает одну оценку, самая старая слева. Сплошная линия показывает риск ' +
-    'болезней сердца и сосудов, пунктирная риск диабета 2 типа.',
+    'Каждая точка показывает одну оценку, самая старая слева. У каждого заболевания своя ' +
+    'линия.',
   'history.trend_hint': 'Пройдите оценку хотя бы два раза, чтобы увидеть, как меняется риск.',
-  'history.chart_label': 'График двух рисков по времени: {summary}',
+  'history.chart_label': 'График ваших рисков по времени: {summary}',
   'history.chart_summary': '{parts} за период с {from} по {to}.',
-  'history.trend_cvd_rose': 'риск болезней сердца и сосудов вырос с {from} % до {to} %',
-  'history.trend_cvd_fell': 'риск болезней сердца и сосудов снизился с {from} % до {to} %',
-  'history.trend_cvd_same': 'риск болезней сердца и сосудов не изменился: было {from} %, стало {to} %',
-  'history.trend_t2d_rose': 'риск диабета 2 типа вырос с {from} % до {to} %',
-  'history.trend_t2d_fell': 'риск диабета 2 типа снизился с {from} % до {to} %',
-  'history.trend_t2d_same': 'риск диабета 2 типа не изменился: было {from} %, стало {to} %',
-  'history.legend_cvd': 'Болезни сердца и сосудов (сплошная линия)',
-  'history.legend_t2d': 'Диабет 2 типа (пунктирная линия)',
+  'history.trend_rose': '{risk}: рост с {from} % до {to} %',
+  'history.trend_fell': '{risk}: снижение с {from} % до {to} %',
+  'history.trend_same': '{risk}: без изменений, было {from} %, стало {to} %',
   'history.list_title': 'Все оценки',
   'history.list_caption': 'Оценки этого аккаунта, сначала новые.',
   'history.column_date': 'Дата',
-  'history.column_cvd': 'Сердце и сосуды',
-  'history.column_t2d': 'Диабет 2 типа',
-  'history.column_model': 'Модель',
+  'history.model': 'Модель {version}',
   'history.column_actions': 'Действия',
   'history.open_report': 'Открыть отчёт',
   'history.delete': 'Удалить запись',

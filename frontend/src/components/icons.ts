@@ -1,6 +1,8 @@
 import {
   Activity,
+  Bean,
   Cake,
+  Candy,
   Cigarette,
   Droplet,
   Droplets,
@@ -14,15 +16,30 @@ import {
   Users,
   VenusAndMars,
   Weight,
+  createLucideIcon,
   type LucideIcon,
 } from 'lucide-react'
 import type { RiskTarget } from '../api/types'
 import type { QuestionId } from '../questionnaire/questions'
 
+/** The icon set has no liver, so this one is drawn in its style. */
+const Liver = createLucideIcon('liver', [
+  [
+    'path',
+    {
+      d: 'M3 13c0-5 4-8 9-8h6a3 3 0 0 1 3 3c0 3-3 4-6 5s-4 6-8 6c-3 0-4-3-4-6Z',
+      key: 'outline',
+    },
+  ],
+  ['path', { d: 'M12 5c0 3 1 5 3 8', key: 'lobe' }],
+])
+
 /** The icons are decoration: every one stands next to its word. */
 export const TARGET_ICONS: Record<RiskTarget, LucideIcon> = {
   cvd: HeartPulse,
   t2d: Droplet,
+  ckd: Bean,
+  fld: Liver,
 }
 
 export const QUESTION_ICONS: Record<QuestionId, LucideIcon> = {
@@ -33,6 +50,7 @@ export const QUESTION_ICONS: Record<QuestionId, LucideIcon> = {
   smoking: Cigarette,
   physical_activity: Footprints,
   hypertension: Stethoscope,
+  diabetes: Candy,
   family_history: Users,
   systolic_bp: Gauge,
   total_cholesterol: Droplets,
@@ -49,6 +67,7 @@ const FACTOR_ICONS: Array<[RegExp, LucideIcon]> = [
   [/hdl/i, QUESTION_ICONS.hdl_cholesterol],
   [/cholesterol/i, QUESTION_ICONS.total_cholesterol],
   [/high blood pressure/i, QUESTION_ICONS.hypertension],
+  [/diabetes/i, QUESTION_ICONS.diabetes],
   [/smoking/i, QUESTION_ICONS.smoking],
   [/family/i, QUESTION_ICONS.family_history],
   [/physical/i, QUESTION_ICONS.physical_activity],

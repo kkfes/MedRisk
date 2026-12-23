@@ -21,7 +21,7 @@ export async function choose(user: User, id: QuestionId, value: string) {
   await waitForElementToBeRemoved(() => document.getElementById(`${id}-${value}`))
 }
 
-/** Answers the eight required questions and stops at the first measurement. */
+/** Answers the nine required questions and stops at the first measurement. */
 export async function answerRequired(user: User) {
   await typeAnswer(user, 'age', '52')
   await next(user)
@@ -30,7 +30,7 @@ export async function answerRequired(user: User) {
   await next(user)
   await typeAnswer(user, 'weight', '70.5')
   await next(user)
-  for (const id of ['smoking', 'physical_activity', 'hypertension', 'family_history'] as const) {
+  for (const id of ['smoking', 'physical_activity', 'hypertension', 'diabetes', 'family_history'] as const) {
     await choose(user, id, 'no')
   }
 }

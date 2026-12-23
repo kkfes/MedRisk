@@ -7,8 +7,8 @@ the static prototype in `/prototype` (DIP-8) and uses the design system of
 | Task | What it adds |
 |---|---|
 | DIP-35 | The scaffold: build configuration, the typed API client, the mock adapter, the application shell with landmarks, navigation and the i18n table. |
-| DIP-36 | The questionnaire: 12 questions, validation and progress; later the new look, one question per screen and the Russian language. |
-| DIP-37 | The risk report: both risks, the categories, the factor list and the disclaimer. |
+| DIP-36 | The questionnaire: 13 questions, validation and progress; later the new look, one question per screen and the Russian language. |
+| DIP-37 | The risk report: every risk, the categories, the factor list and the disclaimer. |
 | DIP-38 | The history and the trend view. |
 | DIP-31 | The accounts: registration, sign-in, session and account deletion; the new start page, the questionnaire in three steps and the phone layout. |
 
@@ -75,7 +75,7 @@ same build works without CORS.
 
 ## The questionnaire
 
-The 12 questions of FR-01 are defined as data in `src/questionnaire/questions.ts`:
+The 13 questions of FR-01 are defined as data in `src/questionnaire/questions.ts`:
 the question, the hint, the range and whether the question is required.
 The form (`src/pages/QuestionnairePage.tsx`) and the validation
 (`src/questionnaire/validation.ts`) both read that list, so a question cannot
@@ -83,7 +83,7 @@ appear in the form without its rule.
 
 | Group | Questions | Rule |
 |---|---|---|
-| Required (8) | age, sex, height, weight, smoking, physical activity, diagnosed hypertension, family history | a value is required |
+| Required (9) | age, sex, height, weight, smoking, physical activity, diagnosed hypertension, diagnosed diabetes, family history | a value is required |
 | Optional (4) | systolic blood pressure, total cholesterol, HDL cholesterol, fasting glucose | may stay empty |
 
 The ranges are the ones of the prototype (DIP-8): age 18–90 years, height
@@ -131,7 +131,9 @@ Total cholesterol, HDL cholesterol and glucose can be taken over into the questi
 - the block **“What you entered”** — the answers of the questionnaire, with the
   same labels as the form; an optional measurement that was not answered is
   shown as “not answered”;
-- **both risks** (cardiovascular disease and type 2 diabetes): the numeric value
+- the **overall picture**: which estimates are above the middle of the survey. There is no single
+  number for all diseases, because the models give no basis for one;
+- **every risk** (heart and vessels, diabetes, kidneys, liver): the numeric value
   in a ring that fills to the percentage, the category with its symbol **and** its text label, and the
   plain-language summary of the API;
 - the **warnings** of the API, the answers the model did not use and the skipped
@@ -153,11 +155,11 @@ NFR-04):
 
 - the **trend chart** (`src/components/TrendChart.tsx`) — one line per risk over
   the assessments, the oldest on the left. It is an inline SVG without a chart
-  library; the two lines are distinguished by the line style (solid / dashed) and
+  library; the lines are distinguished by their dash pattern and
   by the legend, not by the colour alone (WCAG 1.4.1). The chart carries a text
   summary in its accessible name, and the table below it contains the same
   values. With less than two assessments a hint is shown instead of the chart.
-- the **table of all assessments** — the date, both risks with their number and
+- the **table of all assessments** — the date, every risk with their number and
   their category, the version of the model that produced the record, a link to
   the report and the button to delete the record. The records are listed with
   the newest first, as the API returns them (FR-06).

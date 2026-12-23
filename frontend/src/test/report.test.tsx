@@ -41,6 +41,7 @@ const RESULT: AssessmentResult = {
     smoking_status: 'former',
     physical_activity_150min: 'no',
     diagnosed_hypertension: 'yes',
+    diagnosed_diabetes: 'no',
     family_history: 'yes',
   },
 }
@@ -83,6 +84,28 @@ describe('the risk report', () => {
     expect(
       screen.getByText('Your type 2 diabetes risk is 28 %.'),
     ).toBeInTheDocument()
+  })
+
+  it('sums up which estimates are raised, the most noticeable first', async () => {
+    renderReport({
+      ...RESULT,
+      risks: [
+        ...RESULT.risks,
+        { target: 'ckd', probability: 0.02, category: 'low', summary: 'Kidneys.' },
+        { target: 'fld', probability: 0.7, category: 'very_high', summary: 'Liver.' },
+      ],
+    })
+
+    expect(
+      await screen.findByText(/^2 of 4 estimates are higher .* Start with these: liver, diabetes\.$/),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/There is no single number for all diseases/)).toBeInTheDocument()
+  })
+
+  it('says so when no estimate is raised', async () => {
+    renderReport({ ...RESULT, risks: [RESULT.risks[0]] })
+
+    expect(await screen.findByText(/^None of the 1 estimates is higher/)).toBeInTheDocument()
   })
 
   it('shows the disclaimer of the response (FR-03, NFR-06)', async () => {
@@ -168,7 +191,7 @@ describe('the risk report', () => {
       term.textContent,
       term.nextElementSibling?.textContent,
     ])
-    expect(entered).toHaveLength(12)
+    expect(entered).toHaveLength(13)
     expect(entered).toContainEqual(['Age', '52 years'])
     expect(entered).toContainEqual(['Sex', 'Female'])
     // The three optional measurements that were not answered.

@@ -8,12 +8,12 @@ from tests.conftest import INPUT
 URL = "/api/v1/assessments"
 
 
-def test_guest_gets_both_risks_and_nothing_is_stored(client, sign_up):
+def test_guest_gets_every_risk_and_nothing_is_stored(client, sign_up):
     response = client.post(URL, json=INPUT)
 
     assert response.status_code == 201
     body = response.json()
-    assert [item["target"] for item in body["risks"]] == ["cvd", "t2d"]
+    assert [item["target"] for item in body["risks"]] == ["cvd", "t2d", "ckd", "fld"]
     assert all(0 < item["probability"] < 1 for item in body["risks"])
     assert "not a diagnosis" in body["disclaimer"]
     assert body["input"] == INPUT
@@ -59,6 +59,15 @@ def test_invalid_value_is_rejected_with_its_field(client, field, value):
 )  # fmt: skip
 def test_boundary_value_is_accepted(client, field, value):
     assert client.post(URL, json={**INPUT, field: value}).status_code == 201
+
+
+def test_answers_without_the_diabetes_question_are_still_accepted(client):
+    old = {key: value for key, value in INPUT.items() if key != "diagnosed_diabetes"}
+
+    body = client.post(URL, json=old).json()
+
+    assert body["input"] == old
+    assert body["imputed_inputs"] == ["diagnosed_diabetes"]
 
 
 @pytest.mark.parametrize("field", ["age", "sex", "height_cm", "weight_kg", "family_history"])
@@ -120,5 +129,5 @@ def test_log_names_the_model_but_no_answers(client, caplog):
         client.post(URL, json={**INPUT, "weight_kg": 71.5})
 
     (record,) = caplog.records
-    assert "model=0.2.0" in record.getMessage()
+    assert "model=0.3.0" in record.getMessage()
     assert "71.5" not in record.getMessage()

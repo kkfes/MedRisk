@@ -303,6 +303,18 @@ body {
 
 .empty p { margin: 0 auto var(--space-4); }
 
+/* ------------------------------------------------- diseases on the start page */
+.diseases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-5);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diseases p { margin: 0; color: var(--color-text-muted); }
+
 /* ----------------------------------------------------------- start page */
 .hero {
   display: grid;
@@ -343,7 +355,9 @@ body {
   text-align: center;
 }
 
-.sheet__risk .ring { width: min(100%, 156px); margin-bottom: var(--space-3); }
+.sheet__risk .ring { width: min(100%, 128px); margin-bottom: var(--space-3); }
+
+.sheet__risk .risk-value { font-size: 1.5rem; }
 
 .sheet__risk h3 {
   flex: 1;
@@ -558,6 +572,9 @@ body {
 
 .note + section { margin-top: var(--space-6); }
 
+.overview { margin-bottom: var(--space-6); }
+.overview .sheet__note { margin-bottom: 0; }
+
 .risk-block__head {
   display: flex;
   align-items: center;
@@ -615,7 +632,10 @@ body {
 }
 
 /* -------------------------------------------------------------- history */
-.history-table .risk-badge { margin-left: var(--space-1); }
+.history-table .risk-badge {
+  padding-inline: var(--space-2);
+  font-size: var(--font-size-xs);
+}
 
 .history-table td,
 .history-table tbody th { vertical-align: middle; }
@@ -623,6 +643,12 @@ body {
 .history-table tbody th { white-space: nowrap; }
 .history-table .actions { margin: 0; }
 .history__probability { font-weight: var(--font-weight-semibold); }
+.history__model {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
 .history__missing { color: var(--color-text-muted); }
 .history__confirm { animation: enter var(--duration-base) var(--easing-out); }
 .history__confirm p { margin-bottom: var(--space-2); }
@@ -686,6 +712,16 @@ body {
   stroke-dasharray: 7 7;
 }
 
+.chart__line--ckd {
+  stroke: var(--color-chart-series-3);
+  stroke-dasharray: 1 6;
+}
+
+.chart__line--fld {
+  stroke: var(--color-chart-series-4);
+  stroke-dasharray: 14 6 1 6;
+}
+
 /* A white rim keeps the points readable where the lines cross. */
 .chart__point {
   stroke: var(--color-surface);
@@ -694,6 +730,8 @@ body {
 
 .chart__point--cvd { fill: var(--color-chart-series-1); }
 .chart__point--t2d { fill: var(--color-chart-series-2); }
+.chart__point--ckd { fill: var(--color-chart-series-3); }
+.chart__point--fld { fill: var(--color-chart-series-4); }
 
 /* The lines are drawn from the oldest assessment to the newest. */
 .chart__series { animation: draw 1400ms var(--easing-standard); }
@@ -719,7 +757,7 @@ body {
 }
 
 .chart__legend-sample {
-  width: 40px;
+  width: 48px;
   height: 10px;
 }
 
@@ -957,6 +995,15 @@ body {
 
   .hero { gap: var(--space-8); padding-top: 0; }
   .hero .btn { width: 100%; }
+  .sheet__risks { gap: var(--space-4) var(--space-2); }
+
+  .sheet__risk .risk-badge {
+    max-width: 100%;
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-xs);
+    white-space: normal;
+  }
+
   .labs-teaser { gap: var(--space-8); }
   .labs-form { grid-template-columns: minmax(0, 1fr); }
   .question { min-height: 21rem; }
@@ -1012,8 +1059,10 @@ body {
 
   /* The chart shrinks with the page, so its labels grow against the drawing. */
   .chart__axis-label { font-size: 18px; }
+}
 
-  /* One record per block: a table with five columns does not fit a phone. */
+@media (max-width: 1100px) {
+  /* One record per block: six columns with badges need a wide screen. */
   .history-table thead { display: none; }
 
   .history-table tr,
@@ -1037,6 +1086,15 @@ body {
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
   }
+
+  .history-table tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .history-table tbody th,
+  .history-table td:last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 760px) {

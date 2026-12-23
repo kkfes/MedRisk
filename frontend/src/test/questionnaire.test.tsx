@@ -21,11 +21,11 @@ function renderQuestionnaire(api: MedRiskApi = new MockMedRiskApi()) {
 }
 
 describe('the questionnaire', () => {
-  it('asks the twelve questions one by one, each with a real label', async () => {
+  it('asks the thirteen questions one by one, each with a real label', async () => {
     const { user } = renderQuestionnaire()
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Health questionnaire')
-    expect(screen.getByText('Question 1 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Question 1 of 13')).toBeInTheDocument()
     expect(screen.queryByText('What is your sex?')).toBeNull()
 
     await answerRequired(user)
@@ -34,7 +34,7 @@ describe('the questionnaire', () => {
       await user.click(screen.getByRole('button', { name: 'Skip' }))
     }
     expect(screen.getByLabelText(t('question.fasting_glucose.title'))).toHaveFocus()
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Question 12 of 12')
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Question 13 of 13')
   })
 
   it('keeps the answers when the user goes back', async () => {
@@ -43,7 +43,7 @@ describe('the questionnaire', () => {
     await answerRequired(user)
     await user.click(screen.getByRole('button', { name: 'Back' }))
     expect(screen.getByLabelText('No')).toBeChecked()
-    for (let count = 0; count < 7; count += 1) {
+    for (let count = 0; count < 8; count += 1) {
       await user.click(screen.getByRole('button', { name: 'Back' }))
     }
     expect(screen.getByLabelText(t('question.age.title'))).toHaveValue(52)
@@ -60,9 +60,9 @@ describe('the questionnaire', () => {
     await user.keyboard(' ')
     expect(screen.getByLabelText('Female')).toBeChecked()
     await new Promise((resolve) => setTimeout(resolve, 400))
-    expect(screen.getByText('Question 2 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Question 2 of 13')).toBeInTheDocument()
     await user.keyboard('{Enter}')
-    expect(screen.getByText('Question 3 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Question 3 of 13')).toBeInTheDocument()
   })
 
   it('asks for a missing answer and links the message to the field', async () => {
@@ -91,7 +91,7 @@ describe('the questionnaire', () => {
     await next(user)
 
     expect(screen.getByText(message)).toBeInTheDocument()
-    expect(screen.getByText('Question 1 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Question 1 of 13')).toBeInTheDocument()
   })
 
   it('creates the assessment and goes to the report when every answer is valid', async () => {
@@ -118,6 +118,7 @@ describe('the questionnaire', () => {
       height_cm: 165,
       weight_kg: 70.5,
       smoking_status: 'no',
+      diagnosed_diabetes: 'no',
       systolic_bp: 142,
     })
   })

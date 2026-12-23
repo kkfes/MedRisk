@@ -48,7 +48,7 @@ describe('the administration page (FR-08)', () => {
     expect(within(row).getByText('Active')).toBeInTheDocument()
     expect(within(row).getByText('2')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument()
-    expect(await screen.findAllByText('in use')).toHaveLength(2)
+    expect(await screen.findAllByText('in use')).toHaveLength(4)
   })
 
   it('deactivates an account after a confirmation and activates it again', async () => {

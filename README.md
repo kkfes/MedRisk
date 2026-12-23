@@ -4,8 +4,8 @@
 Supervisor: **Aigerim Muratovna Bakiyeva**
 Repository: [github.com/kkfes/MedRisk](https://github.com/kkfes/MedRisk) (public)
 
-MedRisk is a decision-support web system that estimates a person's **cardiometabolic risk**
-(cardiovascular disease and type 2 diabetes) from a short health questionnaire and standard
+MedRisk is a decision-support web system that estimates a person's **risk of common
+diseases** (cardiovascular disease, type 2 diabetes, chronic kidney disease and fatty liver disease) from a short health questionnaire and standard
 clinical indicators, using machine-learning models, and explains the result in plain language.
 The system **does not diagnose** and is not a substitute for a doctor.
 
@@ -31,7 +31,7 @@ plain-language explanations and an accessible web interface.
 
 | User | Description |
 |---|---|
-| **Adults 30–70 (primary user)** | People who want to estimate their risk of heart disease / diabetes and understand which factors drive it. Non-technical, may have low health literacy. |
+| **Adults 30–70 (primary user)** | People who want to estimate their risk of common chronic diseases and understand which factors drive it. Non-technical, may have low health literacy. |
 | **Primary-care professionals (secondary, planned)** | Use reports as an aid during a consultation. |
 | **System administrator / researcher** | Manages models, users and evaluates model quality. |
 
@@ -39,7 +39,7 @@ plain-language explanations and an accessible web interface.
 
 1. A reproducible data pipeline over public medical datasets (UCI Cleveland Heart Disease,
    Pima Indians Diabetes, NHANES) with a documented data-quality report.
-2. Predictive models for cardiovascular risk and type 2 diabetes risk (no time horizon) that
+2. Predictive models for the risk of four diseases (no time horizon) that
    **beat or match clinical baselines** (logistic regression and a Framingham-style score)
    on a held-out test set (target: ROC-AUC ≥ 0.78, acceptable calibration, Brier score reported).
 3. A REST API (FastAPI) with persisted assessment history.
@@ -59,7 +59,7 @@ plain-language explanations and an accessible web interface.
 
 ## Scope and current status
 
-**In scope:** two risk targets (CVD, T2D), questionnaire-based input, ML models + baselines,
+**In scope:** four risk targets (heart and vessels, diabetes, kidneys, liver), questionnaire-based input, ML models + baselines,
 REST API, responsive web app, plain-language explanations, privacy by design, evaluation plan.
 
 **Out of scope (v1):** EHR/HIS integration, mobile apps, real patient data collection,
@@ -67,8 +67,8 @@ clinical validation/trial, LLM chatbot (evaluated separately as an optional modu
 regulatory certification (e.g. FDA/CE marking as a medical device).
 
 **Status (23 December 2026):** the data pipeline, the baseline models, the REST API with accounts
-and history, and the Docker setup work. Both served models reach the accuracy target on held-out
-NHANES data, see the [evaluation report](docs/evaluation/evaluation-report.md).
+and history, and the Docker setup work. Three of the four served models reach the accuracy target on held-out
+NHANES data, the kidney model is just below it, see the [evaluation report](docs/evaluation/evaluation-report.md).
 
 > **Important:** everything in this repository at this stage is a **preliminary variant**.
 > The UI in `prototype/` is an **early design sketch, not the final design**, and the

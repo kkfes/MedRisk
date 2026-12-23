@@ -7,7 +7,8 @@ from uuid import uuid4
 
 ANSWERS = {
     "age": 52, "sex": "female", "height_cm": 165, "weight_kg": 70, "smoking_status": "no",
-    "physical_activity_150min": "yes", "diagnosed_hypertension": "no", "family_history": "no",
+    "physical_activity_150min": "yes", "diagnosed_hypertension": "no", "diagnosed_diabetes": "no",
+    "family_history": "no",
 }  # fmt: skip
 
 
@@ -29,6 +30,7 @@ def main(base: str) -> None:
     account = {"email": f"smoke-{uuid4().hex}@example.com", "password": "smoke-test-password"}
     token = call("POST", f"{api}/auth/register", account)["access_token"]
     created = call("POST", f"{api}/assessments", ANSWERS, token)
+    assert {risk["target"] for risk in created["risks"]} == {"cvd", "t2d", "ckd", "fld"}
     assert [row["id"] for row in call("GET", f"{api}/assessments", token=token)] == [created["id"]]
     assert call("GET", f"{api}/assessments/{created['id']}", token=token) == created
     call("DELETE", f"{api}/account", token=token)

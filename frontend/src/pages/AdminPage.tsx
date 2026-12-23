@@ -4,6 +4,7 @@ import type { AdminModel, AdminUser, AdminUserPage } from '../api/types'
 import { useSession } from '../auth/SessionContext'
 import { formatNumber, t } from '../i18n'
 import { serverText } from '../i18n/serverText'
+import { riskTargetTitle } from '../risk/format'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
@@ -295,7 +296,7 @@ function Models() {
             {models.map((model) => (
               <tr key={`${model.version}-${model.target}`}>
                 <th scope="row">
-                  {t(model.target === 'cvd' ? 'risk.cvd' : 'risk.t2d')}
+                  {riskTargetTitle(model.target)}
                 </th>
                 <td data-label={t('admin.column_version')}>
                   {model.version}

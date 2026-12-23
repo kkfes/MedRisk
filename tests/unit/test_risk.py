@@ -1,12 +1,15 @@
 import math
+from typing import get_args
 
 import pytest
 
 from app.config import DEFAULT_MODEL_PATH
 from app.ml.bundle import BundleError, load_bundle
-from app.schemas import AssessmentInput
+from app.schemas import AssessmentInput, Target
 from app.services.risk import assess
 from tests.conftest import INPUT
+
+TARGETS = get_args(Target)
 
 
 @pytest.fixture(scope="module")
@@ -23,7 +26,7 @@ def risk(result, target):
     return next(item for item in result.risks if item.target == target)
 
 
-@pytest.mark.parametrize("target", ["cvd", "t2d"])
+@pytest.mark.parametrize("target", TARGETS)
 def test_contributions_add_up_to_the_predicted_log_odds(bundle, target):
     result = run(bundle)
     signed = sum(
@@ -50,7 +53,7 @@ def test_full_answers_give_at_least_five_sorted_factors(bundle):
     factors = run(bundle).factors
     contributions = [factor.contribution for factor in factors]
 
-    for target in ("cvd", "t2d"):
+    for target in TARGETS:
         assert sum(factor.target == target for factor in factors) >= 5
     assert contributions == sorted(contributions, reverse=True)
 
@@ -65,7 +68,7 @@ def test_skipped_measurement_is_imputed_and_not_shown_as_a_factor(bundle):
 def test_answers_the_model_ignores_are_listed(bundle):
     result = run(bundle)
 
-    assert result.unused_inputs == ["total_cholesterol", "fasting_glucose"]
+    assert result.unused_inputs == ["fasting_glucose"]
 
 
 def test_no_ten_year_horizon_is_claimed(bundle):
@@ -83,6 +86,21 @@ def test_warns_outside_the_studied_population(bundle):
 def test_warns_when_an_ignored_glucose_value_is_very_high(bundle):
     assert any("7.0" in text for text in risk(run(bundle, fasting_glucose=7.0), "t2d").warnings)
     assert not any("7.0" in text for text in risk(run(bundle), "t2d").warnings)
+
+
+def test_diagnosed_diabetes_raises_kidney_and_liver_risk_and_is_explained(bundle):
+    before, after = run(bundle), run(bundle, diagnosed_diabetes="yes")
+
+    for target in ("ckd", "fld"):
+        assert risk(after, target).probability > risk(before, target).probability
+    assert risk(after, "t2d").probability == risk(before, "t2d").probability
+    assert any("already have a diagnosis" in text for text in risk(after, "t2d").warnings)
+    assert risk(before, "t2d").warnings == []
+
+
+def test_warns_that_the_kidney_model_is_weak_for_young_people(bundle):
+    assert any("under 40" in text for text in risk(run(bundle, age=39), "ckd").warnings)
+    assert risk(run(bundle, age=40), "ckd").warnings == []
 
 
 def test_unknown_bundle_schema_is_rejected(tmp_path):
@@ -121,6 +139,7 @@ def test_factor_text_names_the_value_and_the_average(bundle):
     [
         {"family_history": "no"},
         {"diagnosed_hypertension": "no"},
+        {"total_cholesterol": 4.0},
         {"physical_activity_150min": "yes"},
         {"hdl_cholesterol": 2.5},
         {"age": 30},
@@ -130,5 +149,5 @@ def test_factor_text_names_the_value_and_the_average(bundle):
 def test_healthier_answer_never_raises_a_risk(bundle, changes):
     before, after = run(bundle), run(bundle, **changes)
 
-    for target in ("cvd", "t2d"):
+    for target in TARGETS:
         assert risk(after, target).probability <= risk(before, target).probability

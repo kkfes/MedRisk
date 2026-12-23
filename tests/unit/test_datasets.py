@@ -59,7 +59,7 @@ def test_split_is_reproducible_stratified_and_disjoint():
 def test_served_models_use_only_predictors_with_a_known_direction():
     served = [dataset for dataset in DATASETS.values() if dataset.served]
 
-    assert len(served) == 2
+    assert len(served) == 4
     for dataset in served:
         assert set(dataset.features) <= set(EXPECTED_SIGN)
 

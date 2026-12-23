@@ -42,6 +42,13 @@ export function describeInput(input: AssessmentInput): EnteredValue[] {
       optionLabel('yesno', input.physical_activity_150min),
     ],
     ['hypertension', 'diagnosed_hypertension', optionLabel('yesno', input.diagnosed_hypertension)],
+    [
+      'diabetes',
+      'diagnosed_diabetes',
+      input.diagnosed_diabetes
+        ? optionLabel('yesno', input.diagnosed_diabetes)
+        : t('report.not_answered'),
+    ],
     ['family_history', 'family_history', optionLabel('yesno', input.family_history)],
     ['systolic_bp', 'systolic_bp', measured(input.systolic_bp, 'unit.mmhg')],
     ['total_cholesterol', 'total_cholesterol', measured(input.total_cholesterol, 'unit.mmol')],
@@ -63,6 +70,7 @@ const INPUT_LABELS: Record<keyof AssessmentInput, TranslationKey> = {
   smoking_status: 'input.smoking_status',
   physical_activity_150min: 'input.physical_activity',
   diagnosed_hypertension: 'input.hypertension',
+  diagnosed_diabetes: 'input.diabetes',
   family_history: 'input.family_history',
 }
 

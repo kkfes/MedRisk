@@ -24,6 +24,7 @@ import { describeInput, inputLabels } from '../risk/describeInput'
 import {
   RISK_TARGETS,
   largestContribution,
+  raisedTargets,
   riskTargetTitle,
   shareOfLargest,
   sortFactorsByContribution,
@@ -34,7 +35,7 @@ import { usePageTitle } from './usePageTitle'
 /**
  * The risk report (FR-03, FR-04, NFR-06).
  *
- * The screen shows, for **both** risks: the numeric value, the category with its
+ * The screen shows, for **every** risk: the numeric value, the category with its
  * symbol and text label, the plain-language summary of the API and the
  * disclaimer. Below that, the factors are listed with their direction and their
  * magnitude, sorted by the size of their contribution.
@@ -110,6 +111,7 @@ export function ReportPage() {
 
       <section aria-labelledby="risk-title">
         <h2 className="visually-hidden" id="risk-title">{t('report.risk_title')}</h2>
+        <Overview risks={result.risks} />
         <div className="risk-grid">
           {result.risks.map((risk) => (
             <RiskBlock key={risk.target} risk={risk} />
@@ -204,6 +206,27 @@ export function ReportPage() {
         {t('report.model_version')}: {result.model_version}
       </p>
     </>
+  )
+}
+
+/** The whole report in one sentence. It is not a total: the risks cannot be added up. */
+function Overview({ risks }: { risks: RiskEstimate[] }) {
+  const raised = raisedTargets(risks)
+  const total = risks.length
+  return (
+    <div className="card overview">
+      <h3>{t('report.overview_title')}</h3>
+      <p>
+        {raised.length > 0
+          ? t('report.overview_raised', {
+              count: raised.length,
+              total,
+              list: raised.map((target) => t(`risk_short.${target}`).toLowerCase()).join(', '),
+            })
+          : t('report.overview_none', { total })}
+      </p>
+      <p className="sheet__note">{t('report.overview_note')}</p>
+    </div>
   )
 }
 
