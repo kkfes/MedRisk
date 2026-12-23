@@ -73,7 +73,7 @@ The *approved diploma topic* concerns disease risk assessment broadly. The initi
 
 ### 5.2 Explicit limitations of the reviewed evidence
 
-- The original Framingham-type scores estimate future incidents over a defined horizon; Cleveland's disease-presence label is not an equivalent target. This issue must be resolved jointly with the team lead and supervisor because FR-02 in the existing requirements still promises a ten-year CVD probability.
+- The original Framingham-type scores estimate future incidents over a defined horizon; Cleveland's disease-presence label is not an equivalent target. This issue must be resolved jointly with the team lead and supervisor because FR-02 originally promised a ten-year CVD probability. The team removed the horizon from FR-02 on 23 December 2026; the supervisor has not confirmed this yet.
 - The original Pima research and the commonly distributed benchmark require an explicit provenance and label-definition check before interpreting probabilities as a prognosis for the intended adult population.
 - Dermatology and ophthalmology AI papers illustrate ML study design, but are not cardiometabolic risk validation.
 - The SHAP layer explains the statistical model, not underlying clinical causality.

@@ -29,6 +29,29 @@ def sensitivity_specificity(
     return tp / (tp + fn), tn / (tn + fp)
 
 
+def resample(target: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Row numbers of one stratified bootstrap draw."""
+    groups = (np.flatnonzero(target == 1), np.flatnonzero(target == 0))
+    return np.concatenate([rng.choice(group, len(group)) for group in groups])
+
+
+def paired_auc_difference(
+    target: np.ndarray, candidate: np.ndarray, baseline: np.ndarray, repetitions: int = 1000
+) -> tuple[float, tuple[float, float]]:
+    """AUC(candidate) - AUC(baseline) on the same rows, with its 95 % bootstrap interval."""
+    rng = np.random.default_rng(SEED)
+    draws = []
+    for _ in range(repetitions):
+        rows = resample(target, rng)
+        draws.append(
+            roc_auc_score(target[rows], candidate[rows])
+            - roc_auc_score(target[rows], baseline[rows])
+        )
+    low, high = np.percentile(draws, [2.5, 97.5])
+    difference = roc_auc_score(target, candidate) - roc_auc_score(target, baseline)
+    return float(difference), (float(low), float(high))
+
+
 def evaluate(
     target: np.ndarray,
     probability: np.ndarray,
@@ -38,12 +61,9 @@ def evaluate(
 ) -> dict:
     """All metrics of one test set. `prevalence` is the event share of the training data."""
     rng = np.random.default_rng(SEED)
-    positives, negatives = np.flatnonzero(target == 1), np.flatnonzero(target == 0)
     draws = []
     for _ in range(repetitions):
-        index = np.concatenate(
-            [rng.choice(positives, len(positives)), rng.choice(negatives, len(negatives))]
-        )
+        index = resample(target, rng)
         y, p = target[index], probability[index]
         draws.append(
             (roc_auc_score(y, p), brier_score_loss(y, p), *sensitivity_specificity(y, p, threshold))

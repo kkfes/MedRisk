@@ -7,15 +7,15 @@ def test_health_reports_database_and_model(client):
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "model_version": "0.1.0-baseline"}
+    assert response.json() == {"status": "ok", "model_version": "0.2.0"}
 
 
 def test_current_model_shows_the_measured_metrics(client):
     body = client.get("/api/v1/models/current").json()
     models = json.loads(DEFAULT_MODEL_PATH.read_text())["models"]
 
-    assert body["version"] == "0.1.0-baseline"
-    assert len(body["datasets"]) == 2
+    assert body["version"] == "0.2.0"
+    assert body["datasets"] == ["NHANES 2011 to March 2020"]
     assert body["metrics"]["cvd_auc"] == models["cvd"]["metrics"]["roc_auc"]
     assert body["metrics"]["t2d_brier"] == models["t2d"]["metrics"]["brier"]
 

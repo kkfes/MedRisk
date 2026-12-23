@@ -151,7 +151,7 @@ device/browser choice of P2 and P4, which is recorded.
 ### 5.1 The story given to the participant
 
 > "Imagine it is a weekday evening. You have seen an advertisement for a free web tool
-> that estimates your risk of heart disease and type 2 diabetes over the next 10 years.
+> that estimates your risk of heart disease and type 2 diabetes.
 > You are curious, but you are not ill. You have roughly half an hour. You will be asked
 > to answer some questions — you may use **made-up** values, that is completely fine. At
 > the end you will see a result and we will ask you a few questions about how it felt.
@@ -553,8 +553,8 @@ in the document unchanged.
 **Opening (read verbatim):**
 
 > "Hello, thank you for coming. My name is Sara and I am studying software engineering.
-> I am working on a web tool that estimates the risk of heart disease and type 2 diabetes
-> over the next ten years. Before we start I want to explain what will happen. I will ask
+> I am working on a web tool that estimates the risk of heart disease and type 2 diabetes.
+> Before we start I want to explain what will happen. I will ask
 > you to fill in a questionnaire and look at the result. **Please use invented values** —
 > made-up numbers are perfect. The session takes about half an hour. I will not help you
 > with the interface, on purpose: I want to know how it works when nobody is guiding
@@ -620,7 +620,7 @@ again verbatim and moves on.*
 → correct: "no, it only estimates a risk". Wrong: "yes".
 
 **Q2.** "In your own words, what does the number 14 % on the screen mean?"
-→ correct: the probability / chance of developing the disease within 10 years, based on
+→ correct: an estimate of the risk of the disease, without a time period, based on
 the entered data. Wrong: "the chance that I am ill now", "14 % of people like me are ill".
 
 **Q3.** "What would you do with this result?"

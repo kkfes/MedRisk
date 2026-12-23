@@ -56,6 +56,7 @@ class FactorContribution(BaseModel):
     name: str
     direction: Literal["increases", "decreases"]
     contribution: float = Field(ge=0, description="Absolute SHAP value in log-odds.")
+    detail: str = Field(description="Why the factor counts, compared with the study average.")
 
 
 class AssessmentResult(BaseModel):

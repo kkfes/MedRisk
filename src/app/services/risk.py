@@ -2,6 +2,7 @@
 
 import math
 from bisect import bisect_right
+from collections import defaultdict
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -22,17 +23,38 @@ CATEGORIES = ("low", "moderate", "high", "very_high")
 FACTOR_NAMES = {
     "age": "Age",
     "sex_male": "Sex",
-    "systolic_bp": "Systolic blood pressure",
-    "total_cholesterol": "Total cholesterol",
     "bmi": "Body mass index",
+    "systolic_bp": "Systolic blood pressure",
+    "hdl_cholesterol": "HDL cholesterol",
+    "hypertension": "Diagnosed high blood pressure",
+    "smoking_current": "Smoking",
+    "smoking_former": "Smoking",
+    "family_history": "Family history",
+    "active": "Physical activity",
+}
+# Unit and decimal places of the measured features. The others are yes/no answers.
+UNITS = {
+    "age": ("years", 0),
+    "bmi": ("kg/m²", 1),
+    "systolic_bp": ("mmHg", 0),
+    "hdl_cholesterol": ("mmol/L", 1),
 }
 # Model feature -> questionnaire answers it is made of.
 INPUTS_OF = {
     "age": ("age",),
     "sex_male": ("sex",),
-    "systolic_bp": ("systolic_bp",),
-    "total_cholesterol": ("total_cholesterol",),
     "bmi": ("height_cm", "weight_kg"),
+    "systolic_bp": ("systolic_bp",),
+    "hdl_cholesterol": ("hdl_cholesterol",),
+    "hypertension": ("diagnosed_hypertension",),
+    "smoking_current": ("smoking_status",),
+    "smoking_former": ("smoking_status",),
+    "family_history": ("family_history",),
+    "active": ("physical_activity_150min",),
+}
+DISEASES = {
+    "cvd": "a cardiovascular disease (heart disease or stroke)",
+    "t2d": "diabetes, diagnosed or not",
 }
 POSITION = (
     "in the lowest quarter",
@@ -40,58 +62,90 @@ POSITION = (
     "in the second highest quarter",
     "in the highest quarter",
 )
-SUMMARIES = {
-    "cvd": (
-        "The model gives {percent} % for heart disease being present. This is {position} of the "
-        "study participants. All of them had already been referred for a heart examination, so "
-        "the number is higher than it would be for the general population."
-    ),
-    "t2d": (
-        "The model gives {percent} % for type 2 diabetes. This is {position} of the study "
-        "participants. They belong to a group in which diabetes is unusually common, so the "
-        "number is higher than it would be for the general population."
-    ),
-}
+SUMMARY = (
+    "Among adults with similar answers in a large health survey in the USA, about {percent} "
+    "already had {disease}. This estimate is {position} of all participants. It does not say "
+    "what will happen in the future."
+)
+OLDEST_RECORDED_AGE = 80  # the survey stores every higher age as 80
 DIABETES_RANGE_GLUCOSE = 7.0  # mmol/L, WHO fasting plasma glucose criterion
 
 
 def model_values(answers: AssessmentInput) -> dict[str, float | None]:
     return {
-        "age": answers.age,
+        "age": min(answers.age, OLDEST_RECORDED_AGE),
         "sex_male": float(answers.sex == "male"),
-        "systolic_bp": answers.systolic_bp,
-        "total_cholesterol": answers.total_cholesterol,
         "bmi": answers.weight_kg / (answers.height_cm / 100) ** 2,
+        "systolic_bp": answers.systolic_bp,
+        "hdl_cholesterol": answers.hdl_cholesterol,
+        "hypertension": float(answers.diagnosed_hypertension == "yes"),
+        "smoking_current": float(answers.smoking_status == "yes"),
+        "smoking_former": float(answers.smoking_status == "former"),
+        "family_history": float(answers.family_history == "yes"),
+        "active": float(answers.physical_activity_150min == "yes"),
     }
 
 
+def percent_text(probability: float) -> str:
+    return "less than 1 %" if probability < 0.01 else f"{round(probability * 100)} %"
+
+
 def warnings_for(
-    target: Target,
-    model: LogisticModel,
-    answers: AssessmentInput,
-    values: dict[str, float | None],
+    target: Target, model: LogisticModel, answers: AssessmentInput, values: dict[str, float | None]
 ) -> list[str]:
     warnings = []
     for feature in model.features:
         value = values[feature.name]
         if value is not None and not feature.min <= value <= feature.max:
+            _, digits = UNITS[feature.name]
             warnings.append(
                 f"{FACTOR_NAMES[feature.name]} is outside the range of the study data "
-                f"({feature.min:.0f} to {feature.max:.0f}), so the estimate is less reliable."
+                f"({feature.min:.{digits}f} to {feature.max:.{digits}f}), "
+                "so the estimate is less reliable."
             )
-    if target == "t2d":
-        if answers.sex == "male":
-            warnings.append(
-                "The diabetes model was trained on data of women only. "
-                "For men the estimate is less reliable."
-            )
-        glucose = answers.fasting_glucose
-        if glucose is not None and glucose >= DIABETES_RANGE_GLUCOSE:
-            warnings.append(
-                "The model does not use your fasting glucose. A value of 7.0 mmol/L or more "
-                "should be checked by a doctor, whatever this estimate says."
-            )
+    glucose = answers.fasting_glucose
+    if target == "t2d" and glucose is not None and glucose >= DIABETES_RANGE_GLUCOSE:
+        warnings.append(
+            "The model does not use your fasting glucose. A value of 7.0 mmol/L or more "
+            "should be checked by a doctor, whatever this estimate says."
+        )
     return warnings
+
+
+def factors_for(
+    target: Target,
+    model: LogisticModel,
+    values: dict[str, float | None],
+    contributions: dict[str, float],
+) -> list[FactorContribution]:
+    """One factor per question the person answered; its features are added up."""
+    totals: dict[str, float] = defaultdict(float)
+    details = {}
+    for feature in model.features:
+        value, name = values[feature.name], FACTOR_NAMES[feature.name]
+        if value is None:
+            continue
+        totals[name] += contributions[feature.name]
+        if feature.name in UNITS:
+            unit, digits = UNITS[feature.name]
+            details[name] = (
+                f"Your value is {value:.{digits}f} {unit}, "
+                f"the survey average is {feature.mean:.{digits}f} {unit}."
+            )
+    return [
+        FactorContribution(
+            target=target,
+            name=name,
+            direction="increases" if total > 0 else "decreases",
+            contribution=round(abs(total), 4),
+            detail=details.get(
+                name,
+                "In the survey, people with this answer had the disease "
+                f"{'more' if total > 0 else 'less'} often.",
+            ),
+        )
+        for name, total in totals.items()
+    ]
 
 
 def assess(answers: AssessmentInput, bundle: ModelBundle) -> AssessmentResult:
@@ -106,23 +160,16 @@ def assess(answers: AssessmentInput, bundle: ModelBundle) -> AssessmentResult:
                 target=target,
                 probability=round(probability, 4),
                 category=CATEGORIES[level],
-                summary=SUMMARIES[target].format(
-                    percent=round(probability * 100), position=POSITION[level]
+                summary=SUMMARY.format(
+                    percent=percent_text(probability),
+                    disease=DISEASES[target],
+                    position=POSITION[level],
                 ),
                 horizon_years=None,
                 warnings=warnings_for(target, model, answers, values),
             )
         )
-        factors += [
-            FactorContribution(
-                target=target,
-                name=FACTOR_NAMES[name],
-                direction="increases" if contribution > 0 else "decreases",
-                contribution=round(abs(contribution), 4),
-            )
-            for name, contribution in contributions.items()
-            if values[name] is not None
-        ]
+        factors += factors_for(target, model, values, contributions)
 
     used_features = {feature.name for model in bundle.models.values() for feature in model.features}
     used_inputs = {name for feature in used_features for name in INPUTS_OF[feature]}

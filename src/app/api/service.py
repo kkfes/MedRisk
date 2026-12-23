@@ -22,6 +22,6 @@ def current_model(bundle: BundleDep) -> ModelInfo:
     return ModelInfo(
         version=bundle.version,
         trained_at=bundle.trained_at,
-        datasets=[model.dataset for model in bundle.models.values()],
+        datasets=sorted({model.dataset for model in bundle.models.values()}),
         metrics=metrics,
     )

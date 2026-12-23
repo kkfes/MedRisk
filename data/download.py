@@ -7,6 +7,7 @@ a file with another content is rejected.
 """
 
 import hashlib
+import json
 import sys
 import urllib.request
 from collections.abc import Callable
@@ -49,6 +50,29 @@ SOURCES = {
     ),
 }
 
+# NHANES: file name -> first year of the cycle, which is part of the address.
+NHANES_YEARS = {"G": 2011, "H": 2013, "I": 2015, "P": 2017}
+NHANES_CHECKSUMS = json.loads((Path(__file__).parent / "nhanes_checksums.json").read_text())
+
+
+def nhanes_source(filename: str) -> Source:
+    cycle = "P" if filename.startswith("P_") else filename[-5]
+    return Source(
+        filename=f"nhanes/{filename}",
+        urls=(
+            "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/"
+            f"{NHANES_YEARS[cycle]}/DataFiles/{filename}",
+        ),
+        sha256=NHANES_CHECKSUMS[filename],
+    )
+
+
+def fetch_nhanes(directory: Path = RAW_DIR) -> Path:
+    """Download all survey files, about 100 MB, and return their directory."""
+    for filename in NHANES_CHECKSUMS:
+        fetch(nhanes_source(filename), directory)
+    return directory / "nhanes"
+
 
 def read_url(url: str) -> bytes:
     with urllib.request.urlopen(url, timeout=30) as response:
@@ -75,7 +99,7 @@ def fetch(
             checksum_failed = True
             problems.append(f"{url}: the content differs from the pinned version")
             continue
-        directory.mkdir(parents=True, exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
         return path
 
@@ -86,6 +110,7 @@ def fetch(
 def main() -> int:
     for name, source in SOURCES.items():
         print(f"{name}: {fetch(source)}")
+    print(f"nhanes: {fetch_nhanes()}")
     return 0
 
 

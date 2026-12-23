@@ -57,10 +57,13 @@ Note the `«include»`-style dependency: *view risk report* always follows *calc
 
 *Source: [er-diagram.mmd](diagrams/er-diagram.mmd)*
 
-Key decisions: `assessment` stores the questionnaire snapshot (auditability), `risk_result`
-stores probability + category + the model version that produced it (NFR-08), and
-`factor_contribution` stores per-factor SHAP values (FR-04). Guests are supported by
-storing an anonymous `session_id` instead of `user_id`.
+Key decisions: `assessments` stores the questionnaire snapshot (auditability), `risk_results`
+stores probability, category and the model version that produced it (NFR-08), and
+`factor_contributions` stores per-factor SHAP values (FR-04).
+
+Changes against the draft of pre-defense 0: guest assessments are not stored at all, which is the
+simplest way to meet NFR-04, so there is no `session_id`. The account and the user are one table.
+The separate `answer` table was dropped because the snapshot already holds every answer.
 
 ## 5. Key interaction sequence (assessment flow)
 

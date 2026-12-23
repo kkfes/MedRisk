@@ -116,5 +116,6 @@ class FactorRow(Base):
     name: Mapped[str] = mapped_column(String(100))
     direction: Mapped[str] = mapped_column(String(10))
     contribution: Mapped[float]
+    detail: Mapped[str] = mapped_column(String(200), server_default="")
     # Position in the whole report, over both targets.
     rank: Mapped[int]

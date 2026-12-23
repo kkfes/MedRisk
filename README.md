@@ -38,8 +38,8 @@ plain-language explanations and an accessible web interface.
 ## Expected outcomes
 
 1. A reproducible data pipeline over public medical datasets (UCI Cleveland Heart Disease,
-   Pima Indians Diabetes, Framingham/NHANES-derived data) with a documented data-quality report.
-2. Predictive models for 10-year cardiovascular risk and type 2 diabetes risk that
+   Pima Indians Diabetes, NHANES) with a documented data-quality report.
+2. Predictive models for cardiovascular risk and type 2 diabetes risk (no time horizon) that
    **beat or match clinical baselines** (logistic regression and a Framingham-style score)
    on a held-out test set (target: ROC-AUC ≥ 0.78, acceptable calibration, Brier score reported).
 3. A REST API (FastAPI) with persisted assessment history.
@@ -66,9 +66,9 @@ REST API, responsive web app, plain-language explanations, privacy by design, ev
 clinical validation/trial, LLM chatbot (evaluated separately as an optional module),
 regulatory certification (e.g. FDA/CE marking as a medical device).
 
-**Status (24 October — pre-defense 0):** analysis, design and planning stage.
-Proposal, reviews, comparisons, requirements, architecture diagrams, prototype mockups and
-verification plan are complete. Runnable code is not expected at this stage.
+**Status (23 December 2026):** the data pipeline, the baseline models, the REST API with accounts
+and history, and the Docker setup work. Both served models reach the accuracy target on held-out
+NHANES data, see the [evaluation report](docs/evaluation/evaluation-report.md).
 
 > **Important:** everything in this repository at this stage is a **preliminary variant**.
 > The UI in `prototype/` is an **early design sketch, not the final design**, and the
@@ -124,6 +124,7 @@ verification plan are complete. Runnable code is not expected at this stage.
 | Design system & style guide | [docs/design/design-system.md](docs/design/design-system.md) · [frontend/styleguide/index.html](frontend/styleguide/index.html) |
 | Architecture & diagrams | [docs/architecture/architecture-description.md](docs/architecture/architecture-description.md) |
 | Verification & evaluation plan | [docs/verification/verification-and-evaluation-plan.md](docs/verification/verification-and-evaluation-plan.md) |
+| Data quality · model card · evaluation | [data](docs/ml/data-quality-report.md) · [model card](docs/ml/model-card.md) · [evaluation](docs/evaluation/evaluation-report.md) |
 | Project management, risks | [docs/management/project-management.md](docs/management/project-management.md) |
 | YouTrack task backlog | [docs/management/youtrack-backlog.md](docs/management/youtrack-backlog.md) |
 | Supervisor feedback log | [docs/supervisor/feedback-log.md](docs/supervisor/feedback-log.md) |
@@ -146,20 +147,26 @@ The calculations in the mockup are illustrative only.
 
 ## Setup, run and test
 
-Runnable application code is planned from milestone M1 (see
-[project management](docs/management/project-management.md)). After M1 this section will
-contain setup, run and test instructions. The current build/test commands will be:
+**The whole system in Docker:**
 
 ```bash
-cp .env.example .env          # fill in real values locally; never commit .env
-
-# backend (planned)
-cd src && pip install -r requirements.txt && uvicorn app.main:app --reload
-pytest                        # unit + API tests
-
-# frontend (planned)
-cd frontend && npm install && npm run dev && npm run test
+cp .env.example .env     # set POSTGRES_PASSWORD and JWT_SECRET
+docker compose up --build
 ```
+
+Site: http://localhost:8080 · API documentation: http://127.0.0.1:8000/docs
+
+**For development** (Python 3.11 or newer, Node.js 20.19 or newer):
+
+```bash
+pip install -r requirements-dev.txt
+pytest                   # server and ML tests
+cd src && alembic upgrade head && uvicorn app.main:create_app --factory --reload
+
+cd frontend && npm install && npm run dev
+```
+
+More: [server](src/README.md) · [ML pipeline](ml/README.md) · [tests](tests/README.md)
 
 ## Task tracking
 

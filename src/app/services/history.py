@@ -62,6 +62,7 @@ def save(session: Session, user: User, result: AssessmentResult, bundle: ModelBu
                             name=factor.name,
                             direction=factor.direction,
                             contribution=factor.contribution,
+                            detail=factor.detail,
                             rank=rank,
                         )
                         for rank, factor in enumerate(result.factors, start=1)
@@ -127,6 +128,7 @@ def to_result(row: Assessment) -> AssessmentResult:
                 name=factor.name,
                 direction=factor.direction,
                 contribution=factor.contribution,
+                detail=factor.detail,
             )
             for factor, target in factors
         ],
