@@ -1,0 +1,358 @@
+/* ============================================================================
+ * MedRisk — start page
+ * ----------------------------------------------------------------------------
+ * The story of the start page: the cells of src/scene form the heart, then one
+ * organ after the other and at the end the circles of the report. `.is-live`
+ * means that the cells move; without it still pictures stand in the same places.
+ *
+ * Layers inside .story: tint 0, large word 1, cells 2, the word as glass and text 3.
+ * ========================================================================== */
+
+.story {
+  --story-gutter: max(var(--layout-gutter), calc((100vw - var(--layout-content-max-width)) / 2));
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  width: 100vw;
+  margin: calc(-1 * var(--space-12)) calc(50% - 50vw) 0;
+}
+
+/* A transform would tie the fixed layers to the page instead of the window. */
+.site-main > .story { animation: none; }
+
+.story__tint,
+.story__cells {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.story__tint { z-index: 0; opacity: 0; }
+.story__cells { z-index: 2; }
+
+.story__picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------------------------- opening */
+.opening {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--layout-header-height) - var(--space-3));
+  padding: var(--space-6) var(--story-gutter) var(--space-10);
+}
+
+.opening__text {
+  position: relative;
+  z-index: 3;
+  max-width: 46rem;
+}
+
+.opening__title {
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+
+.opening__lead {
+  max-width: 34rem;
+  font-size: var(--font-size-lg);
+}
+
+.opening__organ {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 53vw;
+  width: 45vw;
+  max-width: 860px;
+  margin: auto 0;
+  aspect-ratio: 1;
+  max-height: 100%;
+}
+
+/* Whoever is disturbed by the movement can stop it (WCAG 2.2.2). */
+.opening__motion {
+  position: absolute;
+  right: var(--story-gutter);
+  bottom: var(--space-12);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.opening__motion:hover { color: var(--color-text-heading); }
+.opening__motion svg { width: 18px; height: 18px; }
+
+/* -------------------------------------------------------------- statement */
+.statement {
+  position: relative;
+  height: 170svh;
+}
+
+.statement__screen {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  height: 100svh;
+  padding: 0 var(--layout-gutter);
+  text-align: center;
+}
+
+.statement__cells {
+  position: absolute;
+  inset: 0;
+}
+
+.statement__screen h2 {
+  max-width: 16ch;
+  margin: 0 auto var(--space-6);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.statement__screen p {
+  max-width: 36rem;
+  margin: 0 auto;
+  font-size: var(--font-size-lg);
+}
+
+/* ----------------------------------------------------------------- organs */
+.organs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organ {
+  display: grid;
+  grid-template-rows: 100svh;
+  height: 200svh;
+}
+
+/* One layer behind the cells and one in front of them, on the same place. */
+.organ__back,
+.organ__front {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 1;
+  height: 100svh;
+}
+
+.organ__back { z-index: 1; }
+.organ__front { z-index: 3; pointer-events: none; }
+.organ__text { pointer-events: auto; }
+
+/* The word stands behind the cells, and a glass copy in front keeps it readable. */
+.organ__word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  max-width: none;
+  margin: 0;
+  color: var(--color-surface);
+  /* The number of letters decides how large the word can be. */
+  font-size: min(calc(150vw / var(--letters)), 62svh);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.organ__word--glass {
+  opacity: 0.24;
+}
+
+.organ__cells {
+  position: absolute;
+  inset: calc(var(--layout-header-height) + var(--space-8)) 0 5svh;
+}
+
+.organ__text {
+  position: absolute;
+  bottom: 9svh;
+  left: var(--story-gutter);
+  width: 21rem;
+}
+
+.organ:nth-child(even) .organ__text { right: var(--story-gutter); left: auto; }
+
+.organ__text h3 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.organ__text p {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+/* ----------------------------------------------------------------- report */
+.outcome {
+  position: relative;
+  z-index: 3;
+  padding: 22svh var(--story-gutter) var(--space-12);
+}
+
+.outcome h2 {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.outcome__risks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: var(--space-12) 0;
+}
+
+.outcome__risk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.outcome__risk .ring { width: min(100%, 250px); margin-bottom: var(--space-5); }
+.outcome__risk .risk-value { font-size: var(--font-size-2xl); }
+.outcome__risk .ring__icon { width: 34px; height: 34px; }
+
+/* The cells draw the circles; the numbers stay text of the page. */
+.story.is-live .ring > svg { visibility: hidden; }
+
+.outcome__risk h3 {
+  flex: 1;
+  margin-bottom: var(--space-2);
+}
+
+.outcome__factors {
+  max-width: 36rem;
+  margin-bottom: var(--space-8);
+}
+
+.outcome .sheet__note { margin: 0; font-size: var(--font-size-base); }
+
+/* ------------------------------------------------------------ still story */
+.story:not(.is-live) .statement,
+.story:not(.is-live) .organ { height: auto; }
+
+.story:not(.is-live) .statement__screen {
+  position: relative;
+  height: auto;
+  padding-block: var(--space-16);
+}
+
+.story:not(.is-live) .organ__back,
+.story:not(.is-live) .organ__front { position: relative; }
+.story:not(.is-live) .outcome { padding-top: var(--space-16); }
+
+.story:not(.is-live) .organ--cvd { background: var(--color-heart-tint); }
+.story:not(.is-live) .organ--t2d { background: var(--color-sugar-tint); }
+.story:not(.is-live) .organ--ckd { background: var(--color-kidney-tint); }
+.story:not(.is-live) .organ--fld { background: var(--color-liver-tint); }
+
+/* ------------------------------------------------------- narrower windows */
+@media (max-width: 960px) {
+  .opening {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0;
+    padding-bottom: calc(var(--layout-tab-bar-height) + var(--space-4));
+  }
+
+  .opening__organ {
+    position: relative;
+    left: auto;
+    order: -1;
+    flex: 1 1 0;
+    width: 100%;
+    max-width: none;
+    min-height: 34svh;
+    margin: var(--space-4) 0;
+    aspect-ratio: auto;
+  }
+
+  .opening__lead { font-size: var(--font-size-base); }
+
+  .opening__motion {
+    position: static;
+    align-self: center;
+    margin-top: var(--space-2);
+  }
+
+  /* On a narrow screen the word looks out from above the organ. */
+  .organ__word {
+    inset: 7svh 0 auto;
+    font-size: calc(152vw / var(--letters));
+  }
+
+  .organ__word--glass { display: none; }
+  .organ__cells { inset: 17svh 4vw 37svh; }
+
+  .organ__text,
+  .organ:nth-child(even) .organ__text {
+    top: 65svh;
+    right: var(--story-gutter);
+    bottom: auto;
+    left: var(--story-gutter);
+    width: auto;
+    max-width: 34rem;
+  }
+
+  .outcome__risks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-3); }
+
+  .outcome__risk .risk-badge {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 760px) {
+  .story { margin-top: calc(-1 * var(--space-6)); }
+  .opening .btn,
+  .outcome .btn { width: 100%; }
+  .opening .actions { margin-block: var(--space-4) 0; }
+  .outcome__risk .risk-value { font-size: 1.6rem; }
+  .outcome__risk .ring__icon { width: 26px; height: 26px; }
+}
+
+@media print {
+  .story__tint,
+  .story__cells,
+  .opening__motion { display: none; }
+
+  .story.is-live .ring > svg { visibility: visible; }
+
+  .statement,
+  .organ,
+  .statement__screen { height: auto; }
+}

@@ -21,7 +21,7 @@ describe('the application shell', () => {
   it('shows the start page with the heading of the application', () => {
     renderApp()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Estimate your risk of disease from your health data',
+      'Estimate your risk of disease',
     )
   })
 
@@ -82,10 +82,10 @@ describe('the application shell', () => {
 
   it('offers the questionnaire and an account as the next steps', () => {
     renderApp()
-    expect(screen.getByRole('link', { name: 'Start the assessment' })).toHaveAttribute(
-      'href',
-      '/assessment',
-    )
+    // On the first screen and again under the example report.
+    const links = screen.getAllByRole('link', { name: 'Start the assessment' })
+    expect(links).toHaveLength(2)
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/assessment'))
     const hero = screen.getByRole('main')
     expect(within(hero).getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',

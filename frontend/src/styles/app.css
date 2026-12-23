@@ -323,66 +323,11 @@ body {
 
 .empty p { margin: 0 auto var(--space-4); }
 
-/* ------------------------------------------------- diseases on the start page */
-.diseases {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-5);
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.diseases p { margin: 0; color: var(--color-text-muted); }
-
 /* ----------------------------------------------------------- start page */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: var(--space-12);
-  align-items: center;
-  padding: var(--space-6) 0 var(--space-10);
-}
-
-.hero__title {
-  margin-bottom: var(--space-5);
-  font-size: var(--font-size-3xl);
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-}
-
-.hero__lead { font-size: var(--font-size-lg); }
-
-.sheet h2 { margin-bottom: var(--space-1); }
-
 .sheet__note {
   margin-bottom: var(--space-5);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-.sheet__risks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
-}
-
-.sheet__risk {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.sheet__risk .ring { width: min(100%, 128px); margin-bottom: var(--space-3); }
-
-.sheet__risk .risk-value { font-size: 1.5rem; }
-
-.sheet__risk h3 {
-  flex: 1;
-  margin-bottom: var(--space-2);
-  font-size: var(--font-size-base);
 }
 
 .sheet__factors {
@@ -1196,7 +1141,6 @@ body {
 }
 
 @media (max-width: 960px) {
-  .hero,
   .labs-teaser { grid-template-columns: minmax(0, 1fr); }
 
   /* A blurred header would hold the fixed tab bar inside itself. */
@@ -1240,17 +1184,6 @@ body {
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
-  }
-
-  .hero { gap: var(--space-8); padding-top: 0; }
-  .hero .btn { width: 100%; }
-  .sheet__risks { gap: var(--space-4) var(--space-2); }
-
-  .sheet__risk .risk-badge {
-    max-width: 100%;
-    padding-inline: var(--space-2);
-    font-size: var(--font-size-xs);
-    white-space: normal;
   }
 
   .labs-teaser { gap: var(--space-8); }

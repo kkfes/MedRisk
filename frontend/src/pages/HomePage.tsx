@@ -6,27 +6,34 @@ import {
   FlaskConical,
   Gauge,
   HeartHandshake,
+  Pause,
   PillBottle,
+  Play,
   Scale,
   Stethoscope,
   TrendingDown,
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
+import cvdPicture from '../assets/organs/cvd.webp'
+import ckdPicture from '../assets/organs/ckd.webp'
+import fldPicture from '../assets/organs/fld.webp'
+import t2dPicture from '../assets/organs/t2d.webp'
 import { useApi } from '../api/ApiContext'
-import type { AssessmentSummary, ModelInfo, RiskCategory, RiskTarget } from '../api/types'
+import type { AssessmentSummary, ModelInfo, RiskTarget } from '../api/types'
 import { useSession } from '../auth/SessionContext'
 import { RangeBar } from '../components/RangeBar'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
-import { TARGET_ICONS } from '../components/icons'
 import { useInView } from '../components/useInView'
 import { formatNumber, t, type TranslationKey } from '../i18n'
 import { metricName, serverText, unitText } from '../i18n/serverText'
 import type { LabTestId, Range } from '../labs/tests'
 import { RISK_TARGETS, riskTargetTitle } from '../risk/format'
 import { formatDate } from '../risk/trend'
+import { CellScene } from '../scene/CellScene'
+import { useSceneSupport } from '../scene/useSceneSupport'
 import { usePageTitle } from './usePageTitle'
 
 const STEPS: Array<{ icon: LucideIcon; title: TranslationKey; text: TranslationKey }> = [
@@ -41,6 +48,14 @@ const LIMITS: Array<{ icon: LucideIcon; text: TranslationKey }> = [
   { icon: HeartHandshake, text: 'home.cannot_help' },
 ]
 
+/** The still pictures of the organs, taken from the moving cells. */
+const ORGAN_PICTURES: Record<RiskTarget, string> = {
+  cvd: cvdPicture,
+  t2d: t2dPicture,
+  ckd: ckdPicture,
+  fld: fldPicture,
+}
+
 /** Made-up results next to the link to the lab page. */
 const LAB_EXAMPLES: Array<{ id: LabTestId; value: number; unit: string; range: Range }> = [
   { id: 'glucose', value: 5.1, unit: 'mmol/L', range: { low: 3.9, high: 5.5 } },
@@ -52,46 +67,11 @@ const LAB_EXAMPLES: Array<{ id: LabTestId; value: number; unit: string; range: R
  * cannot do and the way into the questionnaire. It never promises a diagnosis.
  */
 export function HomePage() {
-  const { session } = useSession()
   usePageTitle(t('nav.home'))
 
   return (
     <>
-      <div className="hero">
-        <div>
-          <h1 className="hero__title">{t('home.title')}</h1>
-          <p className="hero__lead">{t('home.intro')}</p>
-          <p className="actions">
-            <Link className="btn btn--large" to="/assessment">
-              {t('home.start')}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-            <Link className="btn btn--large btn--secondary" to={session ? '/history' : '/register'}>
-              {t(session ? 'home.history' : 'auth.register_title')}
-            </Link>
-          </p>
-        </div>
-        {session ? <LatestResult key={session.user.id} /> : <ExampleReport />}
-      </div>
-
-      <section className="section" aria-labelledby="diseases-title">
-        <h2 id="diseases-title">{t('home.diseases_title')}</h2>
-        <p>{t('home.diseases_intro')}</p>
-        <ul className="diseases">
-          {RISK_TARGETS.map((target) => {
-            const Icon = TARGET_ICONS[target]
-            return (
-              <li className="card" key={target}>
-                <span className={`icon-tile icon-tile--${target}`} aria-hidden="true">
-                  <Icon />
-                </span>
-                <h3>{riskTargetTitle(target)}</h3>
-                <p>{t(`home.disease_${target}`)}</p>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+      <Story />
 
       <Steps />
 
@@ -144,6 +124,93 @@ export function HomePage() {
   )
 }
 
+/**
+ * The first part of the page. The cells of `src/scene` take the shape of the
+ * element with `data-cells` that is on the screen; a picture stands there
+ * when the device or the reader does not want them to move.
+ */
+function Story() {
+  const { session } = useSession()
+  const root = useRef<HTMLDivElement>(null)
+  const { possible, live, toggle, fail } = useSceneSupport()
+
+  return (
+    <div className={`story${live ? ' is-live' : ''}`} ref={root}>
+      {live ? <CellScene root={root} onFail={fail} /> : null}
+
+      <div className="opening" data-stage>
+        <div className="opening__text">
+          <h1 className="opening__title">{t('home.title')}</h1>
+          <p className="opening__lead">{t('home.intro')}</p>
+          <p className="actions">
+            <Link className="btn btn--large" to="/assessment">
+              {t('home.start')}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link className="btn btn--large btn--secondary" to={session ? '/history' : '/register'}>
+              {t(session ? 'home.history' : 'auth.register_title')}
+            </Link>
+          </p>
+        </div>
+        <div className="opening__organ" data-cells="cvd">
+          {live ? null : <OrganPicture target="cvd" />}
+        </div>
+        {possible ? (
+          <button className="opening__motion" type="button" onClick={toggle}>
+            {live ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+            {t(live ? 'home.motion_stop' : 'home.motion_start')}
+          </button>
+        ) : null}
+      </div>
+
+      <section aria-labelledby="diseases-title">
+        <div className="statement" data-stage>
+          <div className="statement__screen">
+            <div className="statement__cells" data-cells="cloud" />
+            <h2 id="diseases-title">{t('home.diseases_title')}</h2>
+            <p>{t('home.diseases_intro')}</p>
+          </div>
+        </div>
+        <ul className="organs">
+          {RISK_TARGETS.map((target) => {
+            const word = t(`home.word_${target}`)
+            const letters = { '--letters': word.length } as CSSProperties
+            return (
+              <li className={`organ organ--${target}`} key={target} data-stage>
+                <div className="organ__back">
+                  <p className="organ__word" style={letters} aria-hidden="true">
+                    {word}
+                  </p>
+                  <div className="organ__cells" data-cells={target}>
+                    {live ? null : <OrganPicture target={target} />}
+                  </div>
+                </div>
+                <div className="organ__front">
+                  <p className="organ__word organ__word--glass" style={letters} aria-hidden="true">
+                    {word}
+                  </p>
+                  <div className="organ__text">
+                    <h3>{riskTargetTitle(target)}</h3>
+                    <p>{t(`home.disease_${target}`)}</p>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      {session ? <LatestResult key={session.user.id} /> : <ExampleReport />}
+    </div>
+  )
+}
+
+function OrganPicture({ target }: { target: RiskTarget }) {
+  return (
+    <img className="story__picture" src={ORGAN_PICTURES[target]} alt="" loading="lazy" decoding="async" />
+  )
+}
+
 function Steps() {
   const [ref, seen] = useInView<HTMLOListElement>()
   return (
@@ -164,21 +231,17 @@ function Steps() {
   )
 }
 
-/** One risk inside the sheet of the hero. */
-function SheetRisk({
-  target,
-  probability,
-  category,
-}: {
-  target: RiskTarget
-  probability: number
-  category: RiskCategory
-}) {
+/** The circles of a report. The cells read the share and the colour from the attributes. */
+function OutcomeRisks({ risks }: { risks: AssessmentSummary['risks'] }) {
   return (
-    <div className="sheet__risk">
-      <RiskRing target={target} probability={probability} category={category} />
-      <h3>{t(`risk_short.${target}`)}</h3>
-      <RiskBadge category={category} />
+    <div className="outcome__risks" data-cells="rings">
+      {risks.map(({ target, probability, category }) => (
+        <div className="outcome__risk" key={target} data-share={probability} data-tone={category}>
+          <RiskRing target={target} probability={probability} category={category} />
+          <h3>{t(`risk_short.${target}`)}</h3>
+          <RiskBadge category={category} />
+        </div>
+      ))}
     </div>
   )
 }
@@ -189,20 +252,22 @@ const EXAMPLE_FACTORS: Array<{ icon: LucideIcon; name: TranslationKey; raises: b
   { icon: Scale, name: 'home.example_factor_bmi', raises: false },
 ]
 
+const EXAMPLE_RISKS: AssessmentSummary['risks'] = [
+  { target: 'cvd', probability: 0.24, category: 'high' },
+  { target: 't2d', probability: 0.08, category: 'low' },
+  { target: 'ckd', probability: 0.1, category: 'moderate' },
+  { target: 'fld', probability: 0.19, category: 'low' },
+]
+
 /** What a report looks like, with values that are marked as made up. */
 function ExampleReport() {
   return (
-    <section className="card sheet" aria-labelledby="example-title">
+    <section className="outcome" aria-labelledby="example-title">
       <h2 id="example-title">{t('home.example_title')}</h2>
       <p className="sheet__note">{t('home.example_note')}</p>
-      <div className="sheet__risks">
-        <SheetRisk target="cvd" probability={0.24} category="high" />
-        <SheetRisk target="t2d" probability={0.08} category="low" />
-        <SheetRisk target="ckd" probability={0.1} category="moderate" />
-        <SheetRisk target="fld" probability={0.19} category="low" />
-      </div>
+      <OutcomeRisks risks={EXAMPLE_RISKS} />
       <h3>{t('home.example_factors')}</h3>
-      <ul className="sheet__factors">
+      <ul className="sheet__factors outcome__factors">
         {EXAMPLE_FACTORS.map(({ icon: Icon, name, raises }) => (
           <li key={name}>
             <Icon aria-hidden="true" />
@@ -214,6 +279,10 @@ function ExampleReport() {
           </li>
         ))}
       </ul>
+      <Link className="btn btn--large" to="/assessment">
+        {t('home.start')}
+        <ArrowRight aria-hidden="true" />
+      </Link>
     </section>
   )
 }
@@ -241,7 +310,7 @@ function LatestResult() {
 
   if (latest === undefined) {
     return (
-      <div className="card sheet">
+      <div className="outcome">
         <p className="loading">{t('generic.loading')}</p>
       </div>
     )
@@ -251,17 +320,13 @@ function LatestResult() {
   }
 
   return (
-    <section className="card sheet" aria-labelledby="latest-title">
+    <section className="outcome" aria-labelledby="latest-title">
       <h2 id="latest-title">{t('home.latest_title')}</h2>
       <p className="sheet__note">{t('home.latest_date', { date: formatDate(latest.created_at) })}</p>
-      <div className="sheet__risks">
-        {latest.risks.map((risk) => (
-          <SheetRisk key={risk.target} {...risk} />
-        ))}
-      </div>
+      <OutcomeRisks risks={latest.risks} />
       {/* The disclaimer is mandatory next to every result (NFR-06). */}
-      <p className="sheet__note">{t('home.cannot_diagnosis')}</p>
-      <Link className="btn btn--secondary btn--block" to={`/report/${latest.id}`}>
+      <p>{t('home.cannot_diagnosis')}</p>
+      <Link className="btn btn--large btn--secondary" to={`/report/${latest.id}`}>
         {t('home.latest_open')}
       </Link>
     </section>

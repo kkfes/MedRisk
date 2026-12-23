@@ -53,6 +53,7 @@ same build works without CORS.
 | `npm run lint` | ESLint (flat configuration, `eslint.config.js`). |
 | `npm test` | Runs the test suite once (Vitest + Testing Library). |
 | `npm run test:watch` | Runs the tests in watch mode. |
+| `npm run organs` | Builds the organs of the start page again. |
 | `npm run api:types -- <openapi.json> -o src/api/schema.d.ts` | Generates the TypeScript types from the OpenAPI document, as soon as it is committed (DIP-18). |
 
 ## Accounts and the session (FR-05)
@@ -72,6 +73,25 @@ same build works without CORS.
 - The result of a **guest** is not stored by the service. The report receives it with
   the navigation, and the browser keeps it for this tab only.
 - The account is deleted on `/account`, with all its records (NFR-04).
+
+## The start page
+
+The first part of the start page is one scene (`src/scene`). 8000 cells form the heart, fly apart,
+and form the heart, a glucose molecule, the kidneys and the liver one after the other. At the end
+they lie down as the circles of the report. The reader moves through it by scrolling.
+
+| File | What it does |
+|---|---|
+| `scripts/build-organs.ts` | Describes every organ with formulas (signed distance functions) and spreads the cells over its surface. No 3D model of somebody else is used. `npm run organs` writes `src/assets/organs/*.bin`; run it only after a change of a shape. |
+| `src/scene/cells.ts` | The format of a cell, the cloud around the text and the circles of the report. |
+| `src/scene/renderer.ts` | Draws all cells with one call of WebGL 2, without a library. |
+| `src/scene/director.ts` | Decides which shape is shown. The page marks a place with `data-cells="cvd"`; the cells follow that box, so the layout is plain CSS (`src/styles/home.css`). |
+| `src/scene/timeline.ts` | The scroll position as "shape 2 and 40 % of the way to shape 3". |
+
+Still pictures of the organs (`src/assets/organs/*.webp`) take the place of the cells when animations are
+switched off in the system, when the reader presses "Stop the animation", without WebGL 2 or a
+graphics card, and when the device stays slow at the lowest sharpness. The pictures are taken from
+the scene, so a changed shape needs a new picture. The numbers of the report are always text of the page.
 
 ## The questionnaire
 
@@ -224,7 +244,7 @@ The application follows WCAG 2.1 AA:
   symbol;
 - the skip link, the landmarks (`header`, `nav`, `main`, `footer`) and the
   `lang` attribute, which follows the chosen language, are part of the shell;
-- under `prefers-reduced-motion` nothing moves;
+- under `prefers-reduced-motion` nothing moves, and the scene of the start page has a button that stops it;
 - the text colours are the tokens of the design system, whose contrast ratios
   are measured in `docs/design/design-system.md` §2.
 
