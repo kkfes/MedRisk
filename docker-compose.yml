@@ -22,7 +22,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set it in .env}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
       # Letters go to the test mailbox http://localhost:8025 until .env names a real mail server.
-      SMTP_HOST: ${SMTP_HOST:-mailbox}
+      # An empty SMTP_HOST turns letters and the code at the registration off.
+      SMTP_HOST: ${SMTP_HOST-mailbox}
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_SECURITY: ${SMTP_SECURITY:-none}
       SMTP_USER: ${SMTP_USER:-}

@@ -13,6 +13,7 @@ import type {
   Credentials,
   FactorContribution,
   ModelInfo,
+  RegistrationCodeSent,
   RiskCategory,
   RiskEstimate,
   RiskTarget,
@@ -155,6 +156,13 @@ export class MockMedRiskApi implements MedRiskApi {
   constructor(options: MockMedRiskApiOptions = {}) {
     this.options = options
     this.accounts = this.load()
+  }
+
+  async requestRegistrationCode(email: string): Promise<RegistrationCodeSent> {
+    if (this.accounts.some((account) => account.user.email === normalizeEmail(email))) {
+      throw new ApiError(t('auth.email_taken'), 409)
+    }
+    return { code_required: false }
   }
 
   async register({ email, password }: Credentials): Promise<AuthSession> {

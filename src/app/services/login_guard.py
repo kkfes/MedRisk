@@ -23,6 +23,8 @@ ADDRESS_LIMIT = 50
 ACCOUNT_LIMIT = 100
 # Letters to one account over all addresses: nobody can fill the mailbox of somebody else.
 LETTER_LIMIT = 5
+# Letters from one address of the internet: the mailbox of the site must not send spam.
+LETTER_ADDRESS_LIMIT = 20
 
 
 class TooManyAttemptsError(Exception):
@@ -38,16 +40,22 @@ def keyed_hash(kind: str, value: str, settings: Settings) -> str:
 
 def begin(session: Session, email: str, address: str, settings: Settings) -> LoginAttempt:
     """Records a sign-in attempt, or raises TooManyAttemptsError when a limit is reached."""
-    return record(session, "", email, address, ACCOUNT_LIMIT, settings)
+    return record(session, "", email, address, ACCOUNT_LIMIT, ADDRESS_LIMIT, settings)
 
 
 def count_letter(session: Session, email: str, address: str, settings: Settings) -> None:
     """The same for a letter, counted apart from the sign-ins. Never forgotten early."""
-    record(session, "letter-", email, address, LETTER_LIMIT, settings)
+    record(session, "letter-", email, address, LETTER_LIMIT, LETTER_ADDRESS_LIMIT, settings)
 
 
 def record(
-    session: Session, kind: str, email: str, address: str, account_limit: int, settings: Settings
+    session: Session,
+    kind: str,
+    email: str,
+    address: str,
+    account_limit: int,
+    address_limit: int,
+    settings: Settings,
 ) -> LoginAttempt:
     moment = now()
     session.execute(delete(LoginAttempt).where(LoginAttempt.created_at <= moment - WINDOW))
@@ -63,7 +71,7 @@ def record(
     same_address = LoginAttempt.address_key == attempt.address_key
     waits = [
         wait_for(session, moment, PAIR_LIMIT, same_account, same_address),
-        wait_for(session, moment, ADDRESS_LIMIT, same_address),
+        wait_for(session, moment, address_limit, same_address),
         wait_for(session, moment, account_limit, same_account),
     ]
     if any(waits):

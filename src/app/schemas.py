@@ -18,6 +18,7 @@ Target = Literal["cvd", "t2d", "ckd", "fld"]
 Category = Literal["low", "moderate", "high", "very_high"]
 YesNo = Literal["yes", "no"]
 Language = Literal["en", "ru"]
+Code = Annotated[str, Field(pattern=r"^[0-9]{6}$")]
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
@@ -109,6 +110,9 @@ class Login(BaseModel):
 
 class Registration(Login):
     password: str = Field(min_length=8, max_length=72)
+    code: Code | None = Field(
+        default=None, description="From the letter; needed when the server sends e-mail."
+    )
 
     @field_validator("password")
     @classmethod
@@ -129,11 +133,16 @@ class CodeSent(BaseModel):
 
 class CodeLogin(BaseModel):
     email: Email
-    code: str = Field(pattern=r"^[0-9]{6}$")
+    code: Code
 
 
 class LetterRequest(BaseModel):
     language: Language = "en"
+
+
+class RegistrationCodeSent(BaseModel):
+    code_required: bool = Field(description="False when the server is not set up to send e-mail.")
+    expires_in: int = Field(description="Lifetime of the code in seconds.")
 
 
 class UserOut(BaseModel):

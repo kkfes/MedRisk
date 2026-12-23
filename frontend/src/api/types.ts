@@ -164,6 +164,12 @@ export interface UserAccount {
   created_at: string;
 }
 
+/** The answer to the first step of a registration (FR-15). */
+export interface RegistrationCodeSent {
+  /** False when the server sends no e-mail: the account can be created at once. */
+  code_required: boolean;
+}
+
 /** The languages of the letters. */
 export type LetterLanguage = 'en' | 'ru';
 

@@ -1,16 +1,22 @@
-import { UserRound } from 'lucide-react'
+import { Mail, UserRound } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useApi } from '../api/ApiContext'
+import type { Credentials } from '../api/types'
 import { useSession, useSessionStore } from '../auth/SessionContext'
 import {
   PASSWORD_MIN_LENGTH,
   validateCredentials,
   type CredentialErrors,
 } from '../auth/credentials'
-import { t } from '../i18n'
+import { CodeForm } from '../components/CodeForm'
+import { getLocale, t } from '../i18n'
 import { usePageTitle } from './usePageTitle'
+
+function errorText(cause: unknown): string {
+  return cause instanceof Error ? cause.message : t('auth.error')
+}
 
 /** The sign-in and the registration (FR-05): the same two fields, other rules. */
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
@@ -26,6 +32,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [errors, setErrors] = useState<CredentialErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  /** The new account whose code is on its way (FR-15). */
+  const [confirming, setConfirming] = useState<Credentials | null>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
@@ -53,7 +61,17 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setSubmitting(true)
     try {
       const credentials = { email: email.trim(), password }
-      store.start(await (isLogin ? api.login(credentials) : api.register(credentials)))
+      if (isLogin) {
+        store.start(await api.login(credentials))
+        return
+      }
+      const { code_required } = await api.requestRegistrationCode(credentials.email, getLocale())
+      if (code_required) {
+        setConfirming(credentials)
+        setSubmitting(false)
+      } else {
+        store.start(await api.register(credentials))
+      }
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status : null
       if (isLogin && status === 401) {
@@ -64,10 +82,33 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         setErrors({ email: t('auth.email_taken') })
         emailRef.current?.focus()
       } else {
-        setFormError(cause instanceof Error ? cause.message : t('auth.error'))
+        setFormError(!isLogin && status === 502 ? t('email.refused') : errorText(cause))
       }
       setSubmitting(false)
     }
+  }
+
+  if (confirming) {
+    return (
+      <div className="auth">
+        <span className="icon-tile icon-tile--large" aria-hidden="true">
+          <Mail />
+        </span>
+        <h1>{t('email.confirm_title')}</h1>
+        <p role="status">{t('email.register_intro', { email: confirming.email })}</p>
+        <div className="card">
+          <CodeForm
+            submitCode={(code) => api.register(confirming, code)}
+            requestCode={() => api.requestRegistrationCode(confirming.email, getLocale())}
+          />
+        </div>
+        <p>
+          <button className="link-button" type="button" onClick={() => setConfirming(null)}>
+            {t('email.other_address')}
+          </button>
+        </p>
+      </div>
+    )
   }
 
   return (

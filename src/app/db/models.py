@@ -142,6 +142,17 @@ class EmailCode(Base):
     created_at: Mapped[datetime]
 
 
+class RegistrationCode(Base):
+    """The code of somebody who has no account yet: no e-mail and no password is stored."""
+
+    __tablename__ = "registration_codes"
+
+    email_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime]
+
+
 class LoginAttempt(Base):
     """A failed sign-in or a requested letter. Holds keyed hashes, never an e-mail or an address."""
 
