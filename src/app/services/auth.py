@@ -61,4 +61,5 @@ def user_of_token(session: Session, token: str, settings: Settings) -> User | No
         )
     except jwt.InvalidTokenError:
         return None
-    return session.get(User, payload["sub"])
+    user = session.get(User, payload["sub"])
+    return user if user and user.is_active else None

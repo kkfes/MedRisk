@@ -45,7 +45,8 @@ Note the `«include»`-style dependency: *view risk report* always follows *calc
 | Risk service | Orchestrates inference + explanation for one assessment | FR-02, FR-04 |
 | Explanation service | SHAP attribution → ranked factors + text templates | FR-04, NFR-06 |
 | History service | Persist/read assessments, trends, deletion | FR-06, FR-07, NFR-04 |
-| Auth service | Registration, login, JWT, password hashing | FR-05, NFR-03 |
+| Auth service | Registration, login, JWT, password hashing, limit of failed sign-ins | FR-05, NFR-03 |
+| Admin service | List, deactivate and activate accounts, view model versions; no health data | FR-08 |
 | Inference service | Loads the versioned model bundle, predicts probabilities | FR-02, FR-09, NFR-08 |
 | Data pipeline (pandas) | Download, clean, impute, encode, split | FR-10, NFR-12 |
 | Training pipeline (sklearn/LightGBM) | Train, tune, evaluate, write model bundle + metrics | FR-10, NFR-07, NFR-09 |
@@ -64,6 +65,7 @@ stores probability, category and the model version that produced it (NFR-08), an
 Changes against the draft of pre-defense 0: guest assessments are not stored at all, which is the
 simplest way to meet NFR-04, so there is no `session_id`. The account and the user are one table.
 The separate `answer` table was dropped because the snapshot already holds every answer.
+`login_attempts` has no link to `users`: failed sign-ins for unknown e-mails count as well.
 
 ## 5. Key interaction sequence (assessment flow)
 

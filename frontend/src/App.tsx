@@ -8,6 +8,7 @@ import { SessionStore } from './auth/sessionStore'
 import { t } from './i18n'
 import { EMPTY_LABS, LabContext, useLabs } from './labs/store'
 import { AccountPage } from './pages/AccountPage'
+import { AdminPage } from './pages/AdminPage'
 import { AuthPage } from './pages/AuthPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
@@ -86,6 +87,9 @@ function SiteHeader() {
           <NavLink to="/assessment">{t('nav.assessment')}</NavLink>
           <NavLink to="/labs">{t('nav.labs')}</NavLink>
           <NavLink to="/history">{t('nav.history')}</NavLink>
+          {session?.user.role === 'admin' ? (
+            <NavLink to="/admin">{t('nav.admin')}</NavLink>
+          ) : null}
         </nav>
         <div className="site-header__account">
           {session ? (
@@ -172,6 +176,14 @@ export function AppRoutes() {
         element={
           <RequireSession>
             <AccountPage />
+          </RequireSession>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <RequireSession>
+            <AdminPage />
           </RequireSession>
         }
       />

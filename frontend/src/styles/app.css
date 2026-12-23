@@ -485,6 +485,36 @@ body {
   margin-bottom: var(--space-2);
 }
 
+/* -------------------------------------------------------- administration */
+.admin-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.admin-search .field {
+  flex: 0 1 22rem;
+  margin-bottom: 0;
+}
+
+.admin-table tbody th {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.admin-table__note {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.admin-pages {
+  margin-top: var(--space-4);
+}
+
 /* ----------------------------------------------------------------- chart */
 .chart {
   margin: 0;
