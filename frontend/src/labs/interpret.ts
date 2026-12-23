@@ -13,6 +13,16 @@ export interface LabEntry {
   printedRange?: Range
 }
 
+/** A result of a test that MedRisk does not know, as the report prints it. */
+export interface OtherResult {
+  name: string
+  /** May begin with "<" or ">". Empty when the report has more than one number in the place of the value. */
+  value: string
+  unit: string
+  printedRange?: Range
+  sample: 'blood' | 'urine' | 'stool'
+}
+
 export type LabStatus = 'low' | 'normal' | 'high'
 
 export interface Interpretation {
@@ -50,6 +60,23 @@ function rangeFor(entry: LabEntry, sex: Sex | ''): Range | null {
   )
 }
 
+/** `null` when the value is no number or there is no range. */
+export function statusOf(text: string, range: Range | null | undefined): LabStatus | null {
+  const value = parseValue(text)
+  if (value === null || !range) return null
+  if (range.low !== null && value < range.low) return 'low'
+  return range.high !== null && value > range.high ? 'high' : 'normal'
+}
+
+export function otherStatus({ value, printedRange: range }: OtherResult): LabStatus | null {
+  const [, sign, number] = value.match(/^([<>≤≥]?)=?(.*)$/) as RegExpMatchArray
+  const status = statusOf(number, range)
+  if (!sign || !range || !status) return status
+  // "< 4" can be any smaller number: it says something only about an upper limit.
+  if (/[<≤]/.test(sign)) return range.low === null && status === 'normal' ? 'normal' : null
+  return range.high === null ? (status === 'normal' ? 'normal' : null) : status === 'high' ? 'high' : null
+}
+
 const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c: 6.5 }
 
 export function interpret(entry: LabEntry, sex: Sex | ''): Interpretation {
@@ -66,16 +93,7 @@ export function interpret(entry: LabEntry, sex: Sex | ''): Interpretation {
     ((test.urgent.low !== null && standard <= test.urgent.low) ||
       (test.urgent.high !== null && standard >= test.urgent.high))
   const diabetesRange = standard >= (DIABETES_LIMITS[entry.testId] ?? Infinity)
-  let status: LabStatus | null = null
-  if (range) {
-    status =
-      range.low !== null && value < range.low
-        ? 'low'
-        : range.high !== null && value > range.high
-          ? 'high'
-          : 'normal'
-  }
-  return { status, range, urgent, diabetesRange }
+  return { status: statusOf(entry.value, range), range, urgent, diabetesRange }
 }
 
 /** The questions of the risk questionnaire that a blood test answers. */
