@@ -1,5 +1,9 @@
 import type { MedRiskApi } from './port'
 import type {
+  AdminModel,
+  AdminUser,
+  AdminUserPage,
+  AdminUserQuery,
   AssessmentInput,
   AssessmentResult,
   AssessmentSummary,
@@ -97,6 +101,20 @@ export class HttpMedRiskApi implements MedRiskApi {
     return this.request<ModelInfo>('GET', '/api/v1/models/current')
   }
 
+  async listUsers({ search, limit, offset }: AdminUserQuery): Promise<AdminUserPage> {
+    const query = new URLSearchParams({ search, limit: String(limit), offset: String(offset) })
+    return this.request<AdminUserPage>('GET', `/api/v1/admin/users?${query}`)
+  }
+
+  async setUserActive(id: string, active: boolean): Promise<AdminUser> {
+    const action = active ? 'activate' : 'deactivate'
+    return this.request<AdminUser>('POST', `/api/v1/admin/users/${encodeURIComponent(id)}/${action}`)
+  }
+
+  async listModels(): Promise<AdminModel[]> {
+    return this.request<AdminModel[]>('GET', '/api/v1/admin/models')
+  }
+
   private async request<T>(
     method: 'GET' | 'POST' | 'DELETE',
     path: string,
@@ -149,6 +167,12 @@ export class HttpMedRiskApi implements MedRiskApi {
     }
     if (response.status === 422 || response.status === 400) {
       return 'Some of the values were not accepted. Please check the highlighted fields.'
+    }
+    if (response.status === 429) {
+      const minutes = Math.ceil(Number(response.headers.get('Retry-After')) / 60)
+      return minutes > 0
+        ? `Too many attempts. Please try again in ${minutes} min.`
+        : 'Too many attempts. Please try again later.'
     }
     if (response.status >= 500) {
       return 'The MedRisk service is temporarily unavailable. Please try again later.'

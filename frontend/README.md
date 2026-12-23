@@ -61,6 +61,7 @@ same build works without CORS.
 |---|---|
 | `/`, `/assessment`, `/report/:id`, `/login`, `/register` | everybody |
 | `/history`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
+| `/admin` | administrators (FR-08); in demo mode the account `admin@example.com` |
 
 - `src/auth/sessionStore.ts` keeps the access token in `sessionStorage`: it survives
   a reload, but not the end of the tab. There is no refresh token; the token lives

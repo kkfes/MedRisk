@@ -11,7 +11,14 @@ erDiagram
         varchar email UK
         varchar password_hash "bcrypt"
         varchar role "user | admin"
+        boolean is_active
         timestamptz created_at
+    }
+    LOGIN_ATTEMPTS {
+        int id PK
+        varchar account_key "keyed hash of the e-mail"
+        varchar address_key "keyed hash of the IP address"
+        timestamptz created_at "counts for 15 minutes"
     }
     ASSESSMENTS {
         varchar id PK "random UUID"

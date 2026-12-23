@@ -57,6 +57,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       const status = cause instanceof ApiError ? cause.status : null
       if (isLogin && status === 401) {
         setFormError(t('auth.login_failed'))
+      } else if (isLogin && status === 403) {
+        setFormError(t('auth.deactivated'))
       } else if (!isLogin && status === 409) {
         setErrors({ email: t('auth.email_taken') })
         emailRef.current?.focus()
