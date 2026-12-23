@@ -1,0 +1,155 @@
+{
+  "environment": {
+    "lightgbm": "4.7.0",
+    "shap": "0.51.0",
+    "pandas": "2.3.3",
+    "seed": 42,
+    "minimum_gain": 0.01
+  },
+  "targets": {
+    "cvd": {
+      "features": [
+        "age",
+        "sex_male",
+        "systolic_bp",
+        "total_cholesterol"
+      ],
+      "best_parameters": {
+        "learning_rate": 0.03,
+        "min_child_samples": 30,
+        "n_estimators": 200,
+        "num_leaves": 7
+      },
+      "cv_roc_auc_lightgbm": 0.7225,
+      "cv_roc_auc_logistic": 0.7254,
+      "served_model": "logistic_regression",
+      "test": {
+        "n": 91,
+        "events": 42,
+        "roc_auc": 0.7143,
+        "roc_auc_ci95": [
+          0.612,
+          0.8168
+        ],
+        "brier": 0.2149,
+        "brier_ci95": [
+          0.1745,
+          0.2542
+        ],
+        "brier_prevalence_reference": 0.2485,
+        "calibration_slope": 0.739,
+        "calibration_intercept": 0.09,
+        "threshold": 0.5,
+        "sensitivity": 0.4762,
+        "sensitivity_ci95": [
+          0.3333,
+          0.619
+        ],
+        "specificity": 0.8367,
+        "specificity_ci95": [
+          0.7347,
+          0.9388
+        ],
+        "bootstrap_repetitions": 1000
+      },
+      "test_auc_difference_to_logistic": 0.0457,
+      "test_auc_difference_ci95": [
+        -0.0058,
+        0.0965
+      ],
+      "subgroups": {
+        "female": {
+          "n": 31,
+          "events": 11,
+          "roc_auc": 0.6318
+        },
+        "male": {
+          "n": 60,
+          "events": 31,
+          "roc_auc": 0.7375
+        },
+        "age < 55": {
+          "n": 40,
+          "events": 12,
+          "roc_auc": 0.6949
+        },
+        "age >= 55": {
+          "n": 51,
+          "events": 30,
+          "roc_auc": 0.6722
+        }
+      },
+      "mean_absolute_shap": {
+        "age": 0.7153,
+        "sex_male": 0.8713,
+        "systolic_bp": 0.113,
+        "total_cholesterol": 0.3604
+      }
+    },
+    "t2d": {
+      "features": [
+        "age",
+        "bmi"
+      ],
+      "best_parameters": {
+        "learning_rate": 0.1,
+        "min_child_samples": 10,
+        "n_estimators": 200,
+        "num_leaves": 3
+      },
+      "cv_roc_auc_lightgbm": 0.7409,
+      "cv_roc_auc_logistic": 0.7348,
+      "served_model": "logistic_regression",
+      "test": {
+        "n": 231,
+        "events": 81,
+        "roc_auc": 0.7815,
+        "roc_auc_ci95": [
+          0.7267,
+          0.8358
+        ],
+        "brier": 0.1822,
+        "brier_ci95": [
+          0.1609,
+          0.2029
+        ],
+        "brier_prevalence_reference": 0.2277,
+        "calibration_slope": 0.897,
+        "calibration_intercept": 0.101,
+        "threshold": 0.5,
+        "sensitivity": 0.321,
+        "sensitivity_ci95": [
+          0.2222,
+          0.4321
+        ],
+        "specificity": 0.8533,
+        "specificity_ci95": [
+          0.8,
+          0.9067
+        ],
+        "bootstrap_repetitions": 1000
+      },
+      "test_auc_difference_to_logistic": 0.046,
+      "test_auc_difference_ci95": [
+        0.0167,
+        0.0763
+      ],
+      "subgroups": {
+        "age < 30": {
+          "n": 129,
+          "events": 25,
+          "roc_auc": 0.7723
+        },
+        "age >= 30": {
+          "n": 102,
+          "events": 56,
+          "roc_auc": 0.6392
+        }
+      },
+      "mean_absolute_shap": {
+        "age": 0.7112,
+        "bmi": 0.9839
+      }
+    }
+  }
+}
