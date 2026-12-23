@@ -152,6 +152,8 @@ export interface Credentials {
 export interface UserAccount {
   id: string;
   email: string;
+  /** `admin` opens the administration page (FR-08). */
+  role?: 'user' | 'admin';
   created_at: string;
 }
 
@@ -162,4 +164,43 @@ export interface AuthSession {
   /** Lifetime of the token in seconds, at most 30 minutes (NFR-03). */
   expires_in: number;
   user: UserAccount;
+}
+
+/** An account as an administrator sees it (FR-08): no health data. */
+export interface AdminUser {
+  id: string;
+  email: string;
+  role: 'user' | 'admin';
+  created_at: string;
+  is_active: boolean;
+  /** Number of stored assessments. */
+  assessments: number;
+}
+
+/** One page of the account list (FR-08). */
+export interface AdminUserPage {
+  /** Accounts that match the search, over all pages. */
+  total: number;
+  items: AdminUser[];
+}
+
+/** The search and the page of the account list. */
+export interface AdminUserQuery {
+  search: string;
+  limit: number;
+  offset: number;
+}
+
+/** A model version with its measured quality (FR-08, NFR-08). */
+export interface AdminModel {
+  version: string;
+  target: RiskTarget;
+  algorithm: string;
+  training_data: string;
+  trained_at: string;
+  /** Measured values; an interval is a pair. */
+  metrics: Record<string, number | [number, number]>;
+  is_current: boolean;
+  /** Number of stored results that this version produced. */
+  results: number;
 }

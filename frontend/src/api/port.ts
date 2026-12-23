@@ -1,4 +1,8 @@
 import type {
+  AdminModel,
+  AdminUser,
+  AdminUserPage,
+  AdminUserQuery,
   AssessmentInput,
   AssessmentResult,
   AssessmentSummary,
@@ -46,4 +50,13 @@ export interface MedRiskApi {
 
   /** Metadata of the current model (FR-09). */
   getCurrentModel(): Promise<ModelInfo>
+
+  /** Accounts, newest first (FR-08). Fails with status 403 without administrator rights. */
+  listUsers(query: AdminUserQuery): Promise<AdminUserPage>
+
+  /** Closes or opens an account (FR-08). */
+  setUserActive(id: string, active: boolean): Promise<AdminUser>
+
+  /** The served and the older model versions (FR-08). */
+  listModels(): Promise<AdminModel[]>
 }

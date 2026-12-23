@@ -1,6 +1,10 @@
 import { ApiError } from './client'
 import type { MedRiskApi } from './port'
 import type {
+  AdminModel,
+  AdminUser,
+  AdminUserPage,
+  AdminUserQuery,
   AssessmentInput,
   AssessmentResult,
   AssessmentSummary,
@@ -139,7 +143,11 @@ interface DemoAccount {
   salt: string
   passwordHash: string
   results: AssessmentResult[]
+  deactivated?: boolean
 }
+
+/** The demo account with this e-mail opens the administration page. */
+export const DEMO_ADMIN_EMAIL = 'admin@example.com'
 
 const STORAGE_KEY = 'medrisk.demo.accounts'
 const TOKEN_LIFETIME_SECONDS = 30 * 60
@@ -179,7 +187,12 @@ export class MockMedRiskApi implements MedRiskApi {
     }
     const salt = randomId()
     const account: DemoAccount = {
-      user: { id: randomId(), email: address, created_at: new Date().toISOString() },
+      user: {
+        id: randomId(),
+        email: address,
+        role: address === DEMO_ADMIN_EMAIL ? 'admin' : 'user',
+        created_at: new Date().toISOString(),
+      },
       salt,
       passwordHash: await hashPassword(password, salt),
       results: [...(this.options.seed ?? [])],
@@ -194,6 +207,9 @@ export class MockMedRiskApi implements MedRiskApi {
     const account = this.accounts.find((entry) => entry.user.email === address)
     if (!account || (await hashPassword(password, account.salt)) !== account.passwordHash) {
       throw new ApiError('Wrong e-mail or password.', 401)
+    }
+    if (account.deactivated) {
+      throw new ApiError('This action is not allowed for your account.', 403)
     }
     return authSession(account)
   }
@@ -255,9 +271,56 @@ export class MockMedRiskApi implements MedRiskApi {
     return EXAMPLE_MODEL
   }
 
+  async listUsers({ search, limit, offset }: AdminUserQuery): Promise<AdminUserPage> {
+    this.requireAdmin()
+    const found = this.accounts
+      .filter((account) => account.user.email.includes(normalizeEmail(search)))
+      .sort((a, b) => b.user.created_at.localeCompare(a.user.created_at))
+    return { total: found.length, items: found.slice(offset, offset + limit).map(adminUser) }
+  }
+
+  async setUserActive(id: string, active: boolean): Promise<AdminUser> {
+    const admin = this.requireAdmin()
+    const account = this.accounts.find((entry) => entry.user.id === id)
+    if (!account) {
+      throw new ApiError('The requested record was not found.', 404)
+    }
+    if (account === admin && !active) {
+      throw new ApiError('You cannot deactivate your own account.', 409)
+    }
+    account.deactivated = !active
+    this.save()
+    return adminUser(account)
+  }
+
+  async listModels(): Promise<AdminModel[]> {
+    this.requireAdmin()
+    const results = this.accounts.reduce((sum, account) => sum + account.results.length, 0)
+    return (['cvd', 't2d'] as const).map((target) => ({
+      version: EXAMPLE_MODEL.version,
+      target,
+      algorithm: 'example',
+      training_data: EXAMPLE_MODEL.datasets.join(', '),
+      trained_at: EXAMPLE_MODEL.trained_at,
+      metrics: { roc_auc: 0, brier: 0 },
+      is_current: true,
+      results,
+    }))
+  }
+
+  private requireAdmin(): DemoAccount {
+    const account = this.requireAccount()
+    if (account.user.role !== 'admin') {
+      throw new ApiError('This action is not allowed for your account.', 403)
+    }
+    return account
+  }
+
   private requireAccount(): DemoAccount {
     const token = this.options.getAccessToken?.() ?? null
-    const account = this.accounts.find((entry) => demoToken(entry) === token)
+    const account = this.accounts.find(
+      (entry) => demoToken(entry) === token && !entry.deactivated,
+    )
     if (!account) {
       if (token) {
         this.options.onUnauthorized?.()
@@ -287,6 +350,15 @@ function normalizeEmail(email: string): string {
 
 function demoToken(account: DemoAccount): string {
   return `demo-${account.user.id}`
+}
+
+function adminUser({ user, deactivated, results }: DemoAccount): AdminUser {
+  return {
+    ...user,
+    role: user.role ?? 'user',
+    is_active: !deactivated,
+    assessments: results.length,
+  }
 }
 
 function authSession(account: DemoAccount): AuthSession {

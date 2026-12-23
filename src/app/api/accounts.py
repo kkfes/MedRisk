@@ -1,10 +1,10 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.deps import CurrentUser, SessionDep, SettingsDep, unauthorized
 from app.config import Settings
 from app.db.models import User
 from app.schemas import Login, Registration, Token, UserOut
-from app.services import auth
+from app.services import auth, login_guard
 
 router = APIRouter(prefix="/api/v1", tags=["accounts"])
 
@@ -32,11 +32,30 @@ def register(body: Registration, session: SessionDep, settings: SettingsDep) -> 
     return token_for(user, settings)
 
 
-@router.post("/auth/login")
-def login(body: Login, session: SessionDep, settings: SettingsDep) -> Token:
+@router.post(
+    "/auth/login",
+    responses={
+        403: {"description": "The account is deactivated"},
+        429: {"description": "Too many failed sign-ins, see the Retry-After header"},
+    },
+)
+def login(body: Login, request: Request, session: SessionDep, settings: SettingsDep) -> Token:
+    address = request.client.host if request.client else ""
+    try:
+        attempt = login_guard.begin(session, body.email, address, settings)
+    except login_guard.TooManyAttemptsError as error:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many failed sign-ins. Try again later",
+            headers={"Retry-After": str(error.retry_after)},
+        ) from None
     user = auth.authenticate(session, body.email, body.password)
     if user is None:
         raise unauthorized("Wrong e-mail or password")
+    login_guard.succeed(session, attempt)
+    # Told only to somebody who knows the password.
+    if not user.is_active:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This account is deactivated")
     return token_for(user, settings)
 
 

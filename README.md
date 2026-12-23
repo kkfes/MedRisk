@@ -124,6 +124,7 @@ NHANES data, see the [evaluation report](docs/evaluation/evaluation-report.md).
 | Design system & style guide | [docs/design/design-system.md](docs/design/design-system.md) · [frontend/styleguide/index.html](frontend/styleguide/index.html) |
 | Architecture & diagrams | [docs/architecture/architecture-description.md](docs/architecture/architecture-description.md) |
 | Verification & evaluation plan | [docs/verification/verification-and-evaluation-plan.md](docs/verification/verification-and-evaluation-plan.md) |
+| Load test | [docs/verification/load-test.md](docs/verification/load-test.md) |
 | Data quality · model card · evaluation | [data](docs/ml/data-quality-report.md) · [model card](docs/ml/model-card.md) · [evaluation](docs/evaluation/evaluation-report.md) |
 | Project management, risks | [docs/management/project-management.md](docs/management/project-management.md) |
 | YouTrack task backlog | [docs/management/youtrack-backlog.md](docs/management/youtrack-backlog.md) |

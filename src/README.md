@@ -35,11 +35,31 @@ server uses SQLite and a temporary JWT secret.
 | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | public |
 | `GET /api/v1/auth/me`, `DELETE /api/v1/account` | token |
 | `POST /api/v1/assessments` | guest or token; stored only with a token |
+| `GET /api/v1/admin/users`, `POST /api/v1/admin/users/{id}/deactivate` and `/activate` | administrator |
+| `GET /api/v1/admin/models` | administrator |
 | `GET /api/v1/assessments`, `GET` and `DELETE /api/v1/assessments/{id}` | token |
 
 After changing a schema or a route, run `python -m app.export_openapi` in `src/` and commit the
 result. After changing a table, run `alembic revision --autogenerate -m "..."`.
 
-## Not implemented yet
+## Administration
 
-Administration endpoints (FR-08, DIP-33) and rate limiting of the sign-in.
+Register an account on the site, then give it the rights on the server and sign in again:
+
+```bash
+docker compose exec api python -m app.set_role name@example.com admin   # in Docker
+python -m app.set_role name@example.com admin                           # locally, in src/
+```
+
+`user` instead of `admin` takes the rights back. An administrator sees the accounts and the number
+of their assessments, never the health data.
+
+## Protection of the sign-in
+
+Within 15 minutes these numbers of failed sign-ins are allowed, then the answer is 429 with
+`Retry-After`: 5 for one account from one address, 50 from one address, 100 for one account from
+all addresses. The limits are in `app/services/login_guard.py`. The table `login_attempts` holds
+keyed hashes instead of e-mails and addresses.
+
+Behind a proxy the server needs `FORWARDED_ALLOW_IPS`, otherwise all visitors share the address of
+the proxy. `docker-compose.yml` sets it, and nginx replaces a forged `X-Forwarded-For`.
