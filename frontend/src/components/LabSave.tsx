@@ -103,7 +103,7 @@ export function LabSave({ sex }: { sex: Sex | '' }) {
           </div>
           <p className="actions">
             {isSaved ? (
-              <Link className="btn" to="/labs/history">
+              <Link className="btn" to="/history/labs">
                 <History aria-hidden="true" />
                 {t('labs.history_link')}
               </Link>

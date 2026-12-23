@@ -61,7 +61,7 @@ same build works without CORS.
 | Route | Who can open it |
 |---|---|
 | `/`, `/assessment`, `/labs`, `/report/:id`, `/login`, `/register` | everybody |
-| `/history`, `/labs/history`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
+| `/history`, `/history/labs`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
 | `/admin` | administrators (FR-08); in demo mode the account `admin@example.com` |
 
 - `src/auth/sessionStore.ts` keeps the access token in `sessionStorage`: it survives
@@ -126,7 +126,7 @@ Behaviour of the form:
 ## The lab results
 
 `/labs` reads a PDF from a laboratory (FR-14). The file is read in the browser and never
-sent. A signed-in user can save the values with the date of the sample; `/labs/history` then shows
+sent. A signed-in user can save the values with the date of the sample; `/history/labs` then shows
 how every test changed. Without a press on "Save" nothing leaves the browser.
 
 | File | What it does |

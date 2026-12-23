@@ -98,7 +98,7 @@ export function AccountPage() {
       <section className="card section" aria-labelledby="account-labs-title">
         <h2 id="account-labs-title">{t('labs.history_title')}</h2>
         <p>{t('labs.history_intro')}</p>
-        <Link className="btn btn--secondary" to="/labs/history">
+        <Link className="btn btn--secondary" to="/history/labs">
           {t('labs.history_open')}
         </Link>
       </section>
