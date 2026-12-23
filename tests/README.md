@@ -1,11 +1,13 @@
-# Tests (planned from milestone M1)
+# Tests
 
 ```
-tests/unit/         # preprocessing, scoring, categorization, SHAP wrapper, auth utils
-tests/integration/  # API + DB round-trips, history, deletion, model-version audit
-tests/e2e/          # Playwright: guest flow, auth flow, disclaimers
-tests/performance/  # k6/locust scripts (p95 latency budget, NFR-01)
+tests/unit/          # data, metrics, risk calculation, configuration
+tests/integration/   # REST API with a temporary SQLite database, migrations
+tests/smoke_test.py  # walks through a running Docker system
 ```
 
-Coverage target for the backend: ≥ 70 % (NFR-11). CI runs unit + integration + contract
-tests on every pull request (see `CONTRIBUTING.md`).
+From the repository root: `pip install -r requirements-dev.txt`, then `pytest`. GitHub Actions runs
+these tests, the frontend checks, the Docker system with PostgreSQL and a search for secrets on
+every push (`.github/workflows/ci.yml`).
+
+Still planned: browser tests of the whole flow and the load test (NFR-01).
