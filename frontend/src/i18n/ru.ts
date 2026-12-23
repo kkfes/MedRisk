@@ -376,7 +376,10 @@ export const ru: Record<TranslationKey, string> = {
   'unit.mmol': 'ммоль/л',
 
   /* ------------------------------------------------------------- history */
-  'history.title': 'История оценок',
+  'history.title': 'История рисков',
+  'history.parts': 'Разделы истории',
+  'history.part_risks': 'Риски',
+  'history.part_labs': 'Анализы',
   'history.intro': 'Все оценки, которые вы сделали в своём аккаунте.',
   'history.charts': 'Графики и сравнение',
   'history.loading': 'Загружаем оценки …',

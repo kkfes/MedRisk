@@ -1,6 +1,6 @@
 import { ClipboardList, FlaskConical, History, House, LogOut, ShieldUser, UserRound } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ApiContext } from './api/ApiContext'
 import type { MedRiskApi } from './api/port'
 import { RequireSession } from './auth/RequireSession'
@@ -200,13 +200,15 @@ export function AppRoutes() {
       <Route path="/assessment" element={<QuestionnairePage />} />
       <Route path="/labs" element={<LabsPage />} />
       <Route
-        path="/labs/history"
+        path="/history/labs"
         element={
           <RequireSession>
             <LabHistoryPage />
           </RequireSession>
         }
       />
+      {/* The first address of the page, kept for saved links. */}
+      <Route path="/labs/history" element={<Navigate to="/history/labs" replace />} />
       <Route path="/report/:id" element={<ReportPage />} />
       <Route
         path="/history"
