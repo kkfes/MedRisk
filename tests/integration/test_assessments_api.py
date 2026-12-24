@@ -141,3 +141,26 @@ def test_log_names_the_model_but_no_answers(client, caplog):
     (record,) = caplog.records
     assert "model=0.3.0" in record.getMessage()
     assert "71.5" not in record.getMessage()
+
+
+def test_what_if_is_open_to_guests_and_stores_and_logs_nothing(client, sign_up, caplog):
+    caplog.set_level(logging.INFO, logger="app.assessment")
+    headers = sign_up()
+    body = {"answers": INPUT, "change": {"weight_kg": 60}}
+
+    response = client.post(f"{URL}/what-if", json=body)
+
+    assert response.status_code == 200
+    assert client.post(f"{URL}/what-if", json=body, headers=headers).json() == response.json()
+    assert [item["target"] for item in response.json()["risks"]] == ["cvd", "t2d", "ckd", "fld"]
+    assert client.get(URL, headers=headers).json() == []
+    assert not [record for record in caplog.records if record.name == "app.assessment"]
+
+
+@pytest.mark.parametrize(
+    "change", [{"weight_kg": 29}, {"systolic_bp": 251}, {"smoking_status": "maybe"}, {"age": 30}]
+)
+def test_what_if_refuses_values_out_of_range_and_answers_nobody_can_change(client, change):
+    response = client.post(f"{URL}/what-if", json={"answers": INPUT, "change": change})
+
+    assert response.status_code == 422

@@ -23,6 +23,7 @@ import type {
   RiskEstimate,
   RiskTarget,
   UserAccount,
+  WhatIfResult,
 } from './types'
 
 /**
@@ -242,6 +243,11 @@ export class MockMedRiskApi implements MedRiskApi {
       this.save()
     }
     return created
+  }
+
+  /** The demo mode never computes a risk, so it cannot say how one would change. */
+  async whatIf(): Promise<WhatIfResult> {
+    throw new ApiError(t('what_if.demo'), 503)
   }
 
   async listAssessments(): Promise<AssessmentSummary[]> {
