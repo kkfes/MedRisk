@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
@@ -183,7 +183,7 @@ describe('saving and the history page', () => {
 
     const card = await screen.findByRole('article', { name: 'Glucose' })
     expect(card).toHaveTextContent('Still outside the range, but closer to it. Down by 0.9: it was 7.3 on 2026-01-10.')
-    expect(within(card).getByRole('img', { name: /chart of 2 values from 2026-01-10 to 2026-06-10/ })).toBeInTheDocument()
+    expect(within(card).getByRole('img', { name: 'Line chart. Glucose: 7.3 mmol/L on 2026-01-10, 6.4 mmol/L on 2026-06-10' })).toBeInTheDocument()
     expect(screen.getByText('Need attention: 1')).toBeInTheDocument()
     expect(screen.getByText('Other values: 1')).toBeInTheDocument()
     expect(screen.getByText(/only one exact value so far, not shown here: 1/)).toBeInTheDocument()
@@ -197,6 +197,54 @@ describe('saving and the history page', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }))
     expect(screen.getByLabelText('Glucose, value in mmol/L')).toHaveValue('6.4')
     expect(screen.getByText('The results are saved in your account.')).toBeInTheDocument()
+  })
+
+  it('draws the values in the account with the range of each report, those outside first', async () => {
+    const mock = await signedInMock()
+    const steady = ['alt', 'ast', 'creatinine', 'potassium']
+    await mock.api.createLabReport(
+      report('2026-01-10', [...steady.map((id) => entry(id, '20', 'U/L', 10, 33)), entry('glucose', '5', 'mmol/L', 3.9, 6.1)]),
+    )
+    await mock.api.createLabReport(
+      report('2026-06-10', [...steady.map((id) => entry(id, '20', 'U/L', 10, 33)), entry('glucose', '5.8', 'mmol/L', 3.9, 5.5)]),
+    )
+    renderAt('/account', mock)
+
+    const charts = await screen.findByRole('region', { name: 'How your lab results change' })
+    await within(charts).findAllByRole('article')
+    expect(within(charts).getAllByRole('article')).toHaveLength(4)
+    expect(within(charts).getByRole('link', { name: 'All values that can be compared: 5' })).toHaveAttribute('href', '/history/labs')
+
+    const first = within(charts).getAllByRole('article')[0]
+    expect(first).toHaveTextContent('Glucose5.8 mmol/L 2026-06-10 Above the range (3.9 to 5.5)')
+    const [january, june] = first.querySelectorAll('.line-chart__range')
+    expect(Number(june.getAttribute('height'))).toBeLessThan(Number(january.getAttribute('height')))
+    expect(first.querySelectorAll('circle.is-outside')).toHaveLength(1)
+
+    const chart = within(first).getByRole('img')
+    chart.getBoundingClientRect = () => ({ left: 0, width: 320 }) as DOMRect
+    fireEvent.pointerDown(chart, { clientX: 50 })
+    expect(first).toHaveTextContent('5 mmol/L 2026-01-10 Normal (3.9 to 6.1)')
+  })
+
+  it('keeps two reports of one day apart', async () => {
+    const mock = await signedInMock()
+    await mock.api.createLabReport(report('2026-01-10', [entry('glucose', '5', 'mmol/L', 3.9, 6.1)]))
+    await mock.api.createLabReport(report('2026-01-10', [entry('glucose', '6', 'mmol/L', 3.9, 6.1)]))
+    renderAt('/history/labs', mock)
+    const card = await screen.findByRole('article', { name: 'Glucose' })
+    const places = [...card.querySelectorAll('circle')].map((point) => point.getAttribute('cx'))
+    expect(new Set(places).size).toBe(2)
+  })
+
+  it('shows a range without a lower end also when every value lies above it', async () => {
+    const mock = await signedInMock()
+    await mock.api.createLabReport(report('2026-01-10', [entry('ldl', '4.1', 'mmol/L', null, 3)]))
+    await mock.api.createLabReport(report('2026-06-10', [entry('ldl', '3.2', 'mmol/L', null, 3)]))
+    renderAt('/history/labs', mock)
+    const card = await screen.findByRole('article', { name: /LDL/ })
+    const area = card.querySelector('.line-chart__range')
+    expect(Number(area?.getAttribute('height'))).toBeGreaterThan(10)
   })
 
   it('stands next to the risks on the history page, also under its first address', async () => {

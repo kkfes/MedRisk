@@ -10,21 +10,16 @@ import { formatNumber, t } from '../i18n'
 import { unitText } from '../i18n/serverText'
 import {
   buildSeries,
-  compareLast,
+  comparedSeries,
   difference,
   exactPoints,
   hasMixedSex,
   toLabState,
-  type LabChange,
-  type LabSeries,
+  type ComparedSeries,
 } from '../labs/history'
 import { useLabs } from '../labs/store'
-import { formatDay, otherName, rangeText } from '../labs/text'
+import { formatDay, rangeText, seriesName } from '../labs/text'
 import { usePageTitle } from './usePageTitle'
-
-/** What a person should look at first stands first. */
-const ATTENTION: LabChange[] = ['left', 'further', 'outside', 'closer']
-const STEADY: LabChange[] = ['normal', 'unknown']
 
 /** The saved laboratory reports and how every test changed between them (FR-14). */
 export function LabHistoryPage() {
@@ -204,12 +199,10 @@ function Changes({ reports }: { reports: LabReport[] }) {
     )
   }
   const all = buildSeries(reports)
-  const compared = all
-    .filter((series) => exactPoints(series).length > 1)
-    .map((series) => ({ series, change: compareLast(exactPoints(series)) }))
-  const group = (changes: LabChange[]) =>
-    changes.flatMap((change) => compared.filter((item) => item.change === change))
-  const [attention, returned, steady] = [group(ATTENTION), group(['returned']), group(STEADY)]
+  const compared = comparedSeries(all)
+  const returned = compared.filter(({ change }) => change === 'returned')
+  const steady = compared.filter(({ change }) => change === 'normal' || change === 'unknown')
+  const attention = compared.filter((item) => !returned.includes(item) && !steady.includes(item))
   const single = all.length - compared.length
 
   return (
@@ -247,7 +240,7 @@ function Changes({ reports }: { reports: LabReport[] }) {
   )
 }
 
-function Cards({ items }: { items: Array<{ series: LabSeries; change: LabChange }> }) {
+function Cards({ items }: { items: ComparedSeries[] }) {
   return (
     <div className="risk-grid labs-history__cards">
       {items.map((item) => (
@@ -257,22 +250,17 @@ function Cards({ items }: { items: Array<{ series: LabSeries; change: LabChange 
   )
 }
 
-function ChangeCard({ series, change }: { series: LabSeries; change: LabChange }) {
-  const points = exactPoints(series)
-  const [before, last] = points.slice(-2)
-  const name = series.testId ? t(`labs.${series.testId}`) : otherName(series)
+function ChangeCard({ series, change }: ComparedSeries) {
+  const [before, last] = exactPoints(series).slice(-2)
   const unit = unitText(series.unit)
   const step = difference(before.value, last.value)
   const id = `change-${series.key}`
   return (
     <article className="card finding" aria-labelledby={id}>
       <div className="finding__head">
-        <h3 id={id}>{name}</h3>
+        <h3 id={id}>{seriesName(series)}</h3>
         {last.status ? <LabStatusBadge status={last.status} /> : null}
       </div>
-      <p className="finding__value">
-        <strong>{formatNumber(last.value)}</strong> {unit}
-      </p>
       <p>
         <strong>{t(`labs.change_${change}`)}.</strong>{' '}
         {step === 0
@@ -283,22 +271,7 @@ function ChangeCard({ series, change }: { series: LabSeries; change: LabChange }
               date: formatDay(before.takenOn),
             })}
       </p>
-      <LabTrend
-        points={points}
-        unit={series.unit}
-        summary={t('labs.trend_label', {
-          test: name,
-          count: points.length,
-          from: formatDay(points[0].takenOn),
-          to: formatDay(last.takenOn),
-        })}
-      />
-      {points.some(({ range }) => range) ? (
-        <p className="lab-trend__legend">
-          <span aria-hidden="true" />
-          {t('labs.trend_range')}
-        </p>
-      ) : null}
+      <LabTrend series={series} />
       <details className="labs-history__values">
         <summary>{t('labs.trend_values')}</summary>
         <ul>

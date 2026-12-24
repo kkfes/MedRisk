@@ -205,6 +205,7 @@ after a confirmation.
 | `RiskCharts` | one line chart per disease (FR-07); with less than two assessments a hint |
 | `Comparison` | any two records: the estimates, the answers that differ, what moved each estimate |
 | `MeasureCharts` | weight, body mass index, blood pressure, cholesterol and glucose from the questionnaires |
+| `LabCharts` | up to four saved lab values over time (FR-14), those that need attention first; all of them are on `/history/labs` |
 
 - `src/components/LineChart.tsx` draws one value over time as an inline SVG. The points stand at
   their real distance in time. The same values are under "Show the values as a table".
