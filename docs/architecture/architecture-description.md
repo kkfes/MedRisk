@@ -71,6 +71,8 @@ The separate `answer` table was dropped because the snapshot already holds every
 `login_attempts` has no link to `users`: failed sign-ins for unknown e-mails count as well.
 `lab_reports` keeps the values of a laboratory report in two JSON columns: they are read and
 replaced only as a whole. The PDF or photo is never sent to the server.
+`users.birth_date` is optional and exists only to fill in the age of the questionnaire; an
+assessment still stores the age, not the date.
 `push_subscriptions` has one row for each device, so a phone and a computer can have different
 intervals. The reminder is counted from the later of `counted_from` and the last assessment.
 `email_codes` keeps one keyed hash per account, so a new code replaces the old one.

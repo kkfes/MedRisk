@@ -128,9 +128,10 @@ describe('the accounts (FR-05)', () => {
   })
 
   it('keeps the answers when the session ends before the result is saved', async () => {
-    const connected = await signedInMock()
+    const connected = await signedInMock([])
     const user = renderApp(connected, '/assessment')
 
+    await screen.findByText('Question 1 of 13')
     await answerRequired(user)
     await skipToLast(user)
 

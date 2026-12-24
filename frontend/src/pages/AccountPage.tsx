@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Comparison } from '../account/Comparison'
 import { LatestResult } from '../account/LatestResult'
 import { MeasureCharts } from '../account/MeasureCharts'
+import { PrefillCard } from '../account/PrefillCard'
 import { RiskCharts } from '../account/RiskCharts'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary } from '../api/types'
@@ -94,6 +95,8 @@ export function AccountPage() {
       ) : (
         <Overview assessments={assessments} />
       )}
+
+      <PrefillCard />
 
       <section className="card section" aria-labelledby="account-labs-title">
         <h2 id="account-labs-title">{t('labs.history_title')}</h2>

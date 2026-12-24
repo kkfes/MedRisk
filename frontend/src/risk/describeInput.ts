@@ -1,5 +1,6 @@
 import type { AssessmentInput } from '../api/types'
 import { formatNumber, formatYears, t, type TranslationKey } from '../i18n'
+import type { PrefilledId } from '../questionnaire/draft'
 import type { QuestionId } from '../questionnaire/questions'
 
 /** One answer of the list "What you entered". */
@@ -7,6 +8,16 @@ export interface EnteredValue {
   id: QuestionId
   label: string
   value: string
+}
+
+/** One answer for a sentence, for example "age (52 years)". */
+export function describeAnswer(id: PrefilledId, value: string): string {
+  const words = {
+    age: () => formatYears(Number(value)),
+    sex: () => optionLabel('sex', value),
+    height: () => `${formatNumber(value)} ${t('unit.cm')}`,
+  }
+  return `${t(`question.${id}.label`)} (${words[id]()})`.toLowerCase()
 }
 
 function optionLabel(
