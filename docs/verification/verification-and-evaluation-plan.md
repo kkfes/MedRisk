@@ -105,6 +105,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | FR-10 | Pin dataset, train with documented seed and compare repeated metrics | run logs, data hashes and `ml/reports/` |
 | FR-13 | Validate generated OpenAPI against committed spec | CI log |
 | FR-16 | Unit tests of every rule at its limit; review of the texts by a physician (not done) | `tests/unit/test_recommendations.py` |
+| FR-17 | Integration tests of the reminders with a test push service; UI tests of the installation page; a manual check on an iPhone and an Android phone at an https address (not done) | `tests/integration/test_push.py`, `frontend/src/test/app.test.tsx` |
 | NFR-01 | Recorded load test on specified hardware | [load-test.md](load-test.md), PASS on 23 December 2026 on a cloud machine |
 | NFR-03 | Scan source/config for secrets; password hash checks | CI + test DB inspection |
 | NFR-04 | Account deletion and guest privacy integration tests | test report |

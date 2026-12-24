@@ -53,7 +53,13 @@ def check_letters(api: str, mailbox: str, email: str, assessment_id: str) -> Non
 def main(base: str, mailbox: str = "") -> None:
     with urllib.request.urlopen(base, timeout=10) as page:
         assert b"MedRisk" in page.read()
+    with urllib.request.urlopen(f"{base}/manifest.webmanifest", timeout=10) as manifest:
+        assert manifest.headers["Content-Type"] == "application/manifest+json"
+    with urllib.request.urlopen(f"{base}/sw.js", timeout=10) as worker:
+        assert "javascript" in worker.headers["Content-Type"]
+        assert worker.headers["Cache-Control"] == "no-cache"
     api = f"{base}/api/v1"
+    assert len(call("GET", f"{api}/push/key")["public_key"]) == 87
     account = {"email": f"smoke-{uuid4().hex}@example.com", "password": "smoke-test-password"}
     if mailbox:
         call("POST", f"{api}/auth/register/code", {"email": account["email"]})

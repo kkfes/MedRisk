@@ -103,6 +103,14 @@ export function AccountPage() {
         </Link>
       </section>
 
+      <section className="card section" aria-labelledby="account-app-title">
+        <h2 id="account-app-title">{t('install.title')}</h2>
+        <p>{t('install.intro')}</p>
+        <Link className="btn btn--secondary" to="/app">
+          {t('app.install_link')}
+        </Link>
+      </section>
+
       <section className="card section" aria-labelledby="account-title">
         <h2 id="account-title">{t('history.account_title')}</h2>
         <p>{t('history.account_intro')}</p>

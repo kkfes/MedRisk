@@ -12,6 +12,8 @@ import type {
   LabReportInput,
   LetterLanguage,
   ModelInfo,
+  PushDevice,
+  PushDeviceInput,
   RegistrationCodeSent,
 } from './types'
 
@@ -81,6 +83,24 @@ export interface MedRiskApi {
 
   /** Deletes one saved laboratory report. */
   deleteLabReport(id: string): Promise<void>
+
+  /** The key with which a browser subscribes to the notifications of this server (FR-17). */
+  getPushKey(): Promise<string>
+
+  /** The devices of the account that get reminders. */
+  listPushDevices(): Promise<PushDevice[]>
+
+  /** Turns the reminder on for a device or changes it. */
+  savePushDevice(device: PushDeviceInput): Promise<PushDevice>
+
+  /** Turns the reminder off. */
+  deletePushDevice(id: string): Promise<void>
+
+  /**
+   * Sends a notification at once. Fails with status 410 when the device no longer accepts
+   * notifications and with 502 when the push service refused.
+   */
+  testPushDevice(id: string): Promise<void>
 
   /** Deletes the account with all its records (NFR-04, right to erasure). */
   deleteAccount(): Promise<void>

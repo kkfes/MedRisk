@@ -15,6 +15,7 @@ import type {
   LabReport,
   LabReportInput,
   ModelInfo,
+  PushDevice,
   Recommendation,
   RegistrationCodeSent,
   RiskCategory,
@@ -315,6 +316,27 @@ export class MockMedRiskApi implements MedRiskApi {
     if (isCopy) {
       throw new ApiError(t('labs.save_copy'), 409)
     }
+  }
+
+  /** Only a server can send notifications, so the demo mode does not offer them. */
+  async getPushKey(): Promise<string> {
+    throw new ApiError(t('remind.demo'), 503)
+  }
+
+  async listPushDevices(): Promise<PushDevice[]> {
+    return []
+  }
+
+  async savePushDevice(): Promise<PushDevice> {
+    throw new ApiError(t('remind.demo'), 503)
+  }
+
+  async deletePushDevice(): Promise<void> {
+    throw new ApiError(t('remind.demo'), 503)
+  }
+
+  async testPushDevice(): Promise<void> {
+    throw new ApiError(t('remind.demo'), 503)
   }
 
   async deleteAccount(): Promise<void> {

@@ -61,6 +61,8 @@ same build works without CORS.
 | Route | Who can open it |
 |---|---|
 | `/`, `/assessment`, `/labs`, `/report/:id`, `/login`, `/register` | everybody |
+| `/app` | everybody; the reminder needs a sign-in |
+| `/reminder` | where a notification leads: the questionnaire, after the sign-in |
 | `/history`, `/history/labs`, `/account` | signed-in users; others are sent to `/login` and back afterwards |
 | `/admin` | administrators (FR-08); in demo mode the account `admin@example.com` |
 
@@ -73,6 +75,17 @@ same build works without CORS.
 - The result of a **guest** is not stored by the service. The report receives it with
   the navigation, and the browser keeps it for this tab only.
 - The account is deleted on `/account`, with all its records (NFR-04).
+
+## The app on the phone (FR-17)
+
+| File | What it does |
+|---|---|
+| `public/manifest.webmanifest` | The name, the colours and the icons of the installed app. |
+| `public/icon.svg` | The source of all icons. The PNG files are the same drawing: 192 and 512 px, one with a margin for Android (`maskable`), a full square for iOS (`apple-touch-icon`) and a white one for the status bar (`badge`). |
+| `public/sw.js` | The service worker: shows the notifications and a page without a connection. It does not store the site or any data. |
+| `src/device/` | The installation offer of the browser and the subscription of the device. |
+
+Notifications need the live mode and an https address or `localhost`.
 
 ## The start page
 
