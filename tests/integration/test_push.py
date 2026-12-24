@@ -1,6 +1,7 @@
 import json
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import timedelta
+from typing import get_args
 
 import http_ece
 import jwt
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 from app import reminders
 from app.db.models import Assessment, PushSubscription, User, now
 from app.main import create_app
+from app.schemas import Language
 from app.services import push
 from tests.conftest import INPUT
 
@@ -286,5 +288,6 @@ def test_the_server_checks_by_itself(client, sign_up, device, days_pass, setting
     assert len(checked) == 1
 
 
-def test_both_languages_have_every_text():
-    assert push.TEXTS["en"].keys() == push.TEXTS["ru"].keys()
+def test_every_language_has_every_text():
+    assert set(push.TEXTS) == set(get_args(Language))
+    assert all(texts.keys() == push.TEXTS["en"].keys() for texts in push.TEXTS.values())
