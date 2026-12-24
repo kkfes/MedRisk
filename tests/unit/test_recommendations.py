@@ -14,7 +14,8 @@ HEALTHY = {
     "smoking_status": "no", "physical_activity_150min": "yes", "diagnosed_hypertension": "no",
     "diagnosed_diabetes": "no", "family_history": "no",
 }  # fmt: skip
-SITE_TEXTS = [ROOT / "frontend/src/i18n" / name for name in ("advice.ts", "advice.ru.ts")]
+SITE_FILES = {"en": "advice.ts", "ru": "advice.ru.ts", "kk": "advice.kk.ts"}
+SITE_TEXTS = [ROOT / "frontend/src/i18n" / name for name in SITE_FILES.values()]
 
 
 def advice(raised=(), **changes) -> dict[str, list[str]]:
@@ -107,7 +108,7 @@ def test_every_recommendation_has_its_texts_on_the_site_and_in_the_letters():
         text = path.read_text(encoding="utf-8")
         for part in ("title", "text"):
             assert set(re.findall(rf"'advice\.(\w+)\.{part}':", text)) == names
-    for path, language in zip(SITE_TEXTS, ("en", "ru"), strict=True):
+    for path, language in zip(SITE_TEXTS, SITE_FILES, strict=True):
         assert RECOMMENDATIONS[language].keys() == names
         titles = dict(re.findall(r"'advice\.(\w+)\.title': '(.+)',", path.read_text("utf-8")))
         assert titles == RECOMMENDATIONS[language]

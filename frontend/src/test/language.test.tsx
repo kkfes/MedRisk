@@ -61,18 +61,40 @@ describe('the languages (FR-12)', () => {
   it('starts with the saved language, then with the one of the browser', () => {
     expect(detectLocale('ru', ['en-US'])).toBe('ru')
     expect(detectLocale(null, ['ru-RU', 'en'])).toBe('ru')
-    expect(detectLocale(null, ['kk-KZ'])).toBe('ru')
+    expect(detectLocale(null, ['kk-KZ', 'ru'])).toBe('kk')
     expect(detectLocale(null, ['de', 'en-GB', 'ru'])).toBe('en')
     expect(detectLocale('xx', [])).toBe('en')
   })
 
-  it('has the same placeholders in both dictionaries and no English left in Russian', () => {
-    // Terms that are written alike in both languages.
+  it('shows the page in Kazakh', async () => {
+    const user = renderApp('/')
+    await user.click(screen.getByRole('button', { name: 'Қазақша' }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ауру қаупін бағалаңыз')
+    expect(document.documentElement.lang).toBe('kk')
+    expect(document.title).toBe('Басты бет | MedRisk')
+    expect(localStorage.getItem('medrisk.locale')).toBe('kk')
+  })
+
+  it.each(['ru', 'kk'] as const)('has the placeholders of English and no English left in %s', (locale) => {
+    // Terms that are written alike in all languages.
     const same = ['app.name', 'app.page_title', 'admin.column_auc']
+    // "3,9 – 6,1": the Kazakh words for "from" and "to" would depend on the numbers.
+    if (locale === 'kk') same.push('labs.range_between')
     for (const [key, english] of Object.entries(dictionaries.en)) {
-      const russian = dictionaries.ru[key as keyof typeof dictionaries.ru]
-      expect(placeholders(russian), key).toEqual(placeholders(english))
-      if (!same.includes(key)) expect(russian, key).toMatch(/[а-яё]/i)
+      const text = dictionaries[locale][key as keyof typeof dictionaries.en]
+      expect(placeholders(text), key).toEqual(placeholders(english))
+      if (!same.includes(key)) expect(text, key).toMatch(/[а-яё]/i)
+    }
+  })
+
+  it('has no Russian left in Kazakh and no ending that depends on a value', () => {
+    for (const [key, text] of Object.entries(dictionaries.kk)) {
+      // Short terms such as "Гемоглобин" are the same words.
+      if (text.replace(/\{\w+\}/g, '').length > 20) {
+        expect(text, key).not.toBe(dictionaries.ru[key as keyof typeof dictionaries.ru])
+      }
+      expect(text.replace('{number}-сұрақ', ''), key).not.toMatch(/\}-?\p{L}/u)
     }
   })
 
@@ -86,13 +108,27 @@ describe('the languages (FR-12)', () => {
       expect(unitText(label), label).not.toMatch(/[a-z]/i)
     }
   })
+
+  it('writes numbers, dates, ages and units in the Kazakh way', () => {
+    setLocale('kk')
+    expect(formatProbability(0.314)).toBe('31,4 %')
+    expect(formatDate('2026-06-04T09:30:00Z')).toBe('04.06.2026')
+    expect(formatYears(52)).toBe('52 жас')
+    for (const { label } of LAB_TESTS.flatMap(({ units }) => units)) {
+      expect(unitText(label), label).not.toMatch(/[a-z]/i)
+    }
+  })
 })
 
-describe('the texts of the service in Russian', () => {
+describe('the translated texts of the service', () => {
   // The fixture is written by tests/unit/test_site_texts.py from the code of the service.
   it.each([...serverTexts, MOCK_DISCLAIMER])('translates: %s', (text) => {
     setLocale('ru')
+    const russian = translateServerText(text)
+    expect(russian).toMatch(/^[^a-z]*$/)
+    setLocale('kk')
     expect(translateServerText(text)).toMatch(/^[^a-z]*$/)
+    expect(translateServerText(text)).not.toBe(russian)
   })
 
   it('keeps the numbers of a sentence', () => {
@@ -102,6 +138,10 @@ describe('the texts of the service in Russian', () => {
     ).toBe('Ваше значение: 25,7 кг/м², среднее в исследовании: 29,4 кг/м².')
     expect(serverText('Your value is 52 years, the survey average is 50 years.')).toBe(
       'Ваше значение: 52 года, среднее в исследовании: 50 лет.',
+    )
+    setLocale('kk')
+    expect(serverText('Your value is 132 mmHg, the survey average is 123.5 mmHg.')).toBe(
+      'Сіздің мәніңіз: 132 мм сын. бағ., зерттеудегі орташа мән: 123,5 мм сын. бағ.',
     )
   })
 

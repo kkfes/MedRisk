@@ -4,7 +4,7 @@ import type { Range } from './tests'
 
 /** The day of a sample. It has no time, so no time zone may move it to another day. */
 export function formatDay(date: string): string {
-  return getLocale() === 'ru' ? date.split('-').reverse().join('.') : date
+  return getLocale() === 'en' ? date : date.split('-').reverse().join('.')
 }
 
 export function rangeText(range: Range | null): string {

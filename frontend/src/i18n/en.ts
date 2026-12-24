@@ -5,7 +5,7 @@ import { labs } from './labs'
  * English translation table (FR-12).
  *
  * Every user-visible string of the application comes from this table or from its
- * Russian counterpart in `ru.ts`, which has to have the same keys. The keys are
+ * counterparts in `ru.ts` and `kk.ts`, which have to have the same keys. The keys are
  * grouped by the screen that uses them.
  */
 export const en = {

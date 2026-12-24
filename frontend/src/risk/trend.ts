@@ -22,12 +22,12 @@ const pad = (value: number) => String(value).padStart(2, '0')
 
 /**
  * The date in the time zone of the person: `YYYY-MM-DD` in English, which is
- * unambiguous, and `DD.MM.YYYY` in Russian.
+ * unambiguous, and `DD.MM.YYYY` in Russian and Kazakh.
  */
 export function formatDate(isoDate: string): string {
   const date = new Date(isoDate)
   const parts = [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())]
-  return getLocale() === 'ru' ? parts.reverse().join('.') : parts.join('-')
+  return getLocale() === 'en' ? parts.join('-') : parts.reverse().join('.')
 }
 
 /** The time as `HH:MM`, in the time zone of the person. */

@@ -1,35 +1,35 @@
 import { useSyncExternalStore } from 'react'
 import { en } from './en'
 import type { TranslationKey } from './en'
+import { kk } from './kk'
 import { ru } from './ru'
 
 export type { TranslationKey } from './en'
 
 /**
  * The available languages (FR-12). Another one needs a dictionary with the same
- * keys, an entry here and one in `LOCALES`, but no change in the components.
+ * keys, an entry here and in `LOCALES`, and the sentences of the service in
+ * `serverText.ts`, but no change in the components.
  */
-export const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, ru }
+export const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, ru, kk }
 
-export type Locale = 'en' | 'ru'
+export type Locale = 'en' | 'ru' | 'kk'
 
 /** The languages of the switch: the short label and the name in the language itself. */
 export const LOCALES: Array<{ id: Locale; label: string; name: string }> = [
   { id: 'en', label: 'EN', name: 'English' },
   { id: 'ru', label: 'RU', name: 'Русский' },
+  { id: 'kk', label: 'KZ', name: 'Қазақша' },
 ]
 
 const STORAGE_KEY = 'medrisk.locale'
 
-/** The saved choice, then the language of the browser. Kazakh readers get Russian for now. */
+/** The saved choice, then the language of the browser. */
 export function detectLocale(saved: string | null, languages: readonly string[]): Locale {
-  if (saved === 'en' || saved === 'ru') {
-    return saved
-  }
-  for (const language of languages) {
-    const code = language.toLowerCase().split('-')[0]
-    if (code === 'ru' || code === 'kk') return 'ru'
-    if (code === 'en') return 'en'
+  const known = [saved, ...languages.map((language) => language.toLowerCase().split('-')[0])]
+  for (const code of known) {
+    const locale = LOCALES.find(({ id }) => id === code)
+    if (locale) return locale.id
   }
   return 'en'
 }
@@ -77,16 +77,16 @@ export function useLocale(): Locale {
   return useSyncExternalStore(subscribe, getLocale)
 }
 
-/** A number with the decimal sign of the language: 5.9 in English, 5,9 in Russian. */
+/** A number with the decimal sign of the language: 5.9 in English, 5,9 in Russian and Kazakh. */
 export function formatNumber(value: number | string): string {
-  return current === 'ru' ? String(value).replace('.', ',') : String(value)
+  return current === 'en' ? String(value) : String(value).replace('.', ',')
 }
 
 const russianYears = new Intl.PluralRules('ru')
 
-/** An age with its unit: 52 years, 52 года, 45 лет. */
+/** An age with its unit: 52 years, 52 года, 45 лет, 52 жас. */
 export function formatYears(years: number): string {
-  if (current === 'en') return `${years} ${en['unit.years']}`
+  if (current !== 'ru') return `${years} ${t('unit.years')}`
   const form = russianYears.select(years)
   return `${years} ${form === 'one' ? 'год' : form === 'few' ? 'года' : ru['unit.years']}`
 }
