@@ -15,6 +15,7 @@ import type {
   LabReport,
   LabReportInput,
   ModelInfo,
+  Profile,
   PushDevice,
   Recommendation,
   RegistrationCodeSent,
@@ -136,6 +137,7 @@ interface DemoAccount {
   results: AssessmentResult[]
   /** Missing in the accounts made before the reports could be saved. */
   labReports?: LabReport[]
+  birthDate?: string | null
   deactivated?: boolean
 }
 
@@ -337,6 +339,16 @@ export class MockMedRiskApi implements MedRiskApi {
 
   async testPushDevice(): Promise<void> {
     throw new ApiError(t('remind.demo'), 503)
+  }
+
+  async getProfile(): Promise<Profile> {
+    return { birth_date: this.requireAccount().birthDate ?? null }
+  }
+
+  async saveProfile({ birth_date }: Profile): Promise<Profile> {
+    this.requireAccount().birthDate = birth_date
+    this.save()
+    return { birth_date }
   }
 
   async deleteAccount(): Promise<void> {

@@ -124,6 +124,10 @@ The ranges are the ones of the prototype (DIP-8): age 18–90 years, height
 total cholesterol 2–15 mmol/L, HDL cholesterol 0.5–4 mmol/L, fasting glucose
 2–30 mmol/L.
 
+For a signed-in person `src/questionnaire/prefill.ts` fills in the age from the saved date of birth, and
+sex and height from the last assessment of somebody of that age (FR-18). The form then opens on the first
+question without an answer.
+
 Behaviour of the form:
 
 - every field has a real `<label>`; the error message is linked to the field

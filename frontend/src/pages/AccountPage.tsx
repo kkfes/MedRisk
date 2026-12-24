@@ -5,6 +5,7 @@ import { Comparison } from '../account/Comparison'
 import { LabCharts } from '../account/LabCharts'
 import { LatestResult } from '../account/LatestResult'
 import { MeasureCharts } from '../account/MeasureCharts'
+import { PrefillCard } from '../account/PrefillCard'
 import { RiskCharts } from '../account/RiskCharts'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary } from '../api/types'
@@ -97,6 +98,8 @@ export function AccountPage() {
       )}
 
       <LabCharts />
+
+      <PrefillCard />
 
       <section className="card section" aria-labelledby="account-app-title">
         <h2 id="account-app-title">{t('install.title')}</h2>
