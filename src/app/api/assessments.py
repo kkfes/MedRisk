@@ -15,9 +15,16 @@ from app.api.deps import (
     too_many,
 )
 from app.db.models import Assessment, User
-from app.schemas import AssessmentInput, AssessmentResult, AssessmentSummary, LetterRequest
+from app.schemas import (
+    AssessmentInput,
+    AssessmentResult,
+    AssessmentSummary,
+    LetterRequest,
+    WhatIfRequest,
+    WhatIfResult,
+)
 from app.services import history, letters, login_guard, mail
-from app.services.risk import assess
+from app.services.risk import assess, what_if
 
 logger = logging.getLogger("app.assessment")
 router = APIRouter(prefix="/api/v1/assessments", tags=["assessments"])
@@ -44,6 +51,12 @@ def create(
     output = " ".join(f"{risk.target}={risk.probability}" for risk in result.risks)
     logger.info("input=%s model=%s %s", digest, bundle.version, output)
     return result
+
+
+@router.post("/what-if")
+def compare_change(body: WhatIfRequest, bundle: BundleDep) -> WhatIfResult:
+    """How the estimates move when some answers change. Nothing is stored or logged."""
+    return what_if(body.answers, body.change, bundle)
 
 
 @router.get("")

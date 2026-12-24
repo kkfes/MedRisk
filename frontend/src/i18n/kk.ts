@@ -2,6 +2,7 @@ import { adviceKk } from './advice.kk'
 import type { TranslationKey } from './en'
 import { installKk } from './install.kk'
 import { labsKk } from './labs.kk'
+import { whatIfKk } from './whatIf.kk'
 
 /**
  * Kazakh translation table (FR-12), with the keys of `en.ts` in the same order.
@@ -14,6 +15,7 @@ export const kk: Record<TranslationKey, string> = {
   ...labsKk,
   ...adviceKk,
   ...installKk,
+  ...whatIfKk,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',

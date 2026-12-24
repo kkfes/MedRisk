@@ -5,8 +5,8 @@ import pytest
 
 from app.config import DEFAULT_MODEL_PATH
 from app.ml.bundle import BundleError, load_bundle
-from app.schemas import AssessmentInput, Target
-from app.services.risk import assess
+from app.schemas import AssessmentInput, Target, WhatIfChange
+from app.services.risk import assess, what_if
 from tests.conftest import INPUT
 
 TARGETS = get_args(Target)
@@ -151,3 +151,45 @@ def test_healthier_answer_never_raises_a_risk(bundle, changes):
 
     for target in TARGETS:
         assert risk(after, target).probability <= risk(before, target).probability
+
+
+def moved(bundle, answers=INPUT, **change):
+    result = what_if(AssessmentInput(**answers), WhatIfChange(**change), bundle)
+    return {item.target: item for item in result.risks}
+
+
+def test_what_if_agrees_with_an_assessment_of_the_changed_answers(bundle):
+    result = moved(bundle, weight_kg=60, systolic_bp=120, physical_activity_150min="yes")
+    before, after = (
+        run(bundle),
+        run(bundle, weight_kg=60, systolic_bp=120, physical_activity_150min="yes"),
+    )
+
+    for target in TARGETS:
+        for side, expected in ((result[target].before, before), (result[target].after, after)):
+            assert side.probability == risk(expected, target).probability
+            assert side.category == risk(expected, target).category
+
+
+def test_what_if_without_a_change_moves_nothing(bundle):
+    assert all(item.before == item.after for item in moved(bundle).values())
+
+
+def test_what_if_moves_only_the_models_that_use_the_answer(bundle):
+    smoker = {**INPUT, "smoking_status": "yes"}
+    for answers, change in (
+        (INPUT, {"weight_kg": 60}),
+        (INPUT, {"systolic_bp": 110}),
+        (smoker, {"smoking_status": "former"}),
+        (INPUT, {"physical_activity_150min": "yes"}),
+    ):
+        (name,) = change
+        for item in moved(bundle, answers, **change).values():
+            if name in item.uses:
+                assert item.after.probability < item.before.probability, (name, item.target)
+            else:
+                assert item.after == item.before
+    uses = {target: item.uses for target, item in moved(bundle).items()}
+    # The site explains that the measured pressure does not move the heart estimate.
+    assert "systolic_bp" not in uses["cvd"]
+    assert "systolic_bp" in uses["ckd"]
