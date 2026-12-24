@@ -332,13 +332,37 @@ describe('the lab results page', () => {
     )
   })
 
+  it('moves to the result after every upload and says beside the file that it is read', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const { user } = renderPage()
+    const input = screen.getByLabelText('PDF with your results')
+    await user.upload(input, pdfFile())
+
+    const result = (await screen.findByText(/^Tests found: 20\./)).closest('p')
+    expect(result).toHaveFocus()
+    expect(scroll.mock.instances).toEqual([result])
+    expect(screen.getByText('The file is read: report.pdf')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Show the result' }))
+    expect(scroll).toHaveBeenCalledTimes(2)
+    await user.upload(input, pdfFile())
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledTimes(3))
+
+    await user.click(screen.getByRole('button', { name: 'Remove all values' }))
+    expect(screen.queryByRole('button', { name: 'Show the result' })).toBeNull()
+    scroll.mockRestore()
+  })
+
   it('works by hand: a typed value is judged at once and can be removed', async () => {
     const { user } = renderPage()
     await user.selectOptions(screen.getByLabelText('Add a test by hand'), 'Haemoglobin')
     const row = screen.getByRole('row', { name: /^Haemoglobin/ })
     await user.type(within(row).getByRole('textbox'), '75')
     expect(row).toHaveTextContent('Select your sex above')
+    await user.click(screen.getByRole('button', { name: 'Select your sex' }))
+    expect(screen.getByLabelText('Female')).toHaveFocus()
     await user.click(screen.getByLabelText('Male'))
+    expect(screen.queryByRole('button', { name: 'Select your sex' })).toBeNull()
     expect(row).toHaveTextContent('Below the range')
     expect(screen.getByRole('alert')).toHaveTextContent('Contact a doctor today')
     const card = screen.getByRole('article', { name: 'Haemoglobin' })
@@ -352,5 +376,6 @@ describe('the lab results page', () => {
     const { user } = renderPage()
     await user.upload(screen.getByLabelText('PDF with your results'), pdfFile('hello'))
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose a PDF file.')
+    expect(screen.queryByRole('button', { name: 'Show the result' })).toBeNull()
   })
 })

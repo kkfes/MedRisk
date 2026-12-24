@@ -15,6 +15,9 @@ export const labsRu: Record<keyof typeof labs, string> = {
   'labs.file_label': 'PDF с результатами',
   'labs.file_drop': 'Выберите PDF или перетащите его сюда',
   'labs.file_reading': 'Читаем файл …',
+  'labs.file_ready': 'Файл прочитан: {name}',
+  'labs.file_again': 'Выбрать другой PDF',
+  'labs.show_result': 'Показать результат',
   'labs.file_done':
     'Найдено показателей: {count}. Сверьте значения со своим бланком, прежде чем читать дальше.',
   'labs.file_none':
@@ -27,6 +30,8 @@ export const labsRu: Record<keyof typeof labs, string> = {
   'labs.error_no_text':
     'Этот PDF содержит скан или фото без текста, поэтому прочитать его нельзя. Добавьте значения ' +
     'вручную ниже.',
+  'labs.sex_needed': 'Некоторые показатели пока не с чем сравнить: их норма зависит от пола.',
+  'labs.sex_choose': 'Указать пол',
   'labs.sex_label': 'Ваш пол: от него зависят некоторые нормы',
 
   'labs.verdict_none': 'Всё в пределах нормы',

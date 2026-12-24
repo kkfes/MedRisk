@@ -6,6 +6,8 @@ import type { LabTestId } from './tests'
 export interface LabState {
   sex: Sex | ''
   entries: LabEntry[]
+  /** The last file that was read and how many results it held, `null` before the first one. */
+  file: { name: string; found: number } | null
   /** The other results of the last file, without an explanation. */
   others: OtherResult[]
   /** Tests of the last file that have to be typed in. */
@@ -16,7 +18,15 @@ export interface LabState {
   saved: { id: string; content: string } | null
 }
 
-export const EMPTY_LABS: LabState = { sex: '', entries: [], others: [], unread: [], takenOn: '', saved: null }
+export const EMPTY_LABS: LabState = {
+  sex: '',
+  entries: [],
+  file: null,
+  others: [],
+  unread: [],
+  takenOn: '',
+  saved: null,
+}
 
 /**
  * In memory only, like the questionnaire draft. The values reach the account when the

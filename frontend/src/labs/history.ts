@@ -44,6 +44,7 @@ export function toLabState(report: LabReport): LabState {
   const state: LabState = {
     sex: report.sex ?? '',
     takenOn: report.taken_on,
+    file: null,
     unread: [],
     saved: null,
     entries: report.entries.flatMap(({ test_id, value, unit, printed_range }) =>
