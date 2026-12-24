@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # Where the links in the letters lead.
     site_url: str = "http://localhost:5173"
 
+    # How often the server looks for reminders to send. 0 turns them off.
+    reminder_check_minutes: int = Field(default=60, ge=0)
+
     @property
     def mail_sender(self) -> str:
         return self.mail_from or self.smtp_user or "medrisk@localhost"
