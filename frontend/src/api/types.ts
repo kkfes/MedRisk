@@ -245,6 +245,26 @@ export interface RegistrationCodeSent {
 /** The languages of the letters. */
 export type LetterLanguage = 'en' | 'ru' | 'kk';
 
+/** After how many months a reminder comes (FR-17). */
+export type ReminderInterval = 1 | 3 | 6;
+
+/** The device that wants reminders: the address and the keys come from the browser. */
+export interface PushDeviceInput {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+  interval_months: ReminderInterval;
+  language: LetterLanguage;
+}
+
+/** A device with the reminder turned on. */
+export interface PushDevice {
+  id: string;
+  endpoint: string;
+  interval_months: ReminderInterval;
+  language: LetterLanguage;
+  next_reminder_at: string;
+}
+
 /** The answer to a successful sign-in or registration (FR-05, NFR-03). */
 export interface AuthSession {
   access_token: string;

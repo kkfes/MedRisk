@@ -14,6 +14,8 @@
 body {
   min-height: 100vh;
   overflow-x: clip;
+  /* A phone on its side: the content stays clear of the camera. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 #root {
@@ -247,6 +249,29 @@ body {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
+
+/* -------------------------------------------------------- the app on the phone */
+.app-icon {
+  display: block;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+.install-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.install-steps svg { flex: none; width: 24px; height: 24px; color: var(--color-primary); }
 
 .lead {
   max-width: 62ch;

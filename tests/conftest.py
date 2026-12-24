@@ -31,6 +31,7 @@ def settings(tmp_path) -> Settings:
         _env_file=None,
         database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
         jwt_secret="test-secret-that-is-long-enough-for-hs256",
+        reminder_check_minutes=0,
     )
 
 

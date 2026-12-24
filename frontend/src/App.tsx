@@ -1,6 +1,15 @@
 import { ClipboardList, FlaskConical, History, House, LogOut, ShieldUser, UserRound } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 import { ApiContext } from './api/ApiContext'
 import type { MedRiskApi } from './api/port'
 import { RequireSession } from './auth/RequireSession'
@@ -11,6 +20,7 @@ import { t, useLocale } from './i18n'
 import { EMPTY_LABS, LabContext, useLabs } from './labs/store'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/AdminPage'
+import { AppPage } from './pages/AppPage'
 import { AuthPage } from './pages/AuthPage'
 import { CodeLoginPage } from './pages/CodeLoginPage'
 import { HistoryPage } from './pages/HistoryPage'
@@ -61,7 +71,9 @@ export function AppShell({
             </MainContent>
 
             <footer className="site-footer">
-              <p>{t('app.footer_note')}</p>
+              <p>
+                {t('app.footer_note')} <Link to="/app">{t('app.install_link')}</Link>
+              </p>
             </footer>
           </LabContext.Provider>
         </DraftContext.Provider>
@@ -163,6 +175,7 @@ function MainContent({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const { notice } = useSession()
   const store = useSessionStore()
+  const navigate = useNavigate()
   const mainRef = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
 
@@ -173,6 +186,17 @@ function MainContent({ children }: { children: ReactNode }) {
       mainRef.current?.focus({ preventScroll: true })
     }
   }, [pathname])
+
+  // A click on a notification while the site is open, see public/sw.js.
+  useEffect(() => {
+    const worker = navigator.serviceWorker
+    if (!worker) return
+    const open = (event: MessageEvent<{ open?: string }>) => {
+      if (event.data.open) navigate(event.data.open)
+    }
+    worker.addEventListener('message', open)
+    return () => worker.removeEventListener('message', open)
+  }, [navigate])
 
   return (
     <main className="site-main" id="main-content" tabIndex={-1} ref={mainRef}>
@@ -209,6 +233,16 @@ export function AppRoutes() {
       />
       {/* The first address of the page, kept for saved links. */}
       <Route path="/labs/history" element={<Navigate to="/history/labs" replace />} />
+      <Route path="/app" element={<AppPage />} />
+      {/* Where a reminder leads: the result of a guest would not be saved. */}
+      <Route
+        path="/reminder"
+        element={
+          <RequireSession>
+            <Navigate to="/assessment" replace />
+          </RequireSession>
+        }
+      />
       <Route path="/report/:id" element={<ReportPage />} />
       <Route
         path="/history"

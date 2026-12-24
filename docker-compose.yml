@@ -30,6 +30,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       SITE_URL: ${SITE_URL:-http://localhost:8080}
+      REMINDER_CHECK_MINUTES: ${REMINDER_CHECK_MINUTES:-60}
       # The server is reachable only through nginx and from this computer.
       FORWARDED_ALLOW_IPS: "*"
     depends_on:

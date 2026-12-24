@@ -14,6 +14,8 @@ import type {
   LabReportInput,
   LetterLanguage,
   ModelInfo,
+  PushDevice,
+  PushDeviceInput,
   RegistrationCodeSent,
 } from './types'
 
@@ -131,6 +133,27 @@ export class HttpMedRiskApi implements MedRiskApi {
 
   async deleteLabReport(id: string): Promise<void> {
     await this.request<null>('DELETE', `/api/v1/lab-reports/${encodeURIComponent(id)}`)
+  }
+
+  async getPushKey(): Promise<string> {
+    const { public_key } = await this.request<{ public_key: string }>('GET', '/api/v1/push/key')
+    return public_key
+  }
+
+  async listPushDevices(): Promise<PushDevice[]> {
+    return this.request<PushDevice[]>('GET', '/api/v1/push/subscriptions')
+  }
+
+  async savePushDevice(device: PushDeviceInput): Promise<PushDevice> {
+    return this.request<PushDevice>('POST', '/api/v1/push/subscriptions', device)
+  }
+
+  async deletePushDevice(id: string): Promise<void> {
+    await this.request<null>('DELETE', `/api/v1/push/subscriptions/${encodeURIComponent(id)}`)
+  }
+
+  async testPushDevice(id: string): Promise<void> {
+    await this.request<null>('POST', `/api/v1/push/subscriptions/${encodeURIComponent(id)}/test`)
   }
 
   async deleteAccount(): Promise<void> {

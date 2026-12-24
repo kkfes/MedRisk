@@ -48,6 +48,7 @@ Note the `«include»`-style dependency: *view risk report* always follows *calc
 | History service | Persist/read assessments and saved lab reports, trends, deletion | FR-06, FR-07, FR-14, NFR-04 |
 | Auth service | Registration, login, JWT, password hashing, limit of failed sign-ins | FR-05, NFR-03 |
 | Mail service | One-time codes and results by e-mail over SMTP; a test mailbox (Mailpit) in Docker | FR-15 |
+| Push service | Devices with a reminder; a check inside the server every hour sends the due ones through the push service of the browser (Web Push, VAPID) | FR-17 |
 | Admin service | List, deactivate and activate accounts, view model versions; no health data | FR-08 |
 | Inference service | Loads the versioned model bundle, predicts probabilities | FR-02, FR-09, NFR-08 |
 | Data pipeline (pandas) | Download, clean, impute, encode, split | FR-10, NFR-12 |
@@ -70,6 +71,8 @@ The separate `answer` table was dropped because the snapshot already holds every
 `login_attempts` has no link to `users`: failed sign-ins for unknown e-mails count as well.
 `lab_reports` keeps the values of a laboratory report in two JSON columns: they are read and
 replaced only as a whole. The PDF is never sent to the server.
+`push_subscriptions` has one row for each device, so a phone and a computer can have different
+intervals. The reminder is counted from the later of `counted_from` and the last assessment.
 `email_codes` keeps one keyed hash per account, so a new code replaces the old one.
 `registration_codes` holds keyed hashes of people without an account yet; the account is created only
 with the right code.

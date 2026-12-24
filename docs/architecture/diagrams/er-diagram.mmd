@@ -3,6 +3,7 @@
 erDiagram
     USERS ||--o{ ASSESSMENTS : "submits"
     USERS ||--o{ LAB_REPORTS : "saves"
+    USERS ||--o{ PUSH_SUBSCRIPTIONS : "is reminded on"
     USERS ||--o| EMAIL_CODES : "receives"
     ASSESSMENTS ||--|{ RISK_RESULTS : "produces"
     RISK_RESULTS ||--o{ FACTOR_CONTRIBUTIONS : "explains"
@@ -31,6 +32,16 @@ erDiagram
         varchar sex "female | male, optional"
         json entries "tests with rules on the site"
         json others "other tests as printed"
+    }
+    PUSH_SUBSCRIPTIONS {
+        varchar id PK "random UUID"
+        varchar user_id FK
+        varchar endpoint UK "address of the device"
+        varchar p256dh "public key of the device"
+        varchar auth "secret of the device"
+        int interval_months "1 | 3 | 6"
+        varchar language "en | ru | kk"
+        timestamptz counted_from "turned on, changed or sent"
     }
     REGISTRATION_CODES {
         varchar email_key PK "keyed hash of the e-mail"

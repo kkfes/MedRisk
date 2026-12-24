@@ -1,5 +1,6 @@
 import { adviceKk } from './advice.kk'
 import type { TranslationKey } from './en'
+import { installKk } from './install.kk'
 import { labsKk } from './labs.kk'
 
 /**
@@ -12,6 +13,7 @@ import { labsKk } from './labs.kk'
 export const kk: Record<TranslationKey, string> = {
   ...labsKk,
   ...adviceKk,
+  ...installKk,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
@@ -26,6 +28,7 @@ export const kk: Record<TranslationKey, string> = {
     'Аккаунттар мен нәтижелер тек осы браузерде сақталады.',
   'app.page_title': '{page} | MedRisk',
   'app.language': 'Тіл',
+  'app.install_link': 'Қолданбаны орнату және еске салуды қосу',
 
   /* ----------------------------------------------------------- api errors */
   'error.unreachable': 'MedRisk сервисі қолжетімсіз. Кейінірек қайталап көріңіз.',

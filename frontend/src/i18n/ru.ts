@@ -1,10 +1,12 @@
 import { adviceRu } from './advice.ru'
 import type { TranslationKey } from './en'
+import { installRu } from './install.ru'
 import { labsRu } from './labs.ru'
 
 /** Russian translation table (FR-12), with the keys of `en.ts` in the same order. */
 export const ru: Record<TranslationKey, string> = {
   ...labsRu,
+  ...installRu,
   ...adviceRu,
 
   /* ------------------------------------------------------------------ app */
@@ -20,6 +22,7 @@ export const ru: Record<TranslationKey, string> = {
     'Аккаунты и результаты хранятся только в этом браузере.',
   'app.page_title': '{page} | MedRisk',
   'app.language': 'Язык',
+  'app.install_link': 'Установить приложение и включить напоминание',
 
   /* ----------------------------------------------------------- api errors */
   'error.unreachable': 'Сервис MedRisk недоступен. Попробуйте позже.',

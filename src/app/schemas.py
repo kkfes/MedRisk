@@ -1,8 +1,10 @@
 """Request and response bodies of the REST API."""
 
+from base64 import urlsafe_b64decode
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
+from cryptography.hazmat.primitives.asymmetric.ec import SECP256R1, EllipticCurvePublicKey
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -299,3 +301,50 @@ class AdminModel(BaseModel):
     metrics: dict[str, float | tuple[float, float]]
     is_current: bool = Field(description="Whether the server uses this model now.")
     results: int = Field(description="Number of stored results of this model.")
+
+
+# The server sends requests to the address of a device, so it accepts only known push services:
+# Chrome and Android, Firefox, Windows, Apple. The host is letters, digits, dots and hyphens:
+# addresses that two programs could read differently are refused.
+PUSH_ENDPOINT = (
+    r"^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com"
+    r"|[a-z0-9.-]+\.notify\.windows\.com|[a-z0-9.-]+\.push\.apple\.com)/[!-\[\]-~]*$"
+)
+
+
+class PushKeys(BaseModel):
+    """The keys of the browser in base64url: only the device can read the notification."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    p256dh: str = Field(pattern=r"^[A-Za-z0-9_-]{87}$")
+    auth: str = Field(pattern=r"^[A-Za-z0-9_-]{22}$")
+
+    @field_validator("p256dh")
+    @classmethod
+    def is_point(cls, value: str) -> str:
+        EllipticCurvePublicKey.from_encoded_point(SECP256R1(), urlsafe_b64decode(value + "="))
+        return value
+
+
+class PushSubscriptionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    endpoint: str = Field(
+        max_length=1000, pattern=PUSH_ENDPOINT, description="The address the browser gave."
+    )
+    keys: PushKeys
+    interval_months: Literal[1, 3, 6] = 3
+    language: Language = "en"
+
+
+class PushSubscriptionOut(BaseModel):
+    id: str
+    endpoint: str
+    interval_months: int
+    language: Language
+    next_reminder_at: datetime
+
+
+class PushKey(BaseModel):
+    public_key: str = Field(description="VAPID key in base64url.")

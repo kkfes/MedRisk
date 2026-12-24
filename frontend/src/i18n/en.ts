@@ -1,4 +1,5 @@
 import { advice } from './advice'
+import { install } from './install'
 import { labs } from './labs'
 
 /**
@@ -11,6 +12,7 @@ import { labs } from './labs'
 export const en = {
   ...labs,
   ...advice,
+  ...install,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
@@ -25,6 +27,7 @@ export const en = {
     'Accounts and results are stored in this browser only.',
   'app.page_title': '{page} | MedRisk',
   'app.language': 'Language',
+  'app.install_link': 'Install the app and turn on the reminder',
 
   /* ----------------------------------------------------------- api errors */
   'error.unreachable': 'The MedRisk service is not reachable. Please try again later.',

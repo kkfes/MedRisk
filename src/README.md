@@ -41,6 +41,8 @@ server uses SQLite and a temporary JWT secret.
 | `GET /api/v1/assessments`, `GET` and `DELETE /api/v1/assessments/{id}` | token |
 | `POST /api/v1/assessments/{id}/email` | token, confirmed address |
 | `GET` and `POST /api/v1/lab-reports`, `PUT` and `DELETE /api/v1/lab-reports/{id}` | token |
+| `GET /api/v1/push/key` | public |
+| `GET` and `POST /api/v1/push/subscriptions`, `DELETE /api/v1/push/subscriptions/{id}`, `POST /api/v1/push/subscriptions/{id}/test` | token |
 
 After changing a schema or a route, run `python -m app.export_openapi` in `src/` and commit the
 result. After changing a table, run `alembic revision --autogenerate -m "..."`.
@@ -82,6 +84,20 @@ https://myaccount.google.com/apppasswords and use it as `SMTP_PASSWORD`. The nor
 mailbox does not work.
 
 Known limit: an account from before the code at the registration can carry somebody else's address.
+
+## Reminders
+
+A user turns on a notification for a device on the page `/app` of the site. Every hour, and at the
+start, the server looks for devices whose interval is over and sends the reminder through the push
+service of the browser (Google, Mozilla, Microsoft or Apple). The computer with the server needs the
+internet for that. `REMINDER_CHECK_MINUTES` changes the hour, 0 turns the reminders off.
+
+- The text names no result, and only the device can decrypt it.
+- The server identifies itself with a key derived from `JWT_SECRET`. After a change of the secret
+  the reminders have to be turned on again.
+- Browsers allow notifications only at an https address or at `localhost`. An iPhone needs the site
+  on its Home Screen (iOS 16.4 or later), so there it works only after the site has an https address.
+  Set `SITE_URL` to that address: Apple requires a valid contact in every request.
 
 ## Protection of the sign-in
 
