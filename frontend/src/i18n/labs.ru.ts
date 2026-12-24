@@ -172,8 +172,11 @@ export const labsRu: Record<keyof typeof labs, string> = {
   'labs.change_up': 'Выше на {step}: {date} было {before}.',
   'labs.change_down': 'Ниже на {step}: {date} было {before}.',
   'labs.change_same': 'Значение то же, что и {date}.',
-  'labs.trend_label':
-    '{test}: график, значений: {count}, с {from} по {to}. Все они есть в списке ниже.',
+  'labs.charts_title': 'Как меняются ваши анализы',
+  'labs.charts_intro':
+    'Зелёная область показывает норму из каждого бланка. Наведите на точку или нажмите, чтобы ' +
+    'увидеть значение и дату. Сначала идут показатели, которые требуют внимания.',
+  'labs.charts_all': 'Все показатели, которые можно сравнить: {count}',
   'labs.trend_range': 'норма из каждого бланка',
   'labs.trend_values': 'Все значения',
   'labs.trend_norm': 'норма {range}',

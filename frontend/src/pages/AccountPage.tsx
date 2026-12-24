@@ -2,6 +2,7 @@ import { ChartSpline, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Comparison } from '../account/Comparison'
+import { LabCharts } from '../account/LabCharts'
 import { LatestResult } from '../account/LatestResult'
 import { MeasureCharts } from '../account/MeasureCharts'
 import { PrefillCard } from '../account/PrefillCard'
@@ -16,7 +17,7 @@ import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
 /**
- * The account of the signed-in user: the last result, the charts (FR-07), the
+ * The account of the signed-in user: the last result, the charts (FR-07, FR-14), the
  * comparison of two results and the deletion of the account (FR-05, NFR-04). The
  * list of all records, with the deletion of a single one, is the history page.
  */
@@ -96,15 +97,9 @@ export function AccountPage() {
         <Overview assessments={assessments} />
       )}
 
-      <PrefillCard />
+      <LabCharts />
 
-      <section className="card section" aria-labelledby="account-labs-title">
-        <h2 id="account-labs-title">{t('labs.history_title')}</h2>
-        <p>{t('labs.history_intro')}</p>
-        <Link className="btn btn--secondary" to="/history/labs">
-          {t('labs.history_open')}
-        </Link>
-      </section>
+      <PrefillCard />
 
       <section className="card section" aria-labelledby="account-app-title">
         <h2 id="account-app-title">{t('install.title')}</h2>
@@ -181,6 +176,7 @@ function Overview({ assessments }: { assessments: AssessmentSummary[] }) {
         <a href="#trend-title">{t('history.trend_title')}</a>
         {assessments.length > 1 ? <a href="#compare-title">{t('compare.title')}</a> : null}
         <a href="#measures-title">{t('measure.title')}</a>
+        <a href="#lab-charts-title">{t('labs.charts_title')}</a>
         <a href="#account-title">{t('history.account_title')}</a>
       </nav>
       <LatestResult assessments={assessments} />
