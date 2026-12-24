@@ -35,6 +35,7 @@ server uses SQLite and a temporary JWT secret.
 | `POST /api/v1/auth/register/code`, `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | public |
 | `POST /api/v1/auth/code`, `POST /api/v1/auth/code/login` | public |
 | `GET /api/v1/auth/me`, `DELETE /api/v1/account` | token |
+| `GET` and `PUT /api/v1/account/profile` | token |
 | `POST /api/v1/assessments` | guest or token; stored only with a token |
 | `GET /api/v1/admin/users`, `POST /api/v1/admin/users/{id}/deactivate` and `/activate` | administrator |
 | `GET /api/v1/admin/models` | administrator |

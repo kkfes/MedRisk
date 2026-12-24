@@ -236,6 +236,12 @@ export interface UserAccount {
   created_at: string;
 }
 
+/** What the questionnaire can fill in by itself (FR-18). */
+export interface Profile {
+  /** `YYYY-MM-DD`, or `null` when the person did not give it. */
+  birth_date: string | null;
+}
+
 /** The answer to the first step of a registration (FR-15). */
 export interface RegistrationCodeSent {
   /** False when the server sends no e-mail: the account can be created at once. */

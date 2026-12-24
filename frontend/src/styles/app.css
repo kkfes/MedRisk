@@ -548,6 +548,10 @@ body {
 
 .question__optional svg { flex: none; width: 20px; height: 20px; }
 
+.questionnaire__prefilled { margin-bottom: var(--space-5); }
+.questionnaire__prefilled p { margin: 0; }
+.birth-date .field__input { max-width: 13rem; }
+
 .question__actions {
   display: flex;
   gap: var(--space-3);

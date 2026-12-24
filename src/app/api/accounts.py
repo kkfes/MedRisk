@@ -19,6 +19,7 @@ from app.schemas import (
     CodeRequest,
     CodeSent,
     Login,
+    Profile,
     Registration,
     RegistrationCodeSent,
     Token,
@@ -203,6 +204,20 @@ def login_with_code(
 @router.get("/auth/me")
 def me(user: CurrentUser) -> UserOut:
     return user_out(user)
+
+
+@router.get("/account/profile")
+def get_profile(user: CurrentUser) -> Profile:
+    # Not validated again: a person who turned 91 can still see and remove the date.
+    return Profile.model_construct(birth_date=user.birth_date)
+
+
+@router.put("/account/profile")
+def save_profile(body: Profile, user: CurrentUser, session: SessionDep) -> Profile:
+    """Stores the date of birth, from which the site fills in the age."""
+    user.birth_date = body.birth_date
+    session.commit()
+    return body
 
 
 @router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)

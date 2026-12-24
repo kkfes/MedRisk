@@ -251,6 +251,20 @@ export const en = {
 
   /* ------------------------------------------------------- questionnaire */
   'questionnaire.title': 'Health questionnaire',
+  'questionnaire.loading': 'Loading …',
+  'questionnaire.prefilled': 'Filled in for you: {answers}.',
+  'questionnaire.prefilled_change': 'Change these answers',
+  'birth.title': 'Filling in the questionnaire',
+  'birth.offer_title': 'Save typing your age every time',
+  'birth.text':
+    'Save your date of birth, and the questionnaire will fill in your age by itself. Sex ' +
+    'and height come from your last assessment. Only you see the date.',
+  'birth.label': 'Date of birth',
+  'birth.save': 'Save the date',
+  'birth.remove': 'Remove the date',
+  'birth.error': 'Enter a date of birth for an age from {min} to {max} years.',
+  'birth.saved': 'The date is saved. The questionnaire will fill in your age.',
+  'birth.removed': 'The date is removed.',
   'questionnaire.progress_label': 'Questionnaire progress',
   'questionnaire.progress': 'Question {number} of {total}',
   'questionnaire.section_about': 'About you',
