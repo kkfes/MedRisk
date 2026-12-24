@@ -142,13 +142,15 @@ Behaviour of the form:
 
 ## The lab results
 
-`/labs` reads a PDF from a laboratory (FR-14). The file is read in the browser and never
+`/labs` reads a PDF from a laboratory or photos of the report (FR-14). The file is read in the browser and never
 sent. A signed-in user can save the values with the date of the sample; `/history/labs` then shows
 how every test changed. Without a press on "Save" nothing leaves the browser.
 
 | File | What it does |
 |---|---|
-| `src/labs/readPdf.ts` | The text lines of the PDF, with pdf.js. A scan has no text and is refused. |
+| `src/labs/readPdf.ts` | The text lines of the PDF, with pdf.js. A scan has no text: its pages are drawn and read like photos. |
+| `src/labs/readReport.ts` | Takes the chosen files, up to 5, and gives the lines of all pages. |
+| `src/labs/photo/` | Recognises the text of a photo, see below. |
 | `src/labs/parse.ts` | Finds the test, the value, the unit and the printed range in a line. What is not clear is reported as unread, never guessed. A test without its own rules is shown with the name and the range of the report, and without an explanation. |
 | `src/labs/tests.ts` | The 29 tests with their units, general ranges, urgent limits and sources. |
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
@@ -160,6 +162,28 @@ The page starts with an overall verdict and a ring with the number of normal val
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
 Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
+### Photos
+
+Two small open models of PaddleOCR ([`src/labs/photo/models`](src/labs/photo/models/README.md)) run in a
+web worker with ONNX Runtime: one finds the lines of text, the other reads them. The site loads them
+(about 25 MB with the runtime) only when somebody chooses a photo. A page takes 10 to 15 seconds.
+
+A wrong value is worse than a missing one, so every number is read twice from two cuts. If the two
+differ, or if the decimal point, the unit and range, or the value itself seem lost, the person is
+asked to type the value in. The page also shows the photo and asks to compare every value.
+
+Checked on 24 December 2026 with 20 pages of example reports from Invitro, DNKOM and Quest and our own
+made-up report. The pages were turned into photos by a script (tilt, perspective, shadow, blur, noise),
+so **no photo of a real phone was tried yet**. Compared with the text of the PDF:
+
+| Pictures | Values of known tests read correctly | Read wrongly |
+| --- | --- | --- |
+| 40 like a photo of 8 or 12 megapixels | 374 of 390 (96 %) | 0 |
+| 20 like a picture compressed by a messenger (960 x 1280) | 154 of 195 (79 %) | 3 |
+
+The other values were left for the person to type in. Tesseract was tried first and read only about
+half of the values, mostly because of table lines and coloured cells.
+
 `src/test/fixtures/lab-report.pdf` is a made-up report for the tests and the demonstration.
 
 ## The risk report

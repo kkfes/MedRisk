@@ -1,20 +1,32 @@
-import type { TextItem } from 'pdfjs-dist/types/src/display/api'
+import type { PDFDocumentProxy, TextItem } from 'pdfjs-dist/types/src/display/api'
+import type { Picture } from './photo/image'
+import { toPicture } from './photo/loadPicture'
 
 /** Why a file gives no text; the page has a message for each. */
-export type PdfProblem = 'too_large' | 'locked' | 'not_pdf' | 'no_text'
+export type FileProblem =
+  | 'too_large'
+  | 'too_many'
+  | 'locked'
+  | 'not_pdf'
+  | 'not_picture'
+  | 'no_text'
+  | 'no_reader'
 
-export class PdfError extends Error {
-  readonly problem: PdfProblem
 
-  constructor(problem: PdfProblem) {
+export class FileError extends Error {
+  readonly problem: FileProblem
+
+  constructor(problem: FileProblem) {
     super(problem)
-    this.name = 'PdfError'
+    this.name = 'FileError'
     this.problem = problem
   }
 }
 
-const MAX_BYTES = 20 * 1024 * 1024
+export const MAX_BYTES = 20 * 1024 * 1024
 const MAX_PAGES = 30
+/** Recognising a scan takes several seconds a page. */
+const MAX_SCANNED_PAGES = 5
 
 export interface Piece {
   x: number
@@ -54,12 +66,15 @@ export function toLines(pieces: Piece[]): string[] {
 }
 
 /**
- * The text lines of a PDF. The file is read inside the browser and is never
- * sent anywhere. The library is loaded with the first file, not with the site.
+ * Opens a PDF inside the browser; it is never sent anywhere. The library is loaded with
+ * the first file, not with the site.
  */
-export async function readPdfLines(file: File): Promise<string[]> {
+async function withPdf<Result>(
+  file: File,
+  read: (document: PDFDocumentProxy) => Promise<Result>,
+): Promise<Result> {
   if (file.size > MAX_BYTES) {
-    throw new PdfError('too_large')
+    throw new FileError('too_large')
   }
   const [pdfjs, { createPdfWorker }] = await Promise.all([
     import('pdfjs-dist/legacy/build/pdf.mjs'),
@@ -69,7 +84,21 @@ export async function readPdfLines(file: File): Promise<string[]> {
   const worker = port ? pdfjs.PDFWorker.create({ port }) : undefined
   const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), worker })
   try {
-    const document = await task.promise
+    return await read(await task.promise)
+  } catch (cause) {
+    if (cause instanceof FileError) throw cause
+    const name = cause instanceof Error ? cause.name : ''
+    throw new FileError(name === 'PasswordException' ? 'locked' : 'not_pdf')
+  } finally {
+    await task.destroy()
+    worker?.destroy()
+    port?.terminate()
+  }
+}
+
+/** The text lines of a PDF. */
+export function readPdfLines(file: File): Promise<string[]> {
+  return withPdf(file, async (document) => {
     const lines: string[] = []
     for (let number = 1; number <= Math.min(document.numPages, MAX_PAGES); number += 1) {
       const page = await document.getPage(number)
@@ -86,16 +115,32 @@ export async function readPdfLines(file: File): Promise<string[]> {
       lines.push(...toLines(pieces))
     }
     if (lines.length === 0) {
-      throw new PdfError('no_text')
+      throw new FileError('no_text')
     }
     return lines
-  } catch (cause) {
-    if (cause instanceof PdfError) throw cause
-    const name = cause instanceof Error ? cause.name : ''
-    throw new PdfError(name === 'PasswordException' ? 'locked' : 'not_pdf')
-  } finally {
-    await task.destroy()
-    worker?.destroy()
-    port?.terminate()
-  }
+  })
+}
+
+/** Draws the pages of a scanned PDF, one after the other. */
+export function readPdfPictures(
+  file: File,
+  onPage: (page: Picture, preview: Blob, number: number, count: number) => Promise<void>,
+): Promise<void> {
+  return withPdf(file, async (document) => {
+    const count = Math.min(document.numPages, MAX_SCANNED_PAGES)
+    for (let number = 1; number <= count; number += 1) {
+      const page = await document.getPage(number)
+      const { width, height } = page.getViewport({ scale: 1 })
+      const viewport = page.getViewport({ scale: 2600 / Math.max(width, height) })
+      const canvas = window.document.createElement('canvas')
+      canvas.width = Math.round(viewport.width)
+      canvas.height = Math.round(viewport.height)
+      await page.render({ canvas, viewport }).promise
+      const preview = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, 'image/jpeg', 0.85)
+      })
+      const picture = toPicture(canvas)
+      if (preview) await onPage(picture, preview, number, count)
+    }
+  })
 }

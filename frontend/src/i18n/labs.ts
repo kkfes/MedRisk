@@ -7,19 +7,20 @@
 export const labs = {
   'labs.title': 'Check your lab results',
   'labs.intro':
-    'Choose the PDF from your laboratory, in Russian or English. MedRisk finds your blood tests, ' +
-    'shows which values are outside the normal range and suggests what to do next.',
+    'Choose the PDF from your laboratory or take a photo of the report, in Russian or English. ' +
+    'MedRisk finds your blood tests, shows which values are outside the normal range and suggests ' +
+    'what to do next.',
   'labs.privacy':
     'The file is read inside your browser and is not sent anywhere. The values are saved only if ' +
     'you press “Save”.',
   'labs.disclaimer':
     'This is general information, not a diagnosis. A single value outside the range is common in ' +
     'healthy people. Only a doctor who knows you can say what it means.',
-  'labs.file_label': 'PDF with your results',
-  'labs.file_drop': 'Choose a PDF or drop it here',
+  'labs.file_label': 'PDF or photo of your results',
+  'labs.file_drop': 'Choose a PDF or photos, or drop them here',
   'labs.file_reading': 'Reading the file …',
   'labs.file_ready': 'The file is read: {name}',
-  'labs.file_again': 'Choose another PDF',
+  'labs.file_again': 'Choose another file',
   'labs.show_result': 'Show the result',
   'labs.file_done': 'Tests found: {count}. Compare the values with your report before you read on.',
   'labs.file_none':
@@ -28,9 +29,22 @@ export const labs = {
   'labs.error_too_large': 'This file is larger than 20 MB. Choose a smaller one.',
   'labs.error_locked':
     'This PDF is protected with a password. Save a copy without it, or add your values by hand.',
-  'labs.error_not_pdf': 'This file could not be opened. Choose a PDF file.',
-  'labs.error_no_text':
-    'This PDF is a scan or a photo without text, so it cannot be read. Add your values by hand below.',
+  'labs.error_not_pdf': 'This file could not be opened. Choose a PDF or a photo.',
+  'labs.error_no_text': 'No text was found in this file. Add your values by hand below.',
+  'labs.error_too_many': 'Choose up to 5 files of one report at a time.',
+  'labs.error_not_picture':
+    'This photo could not be opened. Save it as JPG or PNG, or add your values by hand.',
+  'labs.error_no_reader':
+    'The photo could not be read. Check your connection and try again, or add your values by hand.',
+  'labs.photo_hint':
+    'For a photo: lay the sheet flat in good light, keep it straight and fill the picture with it. ' +
+    'You can choose several pages at once.',
+  'labs.photo_reading': 'Reading the photo … {percent}%',
+  'labs.photo_check':
+    'These values were read from a photo, and a digit can be wrong. Compare every value with your ' +
+    'report and correct it in the table below.',
+  'labs.photo_show': 'Show the photo to compare',
+  'labs.photo_alt': 'Photo of your report, page {number}',
   'labs.sex_needed': 'Some values cannot be compared yet: their normal range depends on your sex.',
   'labs.sex_choose': 'Select your sex',
   'labs.sex_label': 'Your sex, because some normal ranges depend on it',

@@ -11,7 +11,7 @@ import { t } from '../i18n'
 import { en } from '../i18n/en'
 import { interpret, otherStatus, questionnaireAnswers, type LabEntry } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
-import { PdfError, readPdfLines, toLines } from '../labs/readPdf'
+import { FileError, readPdfLines, toLines } from '../labs/readPdf'
 import { LAB_TESTS } from '../labs/tests'
 
 // jsdom has no workers: the library then reads the file in the same thread.
@@ -182,6 +182,12 @@ describe('the lines of a laboratory report', () => {
     expect(read('Глюкоза норма 3,3-5,5 ммоль/л')).toMatchObject({ entries: [], unread: ['glucose'] })
   })
 
+  it('tells the number of a row from a value that begins its line', () => {
+    expect(only('16 мм/ч < 20', 'СОЭ (по Вестергену)')).toEqual([['esr', '16', 'mm/h']])
+    expect(only('326 тыс/мкл 150 - 400', 'Тромбоциты')).toEqual([['platelets', '326', '10⁹/L']])
+    expect(only('16 Глюкоза 5,4 ммоль/л')).toEqual([['glucose', '5.4', 'mmol/L']])
+  })
+
   it('finds the sex of the person', () => {
     expect(read('Пациент: Образец', 'Пол: Ж').sex).toBe('female')
     expect(read('Пол мужской').sex).toBe('male')
@@ -275,7 +281,7 @@ describe('the PDF reader', () => {
   })
 
   it('says that a file is not a PDF', async () => {
-    await expect(readPdfLines(pdfFile('hello'))).rejects.toEqual(new PdfError('not_pdf'))
+    await expect(readPdfLines(pdfFile('hello'))).rejects.toEqual(new FileError('not_pdf'))
   })
 })
 
@@ -296,7 +302,7 @@ describe('the lab results page', () => {
 
   it('shows what is outside the range with advice, and fills the questionnaire', async () => {
     const { user, createAssessment } = renderPage()
-    await user.upload(screen.getByLabelText('PDF with your results'), pdfFile())
+    await user.upload(screen.getByLabelText('PDF or photo of your results'), pdfFile())
 
     expect(await screen.findByText('9 of 20 values are outside their range.')).toBeInTheDocument()
     expect(
@@ -335,7 +341,7 @@ describe('the lab results page', () => {
   it('moves to the result after every upload and says beside the file that it is read', async () => {
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
     const { user } = renderPage()
-    const input = screen.getByLabelText('PDF with your results')
+    const input = screen.getByLabelText('PDF or photo of your results')
     await user.upload(input, pdfFile())
 
     const result = (await screen.findByText(/^Tests found: 20\./)).closest('p')
@@ -374,8 +380,8 @@ describe('the lab results page', () => {
 
   it('explains why a file could not be read', async () => {
     const { user } = renderPage()
-    await user.upload(screen.getByLabelText('PDF with your results'), pdfFile('hello'))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a PDF file.')
+    await user.upload(screen.getByLabelText('PDF or photo of your results'), pdfFile('hello'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a PDF or a photo.')
     expect(screen.queryByRole('button', { name: 'Show the result' })).toBeNull()
   })
 })

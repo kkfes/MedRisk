@@ -70,7 +70,7 @@ simplest way to meet NFR-04, so there is no `session_id`. The account and the us
 The separate `answer` table was dropped because the snapshot already holds every answer.
 `login_attempts` has no link to `users`: failed sign-ins for unknown e-mails count as well.
 `lab_reports` keeps the values of a laboratory report in two JSON columns: they are read and
-replaced only as a whole. The PDF is never sent to the server.
+replaced only as a whole. The PDF or photo is never sent to the server.
 `users.birth_date` is optional and exists only to fill in the age of the questionnaire; an
 assessment still stores the age, not the date.
 `push_subscriptions` has one row for each device, so a phone and a computer can have different

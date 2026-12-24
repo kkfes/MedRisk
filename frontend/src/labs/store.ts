@@ -6,8 +6,11 @@ import type { LabTestId } from './tests'
 export interface LabState {
   sex: Sex | ''
   entries: LabEntry[]
-  /** The last file that was read and how many results it held, `null` before the first one. */
-  file: { name: string; found: number } | null
+  /**
+   * The last file that was read and how many results it held, `null` before the first one.
+   * `photos` are the pictures to compare with, when the values were recognised on a photo.
+   */
+  file: { name: string; found: number; photos: string[] } | null
   /** The other results of the last file, without an explanation. */
   others: OtherResult[]
   /** Tests of the last file that have to be typed in. */
