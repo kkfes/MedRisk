@@ -109,6 +109,11 @@ const UNITS = UNIT_PATTERNS.map(
   ([label, source]) => [label, new RegExp(`(?<![\\p{L}])(?:${source})(?![\\p{L}\\d])`, 'u')] as const,
 )
 
+const STARTS_WITH_UNIT = new RegExp(
+  `^(?:${UNIT_PATTERNS.map(([, source]) => source).join('|')})(?![\\p{L}\\d])`,
+  'iu',
+)
+
 /** Units of tests that MedRisk does not know, read only behind a value. */
 const OTHER_UNIT =
   /(?<![\p{L}\d/])(?:\/100 ?(?:wbc|лейк\S*)|[\p{L}μ]{1,8}\.?(?:\/(?:\d+(?:\.\d+)? ?)?[\p{L}μ]{1,6}\d?)+|сек\.?|sec\.?|seconds|мин\.?|min\.?|ед\.?|ме|мм|mm)(?![\p{L}\d/])/u
@@ -149,7 +154,10 @@ function clean(line: string): string {
       .replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ')
       // 25-OH vitamin D: the number is a part of the name.
       .replace(/25\s*[-(]*\s*(?:oh|он|о[hн]|гидрокси|hydroxy)\)?/gi, ` ${TWENTY_FIVE}oh`)
-      .replace(/^\s*\d+[.)]?\s+(?=\p{L})/u, '')
+      // The number of a row, but not "16 мм/ч": there it is the value.
+      .replace(/^\s*\d+[.)]?\s+(?=\p{L})/u, (number, _at, all: string) =>
+        STARTS_WITH_UNIT.test(all.slice(number.length)) ? number : '',
+      )
       .replace(/\s+/g, ' ')
       .trim()
   )
@@ -255,13 +263,15 @@ function continuesScale(line: Line | undefined): boolean {
   return SCALE.test(line.text) || (!words && [...line.text.matchAll(RANGES)].length > 0)
 }
 
-function readRange(tail: string): Range | undefined {
+function readRange(tail: string, fromPhoto = false): Range | undefined {
   const ranges = [...tail.matchAll(RANGES)]
   if (ranges.length !== 1 || SCALE.test(tail)) {
     return undefined
   }
   const before = tail.slice(0, ranges[0].index).replace(FLAGS, '')
-  return before === '' ? (toRange(ranges[0]) ?? undefined) : undefined
+  // The smallest print is the unit: "108 rin 120-140" was "108 г/л 120-140".
+  const isLostUnit = fromPhoto && /^[^\d<>≤≥]{1,8}$/.test(before)
+  return before === '' || isLostUnit ? (toRange(ranges[0]) ?? undefined) : undefined
 }
 
 /** Without a printed unit the size of the value has to leave only one possible. */
@@ -275,8 +285,13 @@ function isPlausible(test: LabTest, value: number): boolean {
   return value >= test.plausible[0] && value <= test.plausible[1]
 }
 
+/** "294" beside "19.0 - 37.0" was 29.4: the point is the first thing a photo loses. */
+function hasLostPoint(value: string, tail: string): boolean {
+  return /^\d{2,}$/.test(value) && [...tail.matchAll(RANGES)].some(([range]) => /\d\.\d.*\d\.\d|^[^\d]+\d+\.\d/.test(range))
+}
+
 /** The value, the unit and the range of a line, after the name of the test. */
-function readResult(test: LabTest, text: string): LabEntry | null {
+function readResult(test: LabTest, text: string, fromPhoto: boolean): LabEntry | null {
   const units = UNITS.filter(([, pattern]) => pattern.test(text)).map(([label]) => label)
   const rest = UNITS.reduce((line, [, pattern]) => line.replace(pattern, ' '), text)
     // "(WBC)" and "(25-OH)" belong to the name, "(3.9 - 5.5)" is a range.
@@ -294,11 +309,16 @@ function readResult(test: LabTest, text: string): LabEntry | null {
   if (free && !(bounded && (bounded.index as number) < (free.index as number))) {
     value = free[0]
     end = (free.index as number) + value.length
-  } else if (bounded) {
+  } else if (bounded && !(fromPhoto && [...rest.matchAll(RANGES)].length < 2)) {
+    // On a photo a single "< 5.0" is the range of a value that was not recognised.
     // "< 0.6": the laboratory measured less than it can count.
     value = bounded[1]
     end = (bounded.index as number) + bounded[0].length
   } else {
+    return null
+  }
+
+  if (fromPhoto && hasLostPoint(value, rest.slice(end))) {
     return null
   }
 
@@ -307,7 +327,9 @@ function readResult(test: LabTest, text: string): LabEntry | null {
   if (!known || !isPlausible(test, Number(value) * known.factor)) {
     return null
   }
-  const range = readRange(rest.slice(end))
+  const range = readRange(rest.slice(end), fromPhoto)
+  // A number alone may be a part of a number, or belong to the row above or below.
+  if (fromPhoto && !units[0] && !range) return null
   const printedRange = range && isNormalRange(test, range, known.factor) ? range : undefined
   return { testId: test.id, value, unit: known.label, printedRange }
 }
@@ -320,6 +342,7 @@ function readOther(
   lines: Line[],
   index: number,
   sample: OtherResult['sample'],
+  fromPhoto: boolean,
 ): OtherResult | null {
   const { text, printed, continues } = lines[index]
   let unit = ''
@@ -362,6 +385,8 @@ function readOther(
   } else {
     return null
   }
+
+  if (fromPhoto && hasLostPoint(value, rest.slice(end))) value = ''
 
   // The unit may stand between the name and the value.
   const named = everywhere ? printed.replace(everywhere, blank) : printed
@@ -415,7 +440,11 @@ function findSex(lines: Line[]): Sex | '' {
   return ''
 }
 
-export function parseReport(rawLines: string[]): ParsedReport {
+/**
+ * `fromPhoto`: the lines were recognised on a picture, so a part of a line may be missing
+ * or wrong. The value is then read only when nothing speaks against it.
+ */
+export function parseReport(rawLines: string[], fromPhoto = false): ParsedReport {
   const lines = joinBrackets(rawLines).map(readLine).filter((line) => line.text !== '')
   const entries = new Map<LabTestId, LabEntry>()
   const unread = new Set<LabTestId>()
@@ -423,9 +452,9 @@ export function parseReport(rawLines: string[]): ParsedReport {
   let sample: OtherResult['sample'] = 'blood'
 
   const isScaleStep = (index: number) =>
-    continuesScale(lines[index]) && !readOther(lines, index, sample)
+    continuesScale(lines[index]) && !readOther(lines, index, sample, fromPhoto)
   function addOther(index: number): boolean {
-    const other = readOther(lines, index, sample)
+    const other = readOther(lines, index, sample, fromPhoto)
     if (!other) return false
     if ([index - 1, index + 1].some(isScaleStep)) other.printedRange = undefined
     // A report may repeat a result on its next page.
@@ -445,8 +474,10 @@ export function parseReport(rawLines: string[]): ParsedReport {
       addOther(index)
       return
     }
+    // Behind the row without a clear value stand comments with limits, not another result.
+    if (fromPhoto && unread.has(id)) return
     const test = labTest(id)
-    const entry = readResult(test, line.text)
+    const entry = readResult(test, line.text, fromPhoto)
     const first = entries.get(id)
     if (first) {
       // The same test again, for example after a load of sugar or in another unit.

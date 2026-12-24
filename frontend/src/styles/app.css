@@ -961,6 +961,18 @@ body {
   text-decoration: underline;
 }
 
+.labs-photo summary { cursor: pointer; font-weight: var(--font-weight-bold); }
+.labs-photo img {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+@media print {
+  .labs-photo { display: none; }
+}
+
 .labs-form__outcome { margin: var(--space-3) 0 0; }
 
 /* The page moves here after a file is read; the fixed header must not cover it. */

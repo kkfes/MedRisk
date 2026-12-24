@@ -32,7 +32,8 @@ import {
   type OtherResult,
 } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
-import { PdfError, readPdfLines } from '../labs/readPdf'
+import { FileError } from '../labs/readPdf'
+import { readReport, releasePhotos } from '../labs/readReport'
 import { EMPTY_LABS, useLabs } from '../labs/store'
 import { LAB_TESTS, labTest, type LabTestId, type Range } from '../labs/tests'
 import { otherName, rangeText } from '../labs/text'
@@ -50,7 +51,7 @@ const SOURCES: Array<[TranslationKey, string]> = [
 ]
 
 /**
- * The lab results page: reads a PDF in the browser, compares every value with
+ * The lab results page: reads a PDF or photos in the browser, compares every value with
  * its range and says what to do about the ones outside. The file is never sent. The
  * values are stored only when the person saves them, and can be taken over into the
  * risk questionnaire.
@@ -61,6 +62,8 @@ export function LabsPage() {
   const [draft, setDraft] = useDraft()
   const [error, setError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
+  /** In percent, only while a photo is read: that takes several seconds. */
+  const [progress, setProgress] = useState<number | null>(null)
   /** Goes up with every file that gave results, also when the same file is read again. */
   const [resultsRead, setResultsRead] = useState(0)
   const resultRef = useRef<HTMLParagraphElement>(null)
@@ -72,6 +75,7 @@ export function LabsPage() {
   const hasValues = rows.length + labs.others.length > 0
   const answers = questionnaireAnswers(labs.entries)
   const answered = Object.keys(answers)
+  const photos = labs.file?.photos ?? []
   const hasFileResult = labs.file !== null && labs.file.found > 0
   const needsSex = !sex && rows.some((row) => row.range === null)
 
@@ -89,27 +93,31 @@ export function LabsPage() {
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target
-    const file = input.files?.[0]
-    if (!file) return
+    const files = [...(input.files ?? [])]
+    if (files.length === 0) return
     setReading(true)
     setError(null)
     try {
-      const report = parseReport(await readPdfLines(file))
+      const { lines, photos } = await readReport(files, (share) => setProgress(Math.floor(share * 100)))
+      releasePhotos(labs.file?.photos ?? [])
+      const report = parseReport(lines, photos.length > 0)
       const found = report.entries.length + report.others.length
       setLabs((current) => ({
         ...report,
-        file: { name: file.name, found },
+        file: { name: files.map(({ name }) => name).join(', '), found, photos },
         sex: report.sex || current.sex,
         saved: null,
       }))
       if (found > 0) setResultsRead((count) => count + 1)
     } catch (cause) {
       // The values of another file would look like the ones of this file.
+      releasePhotos(labs.file?.photos ?? [])
       setLabs((current) => ({ ...EMPTY_LABS, sex: current.sex }))
-      const problem = cause instanceof PdfError ? cause.problem : 'not_pdf'
+      const problem = cause instanceof FileError ? cause.problem : 'not_pdf'
       setError(t(`labs.error_${problem}`))
     } finally {
       setReading(false)
+      setProgress(null)
       // The same file can be chosen again.
       input.value = ''
     }
@@ -187,17 +195,20 @@ export function LabsPage() {
               <>
                 <FileUp aria-hidden="true" />
                 <span aria-hidden="true">
-                  {t(reading ? 'labs.file_reading' : 'labs.file_drop')}
+                  {progress !== null
+                    ? t('labs.photo_reading', { percent: progress })
+                    : t(reading ? 'labs.file_reading' : 'labs.file_drop')}
                 </span>
               </>
             )}
             <input
               id="labs-file"
               type="file"
-              accept="application/pdf,.pdf"
+              accept="application/pdf,.pdf,image/*"
+              multiple
               disabled={reading}
               onChange={handleFile}
-              aria-describedby="labs-file-hint"
+              aria-describedby="labs-photo-hint labs-file-hint"
             />
           </div>
           <div role="status">
@@ -221,6 +232,9 @@ export function LabsPage() {
               <ArrowDown aria-hidden="true" />
             </button>
           ) : null}
+          <p className="field__hint labs-form__outcome" id="labs-photo-hint">
+            {t('labs.photo_hint')}
+          </p>
           <p className="labs-form__privacy" id="labs-file-hint">
             <LockKeyhole aria-hidden="true" />
             {t('labs.privacy')}
@@ -252,6 +266,19 @@ export function LabsPage() {
           <CircleCheckBig aria-hidden="true" />
           <span>{t('labs.file_done', { count: labs.file?.found ?? 0 })}</span>
         </p>
+      ) : null}
+      {photos.length > 0 && hasFileResult ? (
+        <div className="disclaimer-top labs-photo">
+          <p>{t('labs.photo_check')}</p>
+          <details>
+            <summary>{t('labs.photo_show')}</summary>
+            {photos.map((address, index) => (
+              <a href={address} target="_blank" rel="noreferrer" key={address}>
+                <img src={address} alt={t('labs.photo_alt', { number: index + 1 })} />
+              </a>
+            ))}
+          </details>
+        </div>
       ) : null}
       {needsSex ? (
         <p className="notice">
@@ -335,6 +362,7 @@ export function LabsPage() {
               className="btn btn--secondary"
               type="button"
               onClick={() => {
+                releasePhotos(photos)
                 setLabs(EMPTY_LABS)
                 setError(null)
               }}
