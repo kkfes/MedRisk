@@ -257,6 +257,20 @@ export const kk: Record<TranslationKey, string> = {
 
   /* ------------------------------------------------------- questionnaire */
   'questionnaire.title': 'Денсаулық сауалнамасы',
+  'questionnaire.loading': 'Жүктеліп жатыр …',
+  'questionnaire.prefilled': 'Сіз үшін толтырылды: {answers}.',
+  'questionnaire.prefilled_change': 'Бұл жауаптарды өзгерту',
+  'birth.title': 'Сауалнаманы автоматты толтыру',
+  'birth.offer_title': 'Жасты әр жолы енгізбеу үшін',
+  'birth.text':
+    'Туған күніңізді сақтаңыз, сонда сауалнамада жасыңыз өзі толтырылады. Жыныс пен бой ' +
+    'соңғы бағалауыңыздан алынады. Туған күніңізді тек сіз көресіз.',
+  'birth.label': 'Туған күн',
+  'birth.save': 'Күнді сақтау',
+  'birth.remove': 'Күнді жою',
+  'birth.error': 'Жас мына аралықта болатын туған күнді енгізіңіз: {min} – {max}.',
+  'birth.saved': 'Туған күн сақталды. Сауалнамада жасыңыз өзі толтырылады.',
+  'birth.removed': 'Туған күн жойылды.',
   'questionnaire.progress_label': 'Сауалнаманың барысы',
   'questionnaire.progress': '{number}-сұрақ, барлығы {total}',
   'questionnaire.section_about': 'Сіз туралы',

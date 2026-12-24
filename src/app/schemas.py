@@ -268,6 +268,28 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
+def age_on(birth_date: date, day: date) -> int:
+    had_birthday = (day.month, day.day) >= (birth_date.month, birth_date.day)
+    return day.year - birth_date.year - (0 if had_birthday else 1)
+
+
+class Profile(BaseModel):
+    """What the questionnaire can fill in by itself. Only the owner of the account sees it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    birth_date: date | None = Field(description="Null removes the stored date.")
+
+    @field_validator("birth_date")
+    @classmethod
+    def fits_the_questionnaire(cls, value: date | None) -> date | None:
+        # A day of tolerance: where the person lives it can be tomorrow or still yesterday.
+        today, day = datetime.now(UTC).date(), timedelta(days=1)
+        if value and not (age_on(value, today + day) >= 18 and age_on(value, today - day) <= 90):
+            raise ValueError("The age must be from 18 to 90 years")
+        return value
+
+
 class Token(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
