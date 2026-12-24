@@ -63,7 +63,7 @@ const row = (name: string) =>
       .closest('li') as HTMLElement,
   )
 
-describe('the block "What if" (FR-18)', () => {
+describe('the block "What if" (FR-19)', () => {
   it('recalculates the estimates when the weight moves, and says what it is', async () => {
     const whatIf = renderReport()
     const slider = await screen.findByRole('slider', { name: 'Weight' })

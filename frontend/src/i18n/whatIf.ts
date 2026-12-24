@@ -1,4 +1,4 @@
-/** The texts of the block "What if" of the report (FR-18). */
+/** The texts of the block "What if" of the report (FR-19). */
 export const whatIf = {
   'what_if.title': 'What if something changes?',
   'what_if.intro':

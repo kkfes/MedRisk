@@ -25,7 +25,7 @@ const DELAY_MS = 120
 const ERROR_KEY: TranslationKey = 'what_if.error'
 
 /**
- * What the estimates would be with another weight, pressure or habit (FR-18). The
+ * What the estimates would be with another weight, pressure or habit (FR-19). The
  * service computes both sides with its current model; the report itself stays as it is.
  */
 export function WhatIf({ result }: { result: AssessmentResult }) {

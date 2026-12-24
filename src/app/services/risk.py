@@ -190,7 +190,7 @@ def estimate(
 
 
 def what_if(answers: AssessmentInput, change: WhatIfChange, bundle: ModelBundle) -> WhatIfResult:
-    """The estimates before and after a change of the answers (FR-18).
+    """The estimates before and after a change of the answers (FR-19).
 
     Both sides come from the current model, so a report of an older model is not compared
     with a new one.

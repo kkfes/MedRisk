@@ -1,6 +1,6 @@
 import type { AssessmentInput, SmokingStatus, WhatIfAnswer, WhatIfChange } from '../api/types'
 
-/** The limits of the controls of the block "What if" (FR-18). The functions are pure. */
+/** The limits of the controls of the block "What if" (FR-19). The functions are pure. */
 
 export interface SliderRange {
   min: number

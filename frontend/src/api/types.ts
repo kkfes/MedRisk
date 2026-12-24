@@ -161,7 +161,7 @@ export interface AssessmentResult {
   imputed_inputs?: string[];
 }
 
-/** An answer that a person can change, as a key of `AssessmentInput` (FR-18). */
+/** An answer that a person can change, as a key of `AssessmentInput` (FR-19). */
 export type WhatIfAnswer =
   | 'weight_kg'
   | 'systolic_bp'
@@ -171,7 +171,7 @@ export type WhatIfAnswer =
 /** The changed answers; a missing one stays as it was. */
 export type WhatIfChange = Partial<Pick<AssessmentInput, WhatIfAnswer>>;
 
-/** The estimates before and after a change of the answers (FR-18). */
+/** The estimates before and after a change of the answers (FR-19). */
 export interface WhatIfResult {
   /** The current model computes both sides, also for an older report. */
   model_version: string;

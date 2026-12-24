@@ -66,7 +66,7 @@ export interface MedRiskApi {
   createAssessment(input: AssessmentInput): Promise<AssessmentResult>
 
   /**
-   * The estimates before and after a change of some answers (FR-18). Nothing is stored.
+   * The estimates before and after a change of some answers (FR-19). Nothing is stored.
    * Fails with status 503 in the demo mode, which computes nothing.
    */
   whatIf(answers: AssessmentInput, change: WhatIfChange): Promise<WhatIfResult>

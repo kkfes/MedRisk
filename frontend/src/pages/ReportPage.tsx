@@ -40,7 +40,7 @@ import { usePageTitle } from './usePageTitle'
  * symbol and text label, the plain-language summary of the API and the
  * disclaimer. Below that, the factors are listed with their direction and their
  * magnitude, sorted by the size of their contribution. Between them stand the
- * general recommendations (FR-16) and the block "What if" (FR-18).
+ * general recommendations (FR-16) and the block "What if" (FR-19).
  */
 export function ReportPage() {
   const api = useApi()
