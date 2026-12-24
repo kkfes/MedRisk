@@ -423,9 +423,9 @@ next to a word; a button with an icon alone has an `aria-label`.
 
 ### 6.15 Languages (FR-12)
 
-English and Russian, with a switch "EN / RU" in the header. The first visit takes the language of
-the browser, the choice is kept in the browser. Russian texts are 15 to 25 % longer, so no control
-has a fixed width.
+English, Russian and Kazakh, with a switch "EN / RU / KZ" in the header. The first visit takes the language of
+the browser, the choice is kept in the browser. Russian and Kazakh texts are 15 to 25 % longer, so no
+control has a fixed width.
 
 ---
 
@@ -475,7 +475,8 @@ The React application imports the same files once in `frontend/src/main.tsx`.
 
 1. **Dark theme.** Not designed yet. When it is added, every pair must be re-measured; the
    dark surface will need its own risk ramp.
-2. **Kazakh (FR-12).** Not translated yet. The font has the letters.
+2. **Kazakh (FR-12).** Translated on 24 December 2026, not yet read by a native speaker or a
+   physician.
 3. **Usability.** The new look was not tested with users (DIP-39).
 4. **Supervisor review.** The palette and the risk ramp should be confirmed with the
    supervisor and with the doctor-interview participant (DIP-44) — especially whether four

@@ -1,4 +1,4 @@
-"""The texts of the letters in the two languages of the site."""
+"""The texts of the letters in the languages of the site."""
 
 from dataclasses import dataclass
 from html import escape
@@ -55,6 +55,27 @@ TEXTS = {
             "медицинский совет. Вопросы о своём здоровье обсудите с врачом."
         ),
     },
+    "kk": {
+        "code_subject": "Сіздің MedRisk кодыңыз",
+        "code_title": "Сіздің кодыңыз",
+        "code_intro": "Бұл кодты MedRisk сайтында енгізіңіз:",
+        "register_subject": "MedRisk үшін поштаңызды растаңыз",
+        "register_title": "Поштаңызды растаңыз",
+        "register_intro": "Аккаунт жасау үшін бұл кодты MedRisk сайтында енгізіңіз:",
+        "code_note": "Ол бір рет, 10 минут ішінде жарамды. Оны ешкімге айтпаңыз.",
+        "code_ignore": "Код сұрамаған болсаңыз, бұл хатқа назар аудармаңыз.",
+        "result_subject": "Сіздің MedRisk нәтижеңіз",
+        "result_title": "{date} күнгі нәтижеңіз",
+        "factors": "Бағалауға ең көп әсер еткендер",
+        "today": "Дәрігерге бүгін хабарласыңыз",
+        "advice": "Не істеуге болады",
+        "open": "Толық есепті ашу",
+        "result_ignore": "Бұл хат MedRisk аккаунтыңыздан түскен сұрау бойынша жіберілді.",
+        "disclaimer": (
+            "Бұл оқу-зерттеу жобасының статистикалық бағалауы, диагноз да, медициналық кеңес те "
+            "емес. Денсаулығыңызға қатысты сұрақтарды дәрігермен талқылаңыз."
+        ),
+    },
 }
 RISKS = {
     "en": {
@@ -68,6 +89,12 @@ RISKS = {
         "t2d": "Диабет 2 типа",
         "ckd": "Хроническая болезнь почек",
         "fld": "Жировая болезнь печени",
+    },
+    "kk": {
+        "cvd": "Жүрек-қан тамырлары аурулары",
+        "t2d": "2-типті қант диабеті",
+        "ckd": "Созылмалы бүйрек ауруы",
+        "fld": "Бауырдың майлы ауруы",
     },
 }
 
@@ -84,6 +111,12 @@ CATEGORIES = {
         "high": "Высокий риск",
         "very_high": "Очень высокий риск",
     },
+    "kk": {
+        "low": "Төмен қауіп",
+        "moderate": "Орташа қауіп",
+        "high": "Жоғары қауіп",
+        "very_high": "Өте жоғары қауіп",
+    },
 }
 # The text colour and the background, as on the site.
 COLORS = {
@@ -93,18 +126,33 @@ COLORS = {
     "very_high": ("#8c1f1f", "#fde4e4"),
 }
 # The service names the factors in English.
-FACTORS_RU = {
-    "Age": "возраст",
-    "Sex": "пол",
-    "Body mass index": "индекс массы тела",
-    "Systolic blood pressure": "верхнее давление",
-    "Total cholesterol": "общий холестерин",
-    "HDL cholesterol": "холестерин ЛПВП",
-    "Diagnosed high blood pressure": "диагноз «гипертония»",
-    "Diagnosed diabetes": "диагноз «диабет»",
-    "Smoking": "курение",
-    "Family history": "семейная история",
-    "Physical activity": "физическая активность",
+FACTORS = {
+    "ru": {
+        "Age": "возраст",
+        "Sex": "пол",
+        "Body mass index": "индекс массы тела",
+        "Systolic blood pressure": "верхнее давление",
+        "Total cholesterol": "общий холестерин",
+        "HDL cholesterol": "холестерин ЛПВП",
+        "Diagnosed high blood pressure": "диагноз «гипертония»",
+        "Diagnosed diabetes": "диагноз «диабет»",
+        "Smoking": "курение",
+        "Family history": "семейная история",
+        "Physical activity": "физическая активность",
+    },
+    "kk": {
+        "Age": "жас",
+        "Sex": "жыныс",
+        "Body mass index": "дене салмағының индексі",
+        "Systolic blood pressure": "жоғарғы қысым",
+        "Total cholesterol": "жалпы холестерин",
+        "HDL cholesterol": "ТЖЛП холестерині (HDL)",
+        "Diagnosed high blood pressure": "«гипертония» диагнозы",
+        "Diagnosed diabetes": "«диабет» диагнозы",
+        "Smoking": "темекі шегу",
+        "Family history": "отбасындағы аурулар",
+        "Physical activity": "дене белсенділігі",
+    },
 }
 FACTORS_SHOWN = 3
 # The headings of the site (frontend/src/i18n/advice.ts); the explanations are in the report.
@@ -158,6 +206,31 @@ RECOMMENDATIONS = {
         "underweight": "Ваш вес мал для вашего роста",
         "raised_estimates": "Обсудите повышенные оценки с терапевтом",
         "routine_visit": "Покажите отчёт на следующем плановом приёме",
+    },
+    "kk": {
+        "pressure_urgent": "Жоғарғы қан қысымыңыз 180 немесе одан көп",
+        "glucose_urgent": "Қандағы қант нормадан әлдеқайда жоғары",
+        "glucose_very_low": "Қандағы қант нормадан әлдеқайда төмен",
+        "quit_smoking": "Темекіні тастаңыз",
+        "move_more": "Көбірек қозғалыңыз",
+        "lose_weight": "Салмағыңызды аздап азайтыңыз",
+        "less_salt": "Тұзды азайтып, қан қысымын бақылаңыз",
+        "eat_well": "Жүрекке, тамырларға және бауырға пайдалы тағамды таңдаңыз",
+        "measure_pressure": "Қан қысымын өлшеңіз",
+        "diabetes_checks": "Диабет кезіндегі жоспарлы тексерулерді өткізіп алмаңыз",
+        "check_glucose": "Қандағы қантты тексеріңіз",
+        "glucose_raised": "Қант талдауын қайталап, гликирленген гемоглобин туралы сұраңыз",
+        "lipids_outside": "Холестерин нәтижесін дәрігерге көрсетіңіз",
+        "check_lipids": "Холестеринді тексеріңіз",
+        "check_kidneys": "Бүйректі тексеріңіз",
+        "check_liver": "Бауырды тексеріңіз",
+        "pressure_high": "Қан қысымын алдағы апталарда дәрігерге көрсетіңіз",
+        "pressure_low": "Қан қысымыңыз төмен",
+        "glucose_high": "Қандағы қантқа байланысты алдағы күндері дәрігерге барыңыз",
+        "glucose_low": "Қанттың төмендігін дәрігерге айтыңыз",
+        "underweight": "Салмағыңыз бойыңызға шаққанда аз",
+        "raised_estimates": "Жоғары көрсеткіштерді терапевтпен талқылаңыз",
+        "routine_visit": "Есепті келесі жоспарлы қабылдауда көрсетіңіз",
     },
 }
 
@@ -258,18 +331,20 @@ def advice_parts(result: AssessmentResult, language: Language) -> tuple[str, lis
 def main_factors(result: AssessmentResult, language: Language) -> list[str]:
     """The names of the largest contributions over all risks, each once."""
     names = list(dict.fromkeys(factor.name for factor in result.factors))[:FACTORS_SHOWN]
-    if language == "ru":
-        return [FACTORS_RU.get(name, name) for name in names]
-    return [name if name.startswith("HDL") else name[0].lower() + name[1:] for name in names]
+    if language == "en":
+        return [name if name.startswith("HDL") else name[0].lower() + name[1:] for name in names]
+    return [FACTORS[language].get(name, name) for name in names]
 
 
 def percent(probability: float, language: Language) -> str:
     text = percent_text(probability)
+    if language == "kk":
+        return text.replace("less than 1 %", "1 %-дан аз")
     return text.replace("less than", "менее") if language == "ru" else text
 
 
 def date_text(result: AssessmentResult, language: Language) -> str:
-    return result.created_at.strftime("%d.%m.%Y" if language == "ru" else "%Y-%m-%d")
+    return result.created_at.strftime("%Y-%m-%d" if language == "en" else "%d.%m.%Y")
 
 
 def paragraph(text: str) -> str:

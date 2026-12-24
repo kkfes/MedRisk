@@ -243,7 +243,7 @@ export interface RegistrationCodeSent {
 }
 
 /** The languages of the letters. */
-export type LetterLanguage = 'en' | 'ru';
+export type LetterLanguage = 'en' | 'ru' | 'kk';
 
 /** After how many months a reminder comes (FR-17). */
 export type ReminderInterval = 1 | 3 | 6;

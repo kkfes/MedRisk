@@ -1560,7 +1560,8 @@
             "type": "string",
             "enum": [
               "en",
-              "ru"
+              "ru",
+              "kk"
             ],
             "title": "Language",
             "default": "en"
@@ -1935,7 +1936,8 @@
             "type": "string",
             "enum": [
               "en",
-              "ru"
+              "ru",
+              "kk"
             ],
             "title": "Language",
             "default": "en"
