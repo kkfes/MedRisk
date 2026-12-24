@@ -18,6 +18,9 @@ export const labs = {
   'labs.file_label': 'PDF with your results',
   'labs.file_drop': 'Choose a PDF or drop it here',
   'labs.file_reading': 'Reading the file …',
+  'labs.file_ready': 'The file is read: {name}',
+  'labs.file_again': 'Choose another PDF',
+  'labs.show_result': 'Show the result',
   'labs.file_done': 'Tests found: {count}. Compare the values with your report before you read on.',
   'labs.file_none':
     'No blood tests were recognised in this file. You can add your values by hand below.',
@@ -28,6 +31,8 @@ export const labs = {
   'labs.error_not_pdf': 'This file could not be opened. Choose a PDF file.',
   'labs.error_no_text':
     'This PDF is a scan or a photo without text, so it cannot be read. Add your values by hand below.',
+  'labs.sex_needed': 'Some values cannot be compared yet: their normal range depends on your sex.',
+  'labs.sex_choose': 'Select your sex',
   'labs.sex_label': 'Your sex, because some normal ranges depend on it',
 
   'labs.verdict_none': 'Everything is within the range',

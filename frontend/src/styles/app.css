@@ -918,6 +918,36 @@ body {
   outline-offset: var(--focus-ring-offset);
 }
 
+/* The file is read: a closed green sheet instead of the empty dashed one. */
+.dropzone.is-done {
+  border-style: solid;
+  border-color: var(--color-fill-low);
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+  overflow-wrap: anywhere;
+}
+
+.dropzone__again {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  text-decoration: underline;
+}
+
+.labs-form__outcome { margin: var(--space-3) 0 0; }
+
+/* The page moves here after a file is read; the fixed header must not cover it. */
+.labs-result {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+  font-weight: var(--font-weight-semibold);
+  scroll-margin-top: calc(var(--layout-header-height) + var(--space-8));
+}
+
+.labs-result svg { flex: none; width: 24px; height: 24px; }
+
 /* A light that passes over the sheet while the file is read. */
 .dropzone.is-reading::after {
   content: "";
@@ -1145,6 +1175,7 @@ body {
 
   /* A blurred header would hold the fixed tab bar inside itself. */
   .site-header { position: static; }
+  .labs-result { scroll-margin-top: var(--space-5); }
   .site-header__inner { backdrop-filter: none; }
 
   /* The navigation becomes the tab bar of an app. */

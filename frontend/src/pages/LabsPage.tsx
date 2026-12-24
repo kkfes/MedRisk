@@ -1,4 +1,5 @@
 import {
+  ArrowDown,
   CircleCheckBig,
   FileUp,
   HeartHandshake,
@@ -11,7 +12,7 @@ import {
   Siren,
   Trash2,
 } from 'lucide-react'
-import { useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Sex } from '../api/types'
 import { LabSave } from '../components/LabSave'
@@ -58,8 +59,12 @@ export function LabsPage() {
   const navigate = useNavigate()
   const [labs, setLabs] = useLabs()
   const [draft, setDraft] = useDraft()
-  const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
+  /** Goes up with every file that gave results, also when the same file is read again. */
+  const [resultsRead, setResultsRead] = useState(0)
+  const resultRef = useRef<HTMLParagraphElement>(null)
+  const sexRef = useRef<HTMLInputElement>(null)
   usePageTitle(t('labs.title'))
 
   const sex = labs.sex || (draft.values.sex as Sex | '')
@@ -67,28 +72,42 @@ export function LabsPage() {
   const hasValues = rows.length + labs.others.length > 0
   const answers = questionnaireAnswers(labs.entries)
   const answered = Object.keys(answers)
+  const hasFileResult = labs.file !== null && labs.file.found > 0
+  const needsSex = !sex && rows.some((row) => row.range === null)
+
+  // The result stands below the form, often outside the screen: without this step a
+  // person sees no change after the upload and chooses the file again.
+  useEffect(() => {
+    if (resultsRead > 0) showResult()
+  }, [resultsRead])
+
+  function showResult() {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    resultRef.current?.focus({ preventScroll: true })
+    resultRef.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+  }
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target
     const file = input.files?.[0]
     if (!file) return
     setReading(true)
-    setMessage(null)
+    setError(null)
     try {
       const report = parseReport(await readPdfLines(file))
       const found = report.entries.length + report.others.length
-      setLabs((current) => ({ ...report, sex: report.sex || current.sex, saved: null }))
-      setMessage({
-        failed: false,
-        text: found
-          ? t('labs.file_done', { count: found })
-          : t('labs.file_none'),
-      })
+      setLabs((current) => ({
+        ...report,
+        file: { name: file.name, found },
+        sex: report.sex || current.sex,
+        saved: null,
+      }))
+      if (found > 0) setResultsRead((count) => count + 1)
     } catch (cause) {
       // The values of another file would look like the ones of this file.
       setLabs((current) => ({ ...EMPTY_LABS, sex: current.sex }))
       const problem = cause instanceof PdfError ? cause.problem : 'not_pdf'
-      setMessage({ failed: true, text: t(`labs.error_${problem}`) })
+      setError(t(`labs.error_${problem}`))
     } finally {
       setReading(false)
       // The same file can be chosen again.
@@ -153,9 +172,25 @@ export function LabsPage() {
             {t('labs.file_label')}
           </label>
           {/* The input lies over the whole area, so it takes a click and a dropped file. */}
-          <div className={`dropzone${reading ? ' is-reading' : ''}`}>
-            <FileUp aria-hidden="true" />
-            <span aria-hidden="true">{t(reading ? 'labs.file_reading' : 'labs.file_drop')}</span>
+          <div
+            className={`dropzone${reading ? ' is-reading' : hasFileResult ? ' is-done' : ''}`}
+          >
+            {hasFileResult && !reading ? (
+              <>
+                <CircleCheckBig aria-hidden="true" />
+                <span aria-hidden="true">{t('labs.file_ready', { name: labs.file?.name ?? '' })}</span>
+                <span className="dropzone__again" aria-hidden="true">
+                  {t('labs.file_again')}
+                </span>
+              </>
+            ) : (
+              <>
+                <FileUp aria-hidden="true" />
+                <span aria-hidden="true">
+                  {t(reading ? 'labs.file_reading' : 'labs.file_drop')}
+                </span>
+              </>
+            )}
             <input
               id="labs-file"
               type="file"
@@ -165,6 +200,27 @@ export function LabsPage() {
               aria-describedby="labs-file-hint"
             />
           </div>
+          <div role="status">
+            {reading ? <p className="visually-hidden">{t('labs.file_reading')}</p> : null}
+            {labs.file && !hasFileResult ? (
+              <p className="notice labs-form__outcome">{t('labs.file_none')}</p>
+            ) : null}
+          </div>
+          {error ? (
+            <p className="disclaimer-top labs-form__outcome" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {hasFileResult && !reading ? (
+            <button
+              className="btn btn--block labs-form__outcome"
+              type="button"
+              onClick={showResult}
+            >
+              {t('labs.show_result')}
+              <ArrowDown aria-hidden="true" />
+            </button>
+          ) : null}
           <p className="labs-form__privacy" id="labs-file-hint">
             <LockKeyhole aria-hidden="true" />
             {t('labs.privacy')}
@@ -174,9 +230,10 @@ export function LabsPage() {
         <fieldset className="choice-group">
           <legend className="choice-group__legend">{t('labs.sex_label')}</legend>
           <div className="choice-group__options">
-            {(['female', 'male'] as const).map((option) => (
+            {(['female', 'male'] as const).map((option, index) => (
               <label className="choice" key={option}>
                 <input
+                  ref={index === 0 ? sexRef : undefined}
                   type="radio"
                   name="labs-sex"
                   value={option}
@@ -190,23 +247,28 @@ export function LabsPage() {
         </fieldset>
       </div>
 
-      <p className="note" role="note">
-        <Info aria-hidden="true" />
-        <span>{t('labs.disclaimer')}</span>
-      </p>
-
-      <div role="status">
-        {reading ? <p className="visually-hidden">{t('labs.file_reading')}</p> : null}
-        {message && !message.failed ? <p className="notice">{message.text}</p> : null}
-      </div>
-      {message?.failed ? (
-        <p className="disclaimer-top" role="alert">
-          {message.text}
+      {hasFileResult ? (
+        <p className="notice labs-result" ref={resultRef} tabIndex={-1}>
+          <CircleCheckBig aria-hidden="true" />
+          <span>{t('labs.file_done', { count: labs.file?.found ?? 0 })}</span>
+        </p>
+      ) : null}
+      {needsSex ? (
+        <p className="notice">
+          {t('labs.sex_needed')}{' '}
+          <button className="link-button" type="button" onClick={() => sexRef.current?.focus()}>
+            {t('labs.sex_choose')}
+          </button>
         </p>
       ) : null}
       {labs.unread.length > 0 ? (
         <p className="notice">{t('labs.file_unread', { list: names(labs.unread) })}</p>
       ) : null}
+
+      <p className="note" role="note">
+        <Info aria-hidden="true" />
+        <span>{t('labs.disclaimer')}</span>
+      </p>
 
       <Findings rows={rows} others={labs.others} />
 
@@ -274,7 +336,7 @@ export function LabsPage() {
               type="button"
               onClick={() => {
                 setLabs(EMPTY_LABS)
-                setMessage(null)
+                setError(null)
               }}
             >
               <Trash2 aria-hidden="true" />
