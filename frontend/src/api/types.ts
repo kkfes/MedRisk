@@ -243,7 +243,7 @@ export interface RegistrationCodeSent {
 }
 
 /** The languages of the letters. */
-export type LetterLanguage = 'en' | 'ru';
+export type LetterLanguage = 'en' | 'ru' | 'kk';
 
 /** The answer to a successful sign-in or registration (FR-05, NFR-03). */
 export interface AuthSession {

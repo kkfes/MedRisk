@@ -386,9 +386,9 @@ function names(ids: LabTestId[]): string {
   return ids.map((id) => t(`labs.${id}`)).join(', ')
 }
 
-/** A name inside a sentence; one that starts with an abbreviation keeps its letters. */
+/** A name inside a sentence; one that starts with an abbreviation or a symbol keeps its letters. */
 function inSentence(name: string): string {
-  return /^\p{Lu}{2}/u.test(name) ? name : name[0].toLowerCase() + name.slice(1)
+  return /^\p{Lu}[\p{Lu} -]/u.test(name) ? name : name[0].toLowerCase() + name.slice(1)
 }
 
 /** The value the way the report prints it, for example "<0.25 mg/L". */

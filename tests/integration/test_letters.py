@@ -240,6 +240,10 @@ def send(client):
     [
         ("en", ["Cardiovascular disease", "Type 2 diabetes", "Move more", "not a diagnosis"]),
         ("ru", ["Болезни сердца и сосудов", "Диабет 2 типа", "Больше двигайтесь", "не диагноз"]),
+        (
+            "kk",
+            ["Бауырдың майлы ауруы", "2-типті қант диабеті", "Көбірек қозғалыңыз", "диагноз да"],
+        ),
     ],
 )
 def test_a_result_is_sent_to_the_confirmed_address(confirmed, send, mailbox, language, words):

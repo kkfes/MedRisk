@@ -18,7 +18,7 @@ from pydantic import (
 Target = Literal["cvd", "t2d", "ckd", "fld"]
 Category = Literal["low", "moderate", "high", "very_high"]
 YesNo = Literal["yes", "no"]
-Language = Literal["en", "ru"]
+Language = Literal["en", "ru", "kk"]
 RecommendationId = Literal[
     "pressure_urgent",
     "glucose_urgent",

@@ -59,7 +59,7 @@ of their assessments, never the health data.
 
 ## Letters
 
-The server sends one-time codes and results of assessments, in English or Russian.
+The server sends one-time codes and results of assessments, in English, Russian or Kazakh.
 
 - **Registration.** An account is created only with the code sent to its address. Before that the
   database holds a keyed hash of the address and of the code, not the address or the password.

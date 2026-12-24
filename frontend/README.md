@@ -7,7 +7,7 @@ the static prototype in `/prototype` (DIP-8) and uses the design system of
 | Task | What it adds |
 |---|---|
 | DIP-35 | The scaffold: build configuration, the typed API client, the mock adapter, the application shell with landmarks, navigation and the i18n table. |
-| DIP-36 | The questionnaire: 13 questions, validation and progress; later the new look, one question per screen and the Russian language. |
+| DIP-36 | The questionnaire: 13 questions, validation and progress; later the new look, one question per screen and the Russian and Kazakh languages. |
 | DIP-37 | The risk report: every risk, the categories, the factor list and the disclaimer. |
 | DIP-38 | The history, the charts and the comparison of the account page. |
 | DIP-31 | The accounts: registration, sign-in, session and account deletion; the new start page, the questionnaire in three steps and the phone layout. |
@@ -203,16 +203,18 @@ The calculations are pure functions in `src/risk/trend.ts` and `src/risk/compare
 | File | What it does |
 |---|---|
 | `src/i18n/index.ts` | The current language, `t()`, numbers and ages. The first visit takes the language of the browser, the choice is kept in `localStorage`. |
-| `src/i18n/en.ts`, `ru.ts` | The texts. TypeScript refuses a Russian file with a missing key. |
-| `src/i18n/serverText.ts` | The Russian version of the sentences that the service sends in English (factors, summaries, warnings, units). |
+| `src/i18n/en.ts`, `ru.ts`, `kk.ts` | The texts. TypeScript refuses a translation with a missing key. The texts of the lab page and the recommendations are in `labs*.ts` and `advice*.ts`. |
+| `src/i18n/serverText.ts` | Recognises the sentences that the service sends in English (factors, summaries, warnings, units); their words are in `serverText.ru.ts` and `serverText.kk.ts`. |
 
-The service and its database stay in English, so a saved report can be read in both languages.
+The service and its database stay in English, so a saved report can be read in every language.
 `tests/unit/test_site_texts.py` fails when the service gets a sentence that the site does not know;
 it says how to write the list `src/test/fixtures/server-texts.json` again. An unknown sentence is
 shown in English.
 
-To add Kazakh: copy `ru.ts` and `labs.ru.ts`, and add the language to `LOCALES` and `dictionaries`
-in `index.ts` and the sentences to `serverText.ts`.
+Kazakh endings follow the word before them, so a Kazakh text never puts an ending directly after a
+placeholder; a test checks it. Another language needs the same four files as `kk`, an entry in
+`LOCALES` and `dictionaries` in `index.ts` and in `WORDS` in `serverText.ts`, and its letters in
+`src/app/services/letters.py`.
 
 ## The API layer
 
