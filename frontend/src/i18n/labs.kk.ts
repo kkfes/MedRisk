@@ -165,9 +165,11 @@ export const labsKk: Record<keyof typeof labs, string> = {
   'labs.change_up': '{step} жоғары: {date} күні {before} болған.',
   'labs.change_down': '{step} төмен: {date} күні {before} болған.',
   'labs.change_same': 'Мәні {date} күнгідей.',
-  'labs.trend_label':
-    '{test}: график, мәндер саны: {count}, кезеңі: {from} – {to}. Олардың бәрі төмендегі ' +
-    'тізімде бар.',
+  'labs.charts_title': 'Талдауларыңыз қалай өзгеріп жатыр',
+  'labs.charts_intro':
+    'Жасыл аймақ әр бланктегі норманы көрсетеді. Мәні мен күнін көру үшін нүктені басыңыз ' +
+    'немесе курсорды апарыңыз. Алдымен назар аударуды қажет ететін көрсеткіштер тұр.',
+  'labs.charts_all': 'Салыстыруға болатын барлық көрсеткіштер: {count}',
   'labs.trend_range': 'әр бланктегі норма',
   'labs.trend_values': 'Барлық мәндер',
   'labs.trend_norm': 'норма: {range}',

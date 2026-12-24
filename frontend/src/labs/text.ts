@@ -1,4 +1,5 @@
 import { getLocale, t } from '../i18n'
+import type { LabSeries } from './history'
 import type { OtherResult } from './interpret'
 import type { Range } from './tests'
 
@@ -16,4 +17,8 @@ export function rangeText(range: Range | null): string {
 
 export function otherName({ name, sample }: Pick<OtherResult, 'name' | 'sample'>): string {
   return sample === 'blood' ? name : `${name} (${t(`labs.sample_${sample}`)})`
+}
+
+export function seriesName(series: LabSeries): string {
+  return series.testId ? t(`labs.${series.testId}`) : otherName(series)
 }

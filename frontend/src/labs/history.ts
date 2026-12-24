@@ -184,6 +184,11 @@ function distance({ value, range, status }: LabPoint & { value: number }): numbe
   return status === 'high' ? value / limit : limit / value
 }
 
+export interface ComparedSeries {
+  series: LabSeries
+  change: LabChange
+}
+
 /**
  * What the newest value means next to the one before. The range decides it, because a
  * larger number is good for one test and bad for another.
@@ -197,6 +202,19 @@ export function compareLast(points: Array<LabPoint & { value: number }>): LabCha
   if (before.status !== last.status || from === null || to === null) return 'outside'
   // Less than 3 % is within the error of the measurement.
   return to > from * 1.03 ? 'further' : to < from / 1.03 ? 'closer' : 'outside'
+}
+
+/** What a person should look at first stands first. */
+const CHANGE_ORDER: LabChange[] = [
+  'left', 'further', 'outside', 'closer', 'returned', 'normal', 'unknown',
+]
+
+/** The tests with at least two exact values, those that need attention first. */
+export function comparedSeries(series: LabSeries[]): ComparedSeries[] {
+  return series
+    .filter((entry) => exactPoints(entry).length > 1)
+    .map((entry) => ({ series: entry, change: compareLast(exactPoints(entry)) }))
+    .sort((a, b) => CHANGE_ORDER.indexOf(a.change) - CHANGE_ORDER.indexOf(b.change))
 }
 
 /** The difference without the noise of the subtraction, 5.1 - 6.42 = -1.3200000000000003. */

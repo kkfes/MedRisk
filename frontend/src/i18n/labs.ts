@@ -160,8 +160,11 @@ export const labs = {
   'labs.change_up': 'Up by {step}: it was {before} on {date}.',
   'labs.change_down': 'Down by {step}: it was {before} on {date}.',
   'labs.change_same': 'The same value as on {date}.',
-  'labs.trend_label':
-    '{test}: chart of {count} values from {from} to {to}. The list below has all of them.',
+  'labs.charts_title': 'How your lab results change',
+  'labs.charts_intro':
+    'The green area is the normal range of each report. Point at a value or tap it to see its ' +
+    'date. The values that need attention come first.',
+  'labs.charts_all': 'All values that can be compared: {count}',
   'labs.trend_range': 'normal range of each report',
   'labs.trend_values': 'All values',
   'labs.trend_norm': 'range {range}',

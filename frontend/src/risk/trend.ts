@@ -16,6 +16,12 @@ export interface ChartPoint {
   /** ISO 8601 timestamp. */
   at: string
   value: number
+  /** The normal range at this moment, for a value whose range can change over time. */
+  range?: Range | null
+  /** Whether the value lies outside its range; missing without a range. */
+  outside?: boolean
+  /** Words that stand next to the value while the point is shown. */
+  note?: string
 }
 
 const pad = (value: number) => String(value).padStart(2, '0')

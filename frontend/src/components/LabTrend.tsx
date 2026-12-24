@@ -1,90 +1,43 @@
-import { formatNumber } from '../i18n'
+import { formatNumber, t } from '../i18n'
 import { unitText } from '../i18n/serverText'
-import type { LabPoint } from '../labs/history'
-import { formatDay } from '../labs/text'
-
-const WIDTH = 360
-const HEIGHT = 170
-const PADDING = { top: 26, right: 22, bottom: 30, left: 22 }
-
-type Point = LabPoint & { value: number }
+import { exactPoints, type LabSeries } from '../labs/history'
+import { rangeText, seriesName } from '../labs/text'
+import type { ChartPoint } from '../risk/trend'
+import { LineChart } from './LineChart'
 
 /**
- * One test over time. The green area is the normal range; every point has the range
- * of its own report, so the area has steps where the laboratory changed. The values
- * stand in the list below the chart too.
+ * One test over time (FR-14). The green area is the normal range; every point has the
+ * range of its own report, so the area has steps where the laboratory changed.
  */
-export function LabTrend({ points, unit, summary }: { points: Point[]; unit: string; summary: string }) {
-  const values = points.flatMap(({ value, range }) => [value, range?.low ?? value, range?.high ?? value])
-  const [least, most] = [Math.min(...values), Math.max(...values)]
-  const room = (most - least || Math.abs(most) || 1) * 0.15
-  const [from, to] = [Math.max(0, least - room), most + room]
-
-  const times = points.map(({ takenOn }) => Date.parse(takenOn))
-  const span = times[times.length - 1] - times[0]
-  const inner = WIDTH - PADDING.left - PADDING.right
-  const x = (index: number) =>
-    PADDING.left +
-    inner * (span > 0 ? (times[index] - times[0]) / span : index / Math.max(1, points.length - 1))
-  const y = (value: number) =>
-    PADDING.top + (HEIGHT - PADDING.top - PADDING.bottom) * (1 - (value - from) / (to - from))
-  const border = (index: number) =>
-    index === 0 ? 0 : index === points.length ? WIDTH : (x(index - 1) + x(index)) / 2
-  const last = points.length - 1
-
+export function LabTrend({ series }: { series: LabSeries }) {
+  const points = exactPoints(series).map(
+    ({ reportId, takenOn, value, range, status }): ChartPoint => ({
+      id: reportId,
+      // Noon in the time zone of the person: the sample has a day, not a time.
+      at: `${takenOn}T12:00:00`,
+      value,
+      range,
+      outside: status ? status !== 'normal' : undefined,
+      note: status
+        ? `${t(`labs.status_${status}`)}${range ? ` (${rangeText(range)})` : ''}`
+        : undefined,
+    }),
+  )
   return (
-    <svg className="lab-trend" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={summary}>
-      {points.map(({ reportId, range }, index) =>
-        range ? (
-          <rect
-            key={reportId}
-            className="lab-trend__range"
-            x={border(index)}
-            width={border(index + 1) - border(index)}
-            y={y(range.high ?? to)}
-            height={y(range.low ?? from) - y(range.high ?? to)}
-          />
-        ) : null,
-      )}
-      <polyline
-        className="lab-trend__line"
-        points={points.map(({ value }, index) => `${x(index)},${y(value)}`).join(' ')}
+    <>
+      <LineChart
+        label={seriesName(series)}
+        points={points}
+        format={(value) => `${formatNumber(value)} ${unitText(series.unit)}`.trim()}
+        tone="lab"
+        days
       />
-      {points.map(({ reportId, takenOn, value, status }, index) => (
-        <g key={reportId}>
-          <circle
-            className={`lab-trend__point${status && status !== 'normal' ? ' is-outside' : ''}`}
-            cx={x(index)}
-            cy={y(value)}
-            r="6"
-          />
-          {/* The invisible circle is easier to hit than the point. */}
-          <circle className="lab-trend__hit" cx={x(index)} cy={y(value)} r="16">
-            <title>{`${formatDay(takenOn)}: ${formatNumber(value)} ${unitText(unit)}`}</title>
-          </circle>
-          {index === 0 || index === last ? (
-            <>
-              <text
-                className="lab-trend__value"
-                x={x(index)}
-                y={y(value) - 13}
-                textAnchor={index === 0 ? 'start' : 'end'}
-                dx={index === 0 ? -6 : 6}
-              >
-                {formatNumber(value)}
-              </text>
-              <text
-                className="lab-trend__date"
-                x={index === 0 ? 4 : WIDTH - 4}
-                y={HEIGHT - 8}
-                textAnchor={index === 0 ? 'start' : 'end'}
-              >
-                {formatDay(takenOn)}
-              </text>
-            </>
-          ) : null}
-        </g>
-      ))}
-    </svg>
+      {points.some(({ range }) => range) ? (
+        <p className="lab-trend__legend">
+          <span aria-hidden="true" />
+          {t('labs.trend_range')}
+        </p>
+      ) : null}
+    </>
   )
 }

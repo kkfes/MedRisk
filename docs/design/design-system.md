@@ -404,10 +404,11 @@ words "Above the range" stand next to it.
 
 ### 6.12a Lab trend (history of lab results)
 
-`LabTrend.tsx`: one test over time at the real distance of the dates. The green area is the normal
+`LabTrend.tsx`: one test over time, drawn by the line chart of 6.10. The green area is the normal
 range; each point has the range of its own report, so the area has steps where the laboratory
-changed. Points outside are orange. The badge, a sentence and the list "All values" say the same
-in words.
+changed. Points outside are orange. The pointer picks a point, and its value, date, status and
+range stand above the chart in words. The account page shows up to four such charts; the history
+of lab results shows all of them, with a sentence and the list "All values".
 
 ### 6.13 Question
 
