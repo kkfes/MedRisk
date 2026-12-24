@@ -161,6 +161,36 @@ export interface AssessmentResult {
   imputed_inputs?: string[];
 }
 
+/** An answer that a person can change, as a key of `AssessmentInput` (FR-18). */
+export type WhatIfAnswer =
+  | 'weight_kg'
+  | 'systolic_bp'
+  | 'smoking_status'
+  | 'physical_activity_150min';
+
+/** The changed answers; a missing one stays as it was. */
+export type WhatIfChange = Partial<Pick<AssessmentInput, WhatIfAnswer>>;
+
+/** The estimates before and after a change of the answers (FR-18). */
+export interface WhatIfResult {
+  /** The current model computes both sides, also for an older report. */
+  model_version: string;
+  risks: Array<{
+    target: RiskTarget;
+    before: RiskSummary;
+    after: RiskSummary;
+    /** The changeable answers that the model of this disease uses. */
+    uses: WhatIfAnswer[];
+  }>;
+}
+
+/** An estimate without its explanation. */
+export interface RiskSummary {
+  target: RiskTarget;
+  probability: number;
+  category: RiskCategory;
+}
+
 /** One row of the assessment history (FR-06). */
 export interface AssessmentSummary {
   id: string;

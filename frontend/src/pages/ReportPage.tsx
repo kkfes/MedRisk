@@ -17,6 +17,7 @@ import { SendButton, SendStatus } from '../components/SendResult'
 import { useSendResult } from '../components/useSendResult'
 import { QUESTION_ICONS, factorIcon } from '../components/icons'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
+import { WhatIf } from '../components/WhatIf'
 import { useInView } from '../components/useInView'
 import { t } from '../i18n'
 import { serverText } from '../i18n/serverText'
@@ -39,7 +40,7 @@ import { usePageTitle } from './usePageTitle'
  * symbol and text label, the plain-language summary of the API and the
  * disclaimer. Below that, the factors are listed with their direction and their
  * magnitude, sorted by the size of their contribution. Between them stand the
- * general recommendations (FR-16).
+ * general recommendations (FR-16) and the block "What if" (FR-18).
  */
 export function ReportPage() {
   const api = useApi()
@@ -122,6 +123,8 @@ export function ReportPage() {
       </section>
 
       <Recommendations result={result} />
+
+      <WhatIf key={result.id} result={result} />
 
       <section className="section" aria-labelledby="factors-title">
         <h2 id="factors-title">{t('report.factors_title')}</h2>

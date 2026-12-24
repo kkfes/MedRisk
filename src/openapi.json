@@ -411,6 +411,48 @@
         ]
       }
     },
+    "/api/v1/assessments/what-if": {
+      "post": {
+        "tags": [
+          "assessments"
+        ],
+        "summary": "Compare Change",
+        "description": "How the estimates move when some answers change. Nothing is stored or logged.",
+        "operationId": "compare_change_api_v1_assessments_what_if_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assessments/{assessment_id}": {
       "get": {
         "tags": [
@@ -2423,6 +2465,148 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WhatIfChange": {
+        "properties": {
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 250.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "systolic_bp": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 250.0,
+                "minimum": 80.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Systolic Bp"
+          },
+          "smoking_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no",
+                  "yes",
+                  "former"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smoking Status"
+          },
+          "physical_activity_150min": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Activity 150Min"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WhatIfChange",
+        "description": "The answers a person can change; an absent one stays as it was."
+      },
+      "WhatIfRequest": {
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/AssessmentInput"
+          },
+          "change": {
+            "$ref": "#/components/schemas/WhatIfChange"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answers",
+          "change"
+        ],
+        "title": "WhatIfRequest"
+      },
+      "WhatIfResult": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "title": "Model Version",
+            "description": "The current model computes both sides."
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/WhatIfRisk"
+            },
+            "type": "array",
+            "title": "Risks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "risks"
+        ],
+        "title": "WhatIfResult"
+      },
+      "WhatIfRisk": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "cvd",
+              "t2d",
+              "ckd",
+              "fld"
+            ],
+            "title": "Target"
+          },
+          "before": {
+            "$ref": "#/components/schemas/RiskSummary",
+            "description": "With the answers as they are."
+          },
+          "after": {
+            "$ref": "#/components/schemas/RiskSummary",
+            "description": "With the changed answers."
+          },
+          "uses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Uses",
+            "description": "The changeable answers that this model uses."
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "before",
+          "after",
+          "uses"
+        ],
+        "title": "WhatIfRisk"
       }
     },
     "securitySchemes": {

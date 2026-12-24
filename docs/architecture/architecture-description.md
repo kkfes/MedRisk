@@ -42,7 +42,7 @@ Note the `«include»`-style dependency: *view risk report* always follows *calc
 |---|---|---|
 | Web UI (React SPA) | Questionnaire, report, history, admin views | FR-01…FR-08, NFR-05 |
 | API layer (FastAPI) | Routing, validation (Pydantic), auth middleware, OpenAPI | FR-01, FR-05, FR-13, NFR-03 |
-| Risk service | Orchestrates inference + explanation for one assessment | FR-02, FR-04 |
+| Risk service | Orchestrates inference + explanation for one assessment; compares the estimates before and after a change of the answers ("What if"), without storing them | FR-02, FR-04, FR-18 |
 | Explanation service | SHAP attribution → ranked factors + text templates | FR-04, NFR-06 |
 | Recommendation service | Chooses general advice by the answers and published limits; the texts are in the site and the letters | FR-16 |
 | History service | Persist/read assessments and saved lab reports, trends, deletion | FR-06, FR-07, FR-14, NFR-04 |

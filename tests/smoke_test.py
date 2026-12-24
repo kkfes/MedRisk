@@ -69,6 +69,9 @@ def main(base: str, mailbox: str = "") -> None:
     assert {risk["target"] for risk in created["risks"]} == {"cvd", "t2d", "ckd", "fld"}
     assert [row["id"] for row in call("GET", f"{api}/assessments", token=token)] == [created["id"]]
     assert call("GET", f"{api}/assessments/{created['id']}", token=token) == created
+    question = {"answers": ANSWERS, "change": {"weight_kg": 60}}
+    moved = call("POST", f"{api}/assessments/what-if", question)["risks"]
+    assert all(item["after"]["probability"] < item["before"]["probability"] for item in moved)
     lab_report = {
         "taken_on": "2026-01-15", "sex": "female", "others": [],
         "entries": [{"test_id": "glucose", "value": "5.4", "unit": "mmol/L"}],

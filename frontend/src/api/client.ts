@@ -17,6 +17,8 @@ import type {
   PushDevice,
   PushDeviceInput,
   RegistrationCodeSent,
+  WhatIfChange,
+  WhatIfResult,
 } from './types'
 
 /**
@@ -105,6 +107,10 @@ export class HttpMedRiskApi implements MedRiskApi {
 
   async createAssessment(input: AssessmentInput): Promise<AssessmentResult> {
     return this.request<AssessmentResult>('POST', '/api/v1/assessments', input)
+  }
+
+  async whatIf(answers: AssessmentInput, change: WhatIfChange): Promise<WhatIfResult> {
+    return this.request<WhatIfResult>('POST', '/api/v1/assessments/what-if', { answers, change }, false)
   }
 
   async listAssessments(): Promise<AssessmentSummary[]> {

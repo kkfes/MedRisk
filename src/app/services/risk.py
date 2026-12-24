@@ -12,7 +12,11 @@ from app.schemas import (
     AssessmentResult,
     FactorContribution,
     RiskEstimate,
+    RiskSummary,
     Target,
+    WhatIfChange,
+    WhatIfResult,
+    WhatIfRisk,
 )
 from app.services.recommendations import DIABETES_RANGE_GLUCOSE, recommend
 
@@ -173,20 +177,51 @@ def factors_for(
     ]
 
 
+def estimate(
+    target: Target, model: LogisticModel, contributions: dict[str, float]
+) -> tuple[RiskSummary, int]:
+    """The rounded probability with its category, and the number of the category."""
+    probability = 1 / (1 + math.exp(-(model.intercept + sum(contributions.values()))))
+    level = bisect_right(model.category_thresholds, probability)
+    summary = RiskSummary(
+        target=target, probability=round(probability, 4), category=CATEGORIES[level]
+    )
+    return summary, level
+
+
+def what_if(answers: AssessmentInput, change: WhatIfChange, bundle: ModelBundle) -> WhatIfResult:
+    """The estimates before and after a change of the answers (FR-18).
+
+    Both sides come from the current model, so a report of an older model is not compared
+    with a new one.
+    """
+    before = model_values(answers)
+    after = model_values(answers.model_copy(update=change.model_dump(exclude_none=True)))
+    risks = []
+    for target, model in bundle.models.items():
+        used = {name for feature in model.features for name in INPUTS_OF[feature.name]}
+        risks.append(
+            WhatIfRisk(
+                target=target,
+                before=estimate(target, model, model.contributions(before))[0],
+                after=estimate(target, model, model.contributions(after))[0],
+                uses=[name for name in WhatIfChange.model_fields if name in used],
+            )
+        )
+    return WhatIfResult(model_version=bundle.version, risks=risks)
+
+
 def assess(answers: AssessmentInput, bundle: ModelBundle) -> AssessmentResult:
     values = model_values(answers)
     risks, factors = [], []
     for target, model in bundle.models.items():
         contributions = model.contributions(values)
-        probability = 1 / (1 + math.exp(-(model.intercept + sum(contributions.values()))))
-        level = bisect_right(model.category_thresholds, probability)
+        summary, level = estimate(target, model, contributions)
         risks.append(
             RiskEstimate(
-                target=target,
-                probability=round(probability, 4),
-                category=CATEGORIES[level],
+                **summary.model_dump(),
                 summary=SUMMARY.format(
-                    percent=percent_text(probability),
+                    percent=percent_text(summary.probability),
                     disease=DISEASES[target],
                     position=POSITION[level],
                 ),

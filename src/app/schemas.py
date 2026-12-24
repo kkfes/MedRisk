@@ -125,6 +125,38 @@ class AssessmentResult(BaseModel):
     imputed_inputs: list[str] = Field(description="Skipped answers replaced by a typical value.")
 
 
+class WhatIfChange(BaseModel):
+    """The answers a person can change; an absent one stays as it was."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    weight_kg: Annotated[float, measurement(30, 250)] | None = None
+    systolic_bp: Annotated[int, Field(ge=80, le=250)] | None = None
+    smoking_status: Literal["no", "yes", "former"] | None = None
+    physical_activity_150min: YesNo | None = None
+
+
+class WhatIfRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answers: AssessmentInput
+    change: WhatIfChange
+
+
+class WhatIfRisk(BaseModel):
+    target: Target
+    before: RiskSummary = Field(description="With the answers as they are.")
+    after: RiskSummary = Field(description="With the changed answers.")
+    uses: list[str] = Field(description="The changeable answers that this model uses.")
+
+
+class WhatIfResult(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
+    model_version: str = Field(description="The current model computes both sides.")
+    risks: list[WhatIfRisk]
+
+
 class AssessmentSummary(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 

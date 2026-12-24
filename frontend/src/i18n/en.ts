@@ -1,6 +1,7 @@
 import { advice } from './advice'
 import { install } from './install'
 import { labs } from './labs'
+import { whatIf } from './whatIf'
 
 /**
  * English translation table (FR-12).
@@ -13,6 +14,7 @@ export const en = {
   ...labs,
   ...advice,
   ...install,
+  ...whatIf,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
