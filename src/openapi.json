@@ -316,6 +316,77 @@
         ]
       }
     },
+    "/api/v1/account/profile": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_v1_account_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Save Profile",
+        "description": "Stores the date of birth, from which the site fills in the age.",
+        "operationId": "save_profile_api_v1_account_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/account": {
       "delete": {
         "tags": [
@@ -2043,6 +2114,30 @@
           "metrics"
         ],
         "title": "ModelInfo"
+      },
+      "Profile": {
+        "properties": {
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date",
+            "description": "Null removes the stored date."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "birth_date"
+        ],
+        "title": "Profile",
+        "description": "What the questionnaire can fill in by itself. Only the owner of the account sees it."
       },
       "PushKey": {
         "properties": {

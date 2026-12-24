@@ -1,12 +1,14 @@
-import { ArrowLeft, ArrowRight, FlaskConical } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FlaskConical, WandSparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useApi } from '../api/ApiContext'
+import { BirthDate } from '../components/BirthDate'
 import { QUESTION_ICONS } from '../components/icons'
 import { t } from '../i18n'
 import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
+import { ageOn, usePrefill } from '../questionnaire/prefill'
 import {
   SECTIONS,
   STEPS,
@@ -15,6 +17,7 @@ import {
   type Question,
 } from '../questionnaire/questions'
 import { validateAnswer, validateQuestionnaire } from '../questionnaire/validation'
+import { describeAnswer } from '../risk/describeInput'
 import { usePageTitle } from './usePageTitle'
 
 /** Long enough to see the chosen answer before the next question opens. */
@@ -31,7 +34,8 @@ export function QuestionnairePage() {
   const api = useApi()
   const navigate = useNavigate()
 
-  const [{ values, step }, setDraft] = useDraft()
+  const [{ values, step, prefilled }, setDraft] = useDraft()
+  const { loading, asksBirthDate } = usePrefill()
   const [error, setError] = useState<string | null>(null)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const [submitting, setSubmitting] = useState(false)
@@ -59,7 +63,11 @@ export function QuestionnairePage() {
 
   function setValue(next: string) {
     setError(null)
-    setDraft((draft) => ({ ...draft, values: { ...draft.values, [question.id]: next } }))
+    setDraft((draft) => ({
+      ...draft,
+      values: { ...draft.values, [question.id]: next },
+      prefilled: draft.prefilled.filter((id) => id !== question.id),
+    }))
   }
 
   function goToStep(next: number, message: string | null = null) {
@@ -69,6 +77,11 @@ export function QuestionnairePage() {
     setDirection(next < step ? 'back' : 'forward')
     setDraft((draft) => ({ ...draft, step: next }))
     setFocusRequest({})
+  }
+
+  function takeBirthDate(birthDate: string | null) {
+    if (birthDate) setValue(String(ageOn(birthDate, new Date())))
+    goToStep(step + 1)
   }
 
   function chooseByPointer() {
@@ -128,6 +141,15 @@ export function QuestionnairePage() {
   const position = t('questionnaire.progress', { number: step + 1, total: STEPS.length })
   const skipping = !question.required && value.trim() === ''
 
+  if (loading) {
+    return (
+      <div className="questionnaire">
+        <h1 className="questionnaire__title">{t('questionnaire.title')}</h1>
+        <p className="loading">{t('questionnaire.loading')}</p>
+      </div>
+    )
+  }
+
   return (
     <div className="questionnaire">
       <h1 className="questionnaire__title">{t('questionnaire.title')}</h1>
@@ -156,6 +178,30 @@ export function QuestionnairePage() {
             </Link>
           ) : null}
         </p>
+      ) : null}
+
+      {section === SECTIONS[0] && prefilled.length > 0 ? (
+        <div className="note questionnaire__prefilled" role="note">
+          <WandSparkles aria-hidden="true" />
+          <div>
+            <p>
+              {t('questionnaire.prefilled', {
+                answers: prefilled
+                  .map((id) => describeAnswer(id, values[id]))
+                  .join(', '),
+              })}
+            </p>
+            {prefilled.some((id) => id === question.id) ? null : (
+              <button
+                className="link-button"
+                type="button"
+                onClick={() => goToStep(STEPS.findIndex(({ id }) => id === prefilled[0]))}
+              >
+                {t('questionnaire.prefilled_change')}
+              </button>
+            )}
+          </div>
+        </div>
       ) : null}
 
       <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={submitting}>
@@ -205,6 +251,14 @@ export function QuestionnairePage() {
           </button>
         </div>
       </form>
+
+      {question.id === 'age' && asksBirthDate ? (
+        <section className="card section" aria-labelledby="birth-date-title">
+          <h2 id="birth-date-title">{t('birth.offer_title')}</h2>
+          <p>{t('birth.text')}</p>
+          <BirthDate onSaved={takeBirthDate} />
+        </section>
+      ) : null}
     </div>
   )
 }

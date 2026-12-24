@@ -14,6 +14,7 @@ import type {
   ModelInfo,
   PushDevice,
   PushDeviceInput,
+  Profile,
   RegistrationCodeSent,
   WhatIfChange,
   WhatIfResult,
@@ -109,6 +110,12 @@ export interface MedRiskApi {
    * notifications and with 502 when the push service refused.
    */
   testPushDevice(id: string): Promise<void>
+
+  /** The date of birth, from which the questionnaire fills in the age (FR-18). */
+  getProfile(): Promise<Profile>
+
+  /** Saves or, with `null`, removes the date of birth. */
+  saveProfile(profile: Profile): Promise<Profile>
 
   /** Deletes the account with all its records (NFR-04, right to erasure). */
   deleteAccount(): Promise<void>

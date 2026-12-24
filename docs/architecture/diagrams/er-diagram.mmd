@@ -16,6 +16,7 @@ erDiagram
         varchar role "user | admin"
         boolean is_active
         boolean email_confirmed "a code from a letter was entered"
+        date birth_date "optional, fills in the age"
         timestamptz created_at
     }
     EMAIL_CODES {

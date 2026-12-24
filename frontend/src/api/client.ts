@@ -16,6 +16,7 @@ import type {
   ModelInfo,
   PushDevice,
   PushDeviceInput,
+  Profile,
   RegistrationCodeSent,
   WhatIfChange,
   WhatIfResult,
@@ -160,6 +161,14 @@ export class HttpMedRiskApi implements MedRiskApi {
 
   async testPushDevice(id: string): Promise<void> {
     await this.request<null>('POST', `/api/v1/push/subscriptions/${encodeURIComponent(id)}/test`)
+  }
+
+  async getProfile(): Promise<Profile> {
+    return this.request<Profile>('GET', '/api/v1/account/profile')
+  }
+
+  async saveProfile(profile: Profile): Promise<Profile> {
+    return this.request<Profile>('PUT', '/api/v1/account/profile', profile)
   }
 
   async deleteAccount(): Promise<void> {

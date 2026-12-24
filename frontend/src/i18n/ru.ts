@@ -241,6 +241,20 @@ export const ru: Record<TranslationKey, string> = {
 
   /* ------------------------------------------------------- questionnaire */
   'questionnaire.title': 'Анкета о здоровье',
+  'questionnaire.loading': 'Загружаем …',
+  'questionnaire.prefilled': 'Подставили за вас: {answers}.',
+  'questionnaire.prefilled_change': 'Изменить эти ответы',
+  'birth.title': 'Автозаполнение анкеты',
+  'birth.offer_title': 'Чтобы не вводить возраст каждый раз',
+  'birth.text':
+    'Сохраните дату рождения, и возраст в анкете будет подставляться сам. Пол и рост ' +
+    'берутся из вашей последней оценки. Дату видите только вы.',
+  'birth.label': 'Дата рождения',
+  'birth.save': 'Сохранить дату',
+  'birth.remove': 'Удалить дату',
+  'birth.error': 'Укажите дату рождения для возраста от {min} до {max} лет.',
+  'birth.saved': 'Дата сохранена. Возраст в анкете подставится сам.',
+  'birth.removed': 'Дата удалена.',
   'questionnaire.progress_label': 'Прогресс анкеты',
   'questionnaire.progress': 'Вопрос {number} из {total}',
   'questionnaire.section_about': 'О вас',
