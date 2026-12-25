@@ -123,6 +123,14 @@ const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c:
 /** After a meal the limit of the ADA for glucose is higher. */
 export const GLUCOSE_AFTER_FOOD = 11.1
 
+/** Above it the Simon Broome criteria make doctors think of an inherited cause, in mmol/L. */
+const INHERITED_LDL = 4.9
+
+export function isInheritedLdlPossible(entry: LabEntry): boolean {
+  const value = parseValue(entry.value)
+  return entry.testId === 'ldl' && value !== null && value * factorOf(entry) > INHERITED_LDL
+}
+
 /** `age` in full years on the day of the sample, `null` when it is not known. */
 export function interpret(
   entry: LabEntry,

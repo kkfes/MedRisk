@@ -86,6 +86,9 @@ are. Fixed on 25 December 2026, before the improved site answered any patient:
   misses there is reported and not repaired within this comparison.
 - The site has new questions now. [forms.py](forms.py) says what every patient enters: only what the
   question to ChatGPT says too.
+- Urgency of MedRisk now also counts the new parts of the site: a complaint with an urgent symptom is
+  *today*, a complaint that the site does not know, a combination of values or a note on a lower goal
+  is *planned*.
 - ChatGPT did not get the new patients, so they give no comparison with it.
 - Known in advance: the author of the new patients (Claude) had read the code of the site, and the
   marks are set by the same reader.
@@ -95,9 +98,10 @@ Results: [results.md](results.md)
 ## Run the MedRisk side again
 
 ```bash
-python docs/evaluation/chatgpt-comparison/medrisk_risks.py      # writes medrisk_input.json
+python docs/evaluation/chatgpt-comparison/medrisk_risks.py old      # or new; writes input_old.json
 ln -s ../../../frontend/node_modules docs/evaluation/chatgpt-comparison/node_modules
-cd frontend && npx vitest run --root . --config ../docs/evaluation/chatgpt-comparison/vitest.config.ts
+cd frontend && PATIENTS=old npx vitest run --root . --config ../docs/evaluation/chatgpt-comparison/vitest.config.ts
 ```
 
-The second step writes `medrisk_answers.json`. Remove the link afterwards.
+The last step writes `medrisk_answers_after.json` or `medrisk_answers_new.json`. The first
+measurement (`medrisk_input.json`, `medrisk_answers.json`) used the scripts of commit eb86702.

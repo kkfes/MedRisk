@@ -22,6 +22,7 @@ export type LinkId =
   | 'iron_stores'
   | 'inflammation_anaemia'
   | 'small_cells'
+  | 'small_cells_alone'
   | 'large_cells'
   | 'kidneys_potassium'
   | 'kidneys_anaemia'
@@ -57,6 +58,7 @@ export const LINK_SOURCES: Record<LinkId, SourceId[]> = {
   iron_stores: ['kz_anaemia', 'bsg_iron'],
   inflammation_anaemia: ['kz_anaemia', 'bsg_iron'],
   small_cells: ['bsg_iron'],
+  small_cells_alone: ['bsg_iron', 'who_haemoglobin'],
   large_cells: ['aafp_large_cells'],
   kidneys_potassium: ['kz_ckd', 'aafp_potassium'],
   kidneys_anaemia: ['kz_ckd'],
@@ -214,9 +216,11 @@ export function findLinks(
   else if (anaemia && is('ferritin', 'normal', 'high') && high('crp'))
     add('inflammation_anaemia', ['hemoglobin', 'crp', 'ferritin'], [...smallCells, ...iron])
   else if (low('ferritin') && normal('hemoglobin')) add('iron_stores', ['ferritin', 'hemoglobin'], [...smallCells, ...iron])
-  else if (smallCells.length > 0 && is('ferritin', 'normal', 'high') && !high('crp') && !iron.some(low))
-    add('small_cells', [...smallCells, 'ferritin'], ['hemoglobin'])
-  else if (anaemia && smallCells.length > 0 && !known.has('ferritin'))
+  else if (smallCells.length > 0 && is('ferritin', 'normal', 'high') && !high('crp') && !iron.some(low)) {
+    // With a normal haemoglobin the person should read that there is no anaemia.
+    if (normal('hemoglobin')) add('small_cells_alone', [...smallCells, 'ferritin', 'hemoglobin'])
+    else add('small_cells', [...smallCells, 'ferritin'], ['hemoglobin'])
+  } else if (anaemia && smallCells.length > 0 && !known.has('ferritin'))
     add('iron_likely', ['hemoglobin', ...smallCells], iron.filter(low))
   else bloodExplained = false
 
