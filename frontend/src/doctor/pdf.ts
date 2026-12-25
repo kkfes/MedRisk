@@ -92,7 +92,7 @@ function definition(
     content.push({
       table: {
         headerRows: 1,
-        widths: ['28%', '17%', '17%', '15%', '23%'],
+        widths: ['26%', '16%', '16%', '14%', '28%'],
         body: [
           (['test', 'before', 'last', 'range', 'change'] as const).map((column) =>
             text(t(`doctor.column_${column}`), { bold: true, color: MUTED, fontSize: size - 1 }),
@@ -117,6 +117,9 @@ function definition(
       },
     })
   }
+  if (sheet.signs.length > 0) {
+    content.push(labelled(t('doctor.signs_title'), ''), { ul: sheet.signs.map((item) => printable(item)) })
+  }
   if (sheet.moreOutside) content.push(labelled(t('doctor.labs_more'), sheet.moreOutside))
   if (sheet.normal) content.push(labelled(t('doctor.labs_normal'), sheet.normal))
   if (sheet.unjudged) content.push(labelled(t('doctor.labs_unjudged'), sheet.unjudged))
@@ -125,8 +128,10 @@ function definition(
   content.push(heading(t('doctor.factors_title')))
   if (!sheet.assessedOn) content.push(text(t('doctor.factors_none')))
   else {
-    if (sheet.factors.length > 0) content.push({ ul: sheet.factors.map((item) => printable(item)) })
-    else content.push(text(t('doctor.factors_fine')))
+    if (sheet.factors.length > 0) {
+      // A dense sheet has no room for one line each.
+      content.push(size < 9 ? text(sheet.factors.join('; ')) : { ul: sheet.factors.map((item) => printable(item)) })
+    } else content.push(text(t('doctor.factors_fine')))
     if (sheet.answers.length > 0) {
       content.push(labelled(t('doctor.answers_title'), sheet.answers.join('; ')))
     }
