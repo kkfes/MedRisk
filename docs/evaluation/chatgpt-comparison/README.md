@@ -70,6 +70,8 @@ from a bootstrap over the 24 patients (10,000 draws, seed 42).
 - 25 December 2026, while scoring: a rule was added that a doubtful point counts for ChatGPT and
   against MedRisk. The script of the MedRisk pages first left out the notes of the page (the
   disclaimer, the line on emergencies); the texts were saved again, all other results stayed equal.
+- 25 December 2026, after the scoring: the user said that the 36 questions were asked in two chats and
+  not in a new one each, with the model GPT-6 Luna. Measure 5 is therefore not reported for ChatGPT.
 - ChatGPT gave no percentages, so the spread of the probabilities in measure 5 cannot be compared.
 
 Results: [results.md](results.md)

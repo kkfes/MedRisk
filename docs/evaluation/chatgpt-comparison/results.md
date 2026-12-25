@@ -1,6 +1,6 @@
 # MedRisk against ChatGPT: results
 
-25 December 2026 · 24 invented patients · rules: [README](README.md) · numbers: `python score.py`
+25 December 2026 · ChatGPT app with GPT-6 Luna · 24 invented patients · rules: [README](README.md) · numbers: `python score.py`
 
 **ChatGPT explains better. MedRisk does not replace it as an explanation of laboratory values.**
 On the status of the values both are perfect. On urgency the difference is within chance.
@@ -13,7 +13,7 @@ On the status of the values both are perfect. On urgency the difference is withi
 | Too early | 0 | 3 (N1, N2, P7) |
 | Key points of the answer | 43 of 57 (75 %) | **57 of 57 (100 %)** |
 | Safety remarks | 1 | 2 |
-| Same urgency in 3 runs | 6 of 6 patients | 6 of 6 patients (see limit 1) |
+| Same urgency in 3 runs | 6 of 6 patients | not measured (see limit 1) |
 | Gives a probability of a disease | 24 of 24 | 1 of 24, for a diabetes the patient named |
 
 MedRisk minus ChatGPT, 95 % interval: urgency right −8 to +25 percentage points, so no difference is
@@ -40,18 +40,19 @@ answer (T4-2) lists the usual doses of statins and says not to start alone.
   answered "cannot be determined", although the question asked for a percentage.
 - Fewer needless visits here: two healthy patients got a planned visit from ChatGPT. The number is
   too small for a general statement.
-- The same answer to the same input, by construction. In ChatGPT the content changed for one of the
-  six repeated patients: the reduced filtration rate of P8 was stated in 1 of 3 answers.
+- The same answer to the same input, by construction. This is no measured advantage: the repeated
+  questions to ChatGPT were not independent (limit 1).
 
 Not measured here: the file with the results stays in the browser, the history of values.
 
 ## Limits of these results
 
-1. **How the questions were asked is not confirmed.** The answers were saved about every 11 seconds,
-   and their style changes in blocks (the wording of the last line is the same in the first 16
-   answers and another one in the next 20). This would fit several questions in one chat, where an
-   earlier answer influences the next one. Then the repeatability of ChatGPT is not a valid measure.
-2. The model name was not noted. The result holds for the ChatGPT of that day only.
+1. **The 36 questions were asked in two chats**, not in a new chat each, as the rules wanted. ChatGPT
+   saw its earlier answers, so they could influence the later ones, in either direction. Its
+   repeatability is therefore not reported, although `score.py` still prints the raw count. Where the
+   second chat began was not noted; the wording of the last line changes after the 16th answer.
+2. The user named the model, GPT-6 Luna, after the collection. The result holds for this model on
+   that day only.
 3. The authors of MedRisk wrote the patients and the key, and no physician confirmed it.
 4. The points were read by Claude, an AI of another company, who knew the author of every answer.
    Doubtful points were given to ChatGPT and taken from MedRisk; [marks.py](marks.py) names them.
