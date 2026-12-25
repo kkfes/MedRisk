@@ -30,6 +30,7 @@ import { LabsPage } from './pages/LabsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { QuestionnairePage } from './pages/QuestionnairePage'
 import { ReportPage } from './pages/ReportPage'
+import { ScreeningsPage } from './pages/ScreeningsPage'
 import { DraftContext, EMPTY_DRAFT, useDraft } from './questionnaire/draft'
 
 /**
@@ -234,6 +235,7 @@ export function AppRoutes() {
       {/* The first address of the page, kept for saved links. */}
       <Route path="/labs/history" element={<Navigate to="/history/labs" replace />} />
       <Route path="/app" element={<AppPage />} />
+      <Route path="/screenings" element={<ScreeningsPage />} />
       {/* Where a reminder leads: the result of a guest would not be saved. */}
       <Route
         path="/reminder"

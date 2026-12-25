@@ -13,6 +13,7 @@ import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, RiskEstimate } from '../api/types'
 import { useSession } from '../auth/SessionContext'
 import { Recommendations } from '../components/Recommendations'
+import { ReportScreenings } from '../components/ScreeningLinks'
 import { SendButton, SendStatus } from '../components/SendResult'
 import { useSendResult } from '../components/useSendResult'
 import { QUESTION_ICONS, factorIcon } from '../components/icons'
@@ -123,6 +124,8 @@ export function ReportPage() {
       </section>
 
       <Recommendations result={result} />
+
+      <ReportScreenings result={result} />
 
       <WhatIf key={result.id} result={result} />
 

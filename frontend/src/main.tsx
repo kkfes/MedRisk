@@ -12,6 +12,7 @@ import './styles/components.css'
 import './styles/app.css'
 import './styles/home.css'
 import './styles/what-if.css'
+import './styles/screenings.css'
 
 const container = document.getElementById('root')
 if (!container) {

@@ -275,6 +275,15 @@ half of the values, mostly because of table lines and coloured cells.
 The formatting rules live in `src/risk/format.ts` (symbols, badge classes,
 percentages, the sorting), the list of the answers in `src/risk/describeInput.ts`.
 
+## The free screenings in Kazakhstan (FR-21)
+
+`/screenings` shows by year of birth and sex what a polyclinic checks for free, this year and later.
+The report, the start page and the account page link to it. The rules are data in
+`src/screenings/rules.ts`, with the order they come from; the texts are in `src/i18n/screenings*.ts`.
+The rules change about once a year (the last time in July 2026): compare them with the
+[page of gov.kz](https://www.gov.kz/situations/331/858?lang=ru), then change the list and the dates in `RULES`.
+A saved date of birth is filled in; what a person enters on the page is not stored.
+
 ## The history and the account page
 
 `src/pages/HistoryPage.tsx` is the list of all assessments (FR-06): the date, every risk with its

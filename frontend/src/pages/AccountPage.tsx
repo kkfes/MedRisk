@@ -7,6 +7,7 @@ import { LatestResult } from '../account/LatestResult'
 import { MeasureCharts } from '../account/MeasureCharts'
 import { PrefillCard } from '../account/PrefillCard'
 import { RiskCharts } from '../account/RiskCharts'
+import { ScreeningsTeaser } from '../components/ScreeningLinks'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary } from '../api/types'
 import { useSession, useSessionStore } from '../auth/SessionContext'
@@ -98,6 +99,8 @@ export function AccountPage() {
       )}
 
       <LabCharts />
+
+      <ScreeningsTeaser />
 
       <PrefillCard />
 

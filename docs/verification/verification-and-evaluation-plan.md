@@ -110,6 +110,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | FR-19 | The changed estimates equal those of a new assessment; limits of the controls; UI tests of the block | `tests/unit/test_risk.py`, `tests/integration/test_assessments_api.py`, `frontend/src/test/whatIf.test.tsx` |
 | FR-20 | Unit tests of every rule at its limit and UI tests of the block; review of the rules and texts by a physician (not done) | `frontend/src/test/labSigns.test.tsx` |
 | FR-22 | Unit tests of the reference change value against published limits and at the limits of single tests; UI tests of the verdicts; review of the texts by a physician (not done) | `frontend/src/test/variation.test.tsx` |
+| FR-21 | Every screening is due at the ages of the order and at no other; UI tests of the page and the block in the report; comparison with gov.kz after an amendment (last on 25 December 2026); review of the texts by a physician (not done) | `frontend/src/test/screenings.test.tsx` |
 | NFR-01 | Recorded load test on specified hardware | [load-test.md](load-test.md), PASS on 23 December 2026 on a cloud machine |
 | NFR-03 | Scan source/config for secrets; password hash checks | CI + test DB inspection |
 | NFR-04 | Account deletion and guest privacy integration tests | test report |

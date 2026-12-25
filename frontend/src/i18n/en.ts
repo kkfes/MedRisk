@@ -3,6 +3,7 @@ import { install } from './install'
 import { labs } from './labs'
 import { signs } from './signs'
 import { variation } from './variation'
+import { screenings } from './screenings'
 import { whatIf } from './whatIf'
 
 /**
@@ -19,6 +20,7 @@ export const en = {
   ...signs,
   ...whatIf,
   ...variation,
+  ...screenings,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
