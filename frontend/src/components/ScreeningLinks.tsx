@@ -14,7 +14,7 @@ export interface ReportPerson {
 }
 
 /**
- * The free screenings of Kazakhstan for the age and sex of the report (FR-20). The age does
+ * The free screenings of Kazakhstan for the age and sex of the report (FR-21). The age does
  * not say in which year a person was born, so the years are on the page behind the link.
  */
 export function ReportScreenings({ result }: { result: AssessmentResult }) {

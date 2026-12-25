@@ -1,7 +1,7 @@
 import type { Sex } from '../api/types'
 
 /**
- * The free screenings of adults in Kazakhstan (FR-20).
+ * The free screenings of adults in Kazakhstan (FR-21).
  *
  * Source: order of the Minister of Health No. ҚР ДСМ-174/2020 of 30 October 2020, as amended
  * by order No. 75 of 10 July 2026. A person is invited in the calendar year in which they

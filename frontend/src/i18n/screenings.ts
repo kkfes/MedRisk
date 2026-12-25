@@ -1,4 +1,4 @@
-/** The free screenings in Kazakhstan (FR-20). The rules are in `src/screenings/rules.ts`. */
+/** The free screenings in Kazakhstan (FR-21). The rules are in `src/screenings/rules.ts`. */
 export const screenings = {
   'screening.title': 'Free screenings in Kazakhstan',
   'screening.intro':

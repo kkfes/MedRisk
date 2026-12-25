@@ -85,7 +85,7 @@ function open(path: string, connected = connectedMock()) {
 
 const thisYear = new Date().getFullYear()
 
-describe('the page of the screenings (FR-20)', () => {
+describe('the page of the screenings (FR-21)', () => {
   it('shows a guest what is due this year, and the official source', async () => {
     const user = open('/screenings')
     expect(screen.queryByText('Breast cancer')).not.toBeInTheDocument()

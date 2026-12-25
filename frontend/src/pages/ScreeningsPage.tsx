@@ -38,7 +38,7 @@ const SOURCES: Array<[TranslationKey, string]> = [
   ],
 ]
 
-/** The free screenings of Kazakhstan by year of birth and sex (FR-20). Nothing is stored. */
+/** The free screenings of Kazakhstan by year of birth and sex (FR-21). Nothing is stored. */
 export function ScreeningsPage() {
   const location = useLocation()
   const person = location.state as ReportPerson | null

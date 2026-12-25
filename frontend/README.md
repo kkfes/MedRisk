@@ -215,7 +215,7 @@ half of the values, mostly because of table lines and coloured cells.
 The formatting rules live in `src/risk/format.ts` (symbols, badge classes,
 percentages, the sorting), the list of the answers in `src/risk/describeInput.ts`.
 
-## The free screenings in Kazakhstan (FR-20)
+## The free screenings in Kazakhstan (FR-21)
 
 `/screenings` shows by year of birth and sex what a polyclinic checks for free, this year and later.
 The report, the start page and the account page link to it. The rules are data in
