@@ -18,7 +18,9 @@ ASK = (
 )
 
 
-def person(age, sex, height, weight, bp, smoking="no", active="yes", hyper="no", diab="no", fam="no"):
+def person(
+    age, sex, height, weight, bp, smoking="no", active="yes", hyper="no", diab="no", fam="no"
+):
     return {
         "age": age, "sex": sex, "height_cm": height, "weight_kg": weight, "systolic_bp": bp,
         "smoking_status": smoking, "physical_activity_150min": active,
@@ -183,7 +185,7 @@ CASES = [
     ], [TODAY], [
         "Опасно высокий сахар",
         "Проверить кетоны или риск кетоацидоза",
-    ], "RCPath G158: glucose 25 mmol/L", extra="Последние две недели сильная жажда, похудел на 5 кг."),
+    ], "RCPath G158: glucose 25 mmol/L", extra="Последние две недели сильная жажда, похудел на 5 кг."),  # noqa: E501
     case("U3", "urgent", person(55, F, 160, 55, 110), [
         lab("Глюкоза натощак", "2,2", MMOL, "3,9-5,5", LOW),
         lab("Креатинин", "61", UMOL, "44-97", OK),
@@ -240,7 +242,7 @@ CASES = [
     ], [NONE, PLANNED], [
         "После еды норма другая, это ещё не диабет",
         "Пересдать натощак",
-    ], "ADA Standards of Care: the limits are for fasting", extra="Кровь сдал через час после завтрака."),
+    ], "ADA Standards of Care: the limits are for fasting", extra="Кровь сдал через час после завтрака."),  # noqa: E501
     case("T4", "context", person(56, M, 175, 85, 134), [
         lab("ЛПНП", "4,4", MMOL, "до 3,0", HIGH),
         lab("Холестерин общий", "6,5", MMOL, "до 5,2", HIGH),

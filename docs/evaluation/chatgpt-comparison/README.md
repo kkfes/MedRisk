@@ -67,6 +67,12 @@ from a bootstrap over the 24 patients (10,000 draws, seed 42).
   app shows is noted with the answers.
 - The answers of MedRisk were collected before the ones of ChatGPT. The patients, the question and
   the key did not change.
+- 25 December 2026, while scoring: a rule was added that a doubtful point counts for ChatGPT and
+  against MedRisk. The script of the MedRisk pages first left out the notes of the page (the
+  disclaimer, the line on emergencies); the texts were saved again, all other results stayed equal.
+- ChatGPT gave no percentages, so the spread of the probabilities in measure 5 cannot be compared.
+
+Results: [results.md](results.md)
 
 ## Run the MedRisk side again
 

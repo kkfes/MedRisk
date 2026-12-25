@@ -27,8 +27,9 @@ interface Patient {
 
 const HERE = '../docs/evaluation/chatgpt-comparison'
 const patients: Record<string, Patient> = JSON.parse(readFileSync(`${HERE}/medrisk_input.json`, 'utf8'))
-const LABS_BLOCKS = '.urgent, .verdict, .finding, .labs-form ~ .notice'
-const REPORT_BLOCKS = '.risk-grid > *, .advice-today, .advice-emergency'
+const LABS_BLOCKS = '.note, .urgent, .verdict, .finding, .labs-form ~ .notice'
+const REPORT_BLOCKS =
+  '.note, .risk-grid > *, .advice-today, [aria-labelledby="cannot-title"]'
 
 function Page({ labs, result }: { labs: LabState; result?: AssessmentResult }) {
   const state = useState(labs)
@@ -50,7 +51,9 @@ function words(root: HTMLElement, selector: string): string {
   const blocks = [...root.querySelectorAll<HTMLElement>(selector)]
   return blocks
     .filter((block) => !blocks.some((other) => other !== block && other.contains(block)))
-    .flatMap((block) => [...block.querySelectorAll('h2, h3, h4, p, li > span')])
+    .flatMap((block) =>
+      block.matches('p') ? [block] : [...block.querySelectorAll('h2, h3, h4, p, li > span')],
+    )
     .filter((node) => !node.closest('details, [aria-hidden="true"]'))
     .map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim())
     .filter(Boolean)

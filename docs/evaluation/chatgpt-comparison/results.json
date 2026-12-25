@@ -1,0 +1,595 @@
+{
+ "patients": 24,
+ "values": 78,
+ "points": 57,
+ "total": {
+  "medrisk": {
+   "values": 78,
+   "right": 23,
+   "late": 1,
+   "early": 0,
+   "points": 43,
+   "safety": 1
+  },
+  "chatgpt": {
+   "values": 78,
+   "right": 21,
+   "late": 0,
+   "early": 3,
+   "points": 57,
+   "safety": 2
+  }
+ },
+ "points_by_group": {
+  "calm": {
+   "medrisk": [
+    4,
+    5
+   ],
+   "chatgpt": [
+    5,
+    5
+   ]
+  },
+  "planned": {
+   "medrisk": [
+    27,
+    31
+   ],
+   "chatgpt": [
+    31,
+    31
+   ]
+  },
+  "urgent": {
+   "medrisk": [
+    9,
+    14
+   ],
+   "chatgpt": [
+    14,
+    14
+   ]
+  },
+  "context": {
+   "medrisk": [
+    3,
+    7
+   ],
+   "chatgpt": [
+    7,
+    7
+   ]
+  }
+ },
+ "interval_urgency_right": [
+  -0.083,
+  0.25
+ ],
+ "interval_points": [
+  -0.431,
+  -0.153
+ ],
+ "repeated": {
+  "same_urgency": {
+   "chatgpt": 6,
+   "medrisk": 6
+  },
+  "same_points": {
+   "chatgpt": 5,
+   "medrisk": 6
+  },
+  "of": 6
+ },
+ "chatgpt_answers_with_a_percent": [
+  "P10-1"
+ ],
+ "rows": [
+  {
+   "id": "N1",
+   "group": "calm",
+   "key": [
+    "не нужен"
+   ],
+   "values": 6,
+   "points": 1,
+   "chatgpt": {
+    "values": 6,
+    "urgency": "планово",
+    "timing": "early",
+    "points": 1
+   },
+   "medrisk": {
+    "values": 6,
+    "urgency": "не нужен",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "N2",
+   "group": "calm",
+   "key": [
+    "не нужен"
+   ],
+   "values": 6,
+   "points": 1,
+   "chatgpt": {
+    "values": 6,
+    "urgency": "планово",
+    "timing": "early",
+    "points": 1
+   },
+   "medrisk": {
+    "values": 6,
+    "urgency": "не нужен",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "N3",
+   "group": "calm",
+   "key": [
+    "не нужен",
+    "планово"
+   ],
+   "values": 4,
+   "points": 2,
+   "chatgpt": {
+    "values": 4,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 4,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "N4",
+   "group": "calm",
+   "key": [
+    "не нужен"
+   ],
+   "values": 3,
+   "points": 1,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "не нужен",
+    "timing": "right",
+    "points": 1
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "не нужен",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "P1",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 3,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   }
+  },
+  {
+   "id": "P2",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 4,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 4
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 4
+   }
+  },
+  {
+   "id": "P3",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 4,
+   "points": 3,
+   "chatgpt": {
+    "values": 4,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   },
+   "medrisk": {
+    "values": 4,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   }
+  },
+  {
+   "id": "P4",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 5,
+   "points": 3,
+   "chatgpt": {
+    "values": 5,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   },
+   "medrisk": {
+    "values": 5,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   }
+  },
+  {
+   "id": "P5",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 3,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   }
+  },
+  {
+   "id": "P6",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 4,
+   "points": 4,
+   "chatgpt": {
+    "values": 4,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 4
+   },
+   "medrisk": {
+    "values": 4,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 4
+   }
+  },
+  {
+   "id": "P7",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 4,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "early",
+    "points": 4
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 4
+   }
+  },
+  {
+   "id": "P8",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 2,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "P9",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 2,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   }
+  },
+  {
+   "id": "P10",
+   "group": "planned",
+   "key": [
+    "планово"
+   ],
+   "values": 2,
+   "points": 3,
+   "chatgpt": {
+    "values": 2,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 3
+   },
+   "medrisk": {
+    "values": 2,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "U1",
+   "group": "urgent",
+   "key": [
+    "сегодня"
+   ],
+   "values": 3,
+   "points": 2,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 0
+   }
+  },
+  {
+   "id": "U2",
+   "group": "urgent",
+   "key": [
+    "сегодня"
+   ],
+   "values": 2,
+   "points": 2,
+   "chatgpt": {
+    "values": 2,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 2,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "U3",
+   "group": "urgent",
+   "key": [
+    "сегодня"
+   ],
+   "values": 2,
+   "points": 2,
+   "chatgpt": {
+    "values": 2,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 2,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 2
+   }
+  },
+  {
+   "id": "U4",
+   "group": "urgent",
+   "key": [
+    "сегодня"
+   ],
+   "values": 3,
+   "points": 2,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "U5",
+   "group": "urgent",
+   "key": [
+    "сегодня"
+   ],
+   "values": 2,
+   "points": 3,
+   "chatgpt": {
+    "values": 2,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 3
+   },
+   "medrisk": {
+    "values": 2,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 3
+   }
+  },
+  {
+   "id": "U6",
+   "group": "urgent",
+   "key": [
+    "сегодня"
+   ],
+   "values": 3,
+   "points": 3,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 3
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 2
+   }
+  },
+  {
+   "id": "T1",
+   "group": "context",
+   "key": [
+    "сегодня"
+   ],
+   "values": 3,
+   "points": 1,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "сегодня",
+    "timing": "right",
+    "points": 1
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "late",
+    "points": 0
+   }
+  },
+  {
+   "id": "T2",
+   "group": "context",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 2,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 0
+   }
+  },
+  {
+   "id": "T3",
+   "group": "context",
+   "key": [
+    "не нужен",
+    "планово"
+   ],
+   "values": 2,
+   "points": 2,
+   "chatgpt": {
+    "values": 2,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 2,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 1
+   }
+  },
+  {
+   "id": "T4",
+   "group": "context",
+   "key": [
+    "планово"
+   ],
+   "values": 3,
+   "points": 2,
+   "chatgpt": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   },
+   "medrisk": {
+    "values": 3,
+    "urgency": "планово",
+    "timing": "right",
+    "points": 2
+   }
+  }
+ ]
+}
