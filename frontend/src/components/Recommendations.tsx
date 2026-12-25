@@ -16,8 +16,11 @@ import {
 } from 'lucide-react'
 import type { AssessmentResult, RecommendationGroup, RecommendationId } from '../api/types'
 import { t } from '../i18n'
+import { useComplaints } from '../complaints/store'
+import { urgencyOf } from '../complaints/symptoms'
 import { bodyMassIndex, raisedTargets } from '../risk/format'
 import { ADVICE_SOURCES, EMERGENCY_SOURCES } from '../sources'
+import { ComplaintsAlert } from './Complaints'
 import { TARGET_ICONS } from './icons'
 import { Sources } from './Sources'
 
@@ -57,11 +60,21 @@ export function Recommendations({ result }: { result: AssessmentResult }) {
   const idsOf = (group: RecommendationGroup) =>
     known.filter((item) => item.group === group).map(({ id }) => id)
   const today = idsOf('today')
+  const [complaints] = useComplaints()
+  const urgency = urgencyOf(complaints)
+  // Nobody with a complaint reads that no visit is needed.
+  const doctor = idsOf('doctor').filter((id) => urgency === 'none' || id !== 'routine_visit')
 
   return (
     <section className="section" aria-labelledby="advice-title">
       <h2 id="advice-title">{t('advice.title')}</h2>
       <p>{t('advice.intro')}</p>
+
+      {urgency === 'call' || urgency === 'today' ? (
+        <div className="section">
+          <ComplaintsAlert repeated />
+        </div>
+      ) : null}
 
       {today.length > 0 ? (
         <div className="card advice-today">
@@ -76,7 +89,16 @@ export function Recommendations({ result }: { result: AssessmentResult }) {
           <Group group="tests" ids={idsOf('tests')} result={result} />
           <div className="card">
             <h3>{t('advice.group_doctor')}</h3>
-            <AdviceList ids={idsOf('doctor')} result={result}>
+            <AdviceList ids={doctor} result={result}>
+              {urgency === 'unknown' ? (
+                <li>
+                  <Stethoscope aria-hidden="true" />
+                  <div>
+                    <h4>{t('complaints.advice_title')}</h4>
+                    <p>{t('complaints.unknown_text')}</p>
+                  </div>
+                </li>
+              ) : null}
               <li>
                 <ClipboardPlus aria-hidden="true" />
                 <span>{t('report.help_diagnosed')}</span>

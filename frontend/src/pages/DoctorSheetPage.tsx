@@ -3,6 +3,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, AssessmentSummary, LabReport } from '../api/types'
+import { ComplaintsAlert } from '../components/Complaints'
+import { useComplaints } from '../complaints/store'
+import { symptomsOf, urgencyOf } from '../complaints/symptoms'
 import { downloadPdf } from '../doctor/download'
 import { SUGGESTED } from '../doctor/questions'
 import { buildSheet, type DoctorSheet, type LabCell } from '../doctor/sheet'
@@ -14,6 +17,7 @@ import { usePageTitle } from './usePageTitle'
 
 /** Together with the length of the field this keeps the sheet on one page. */
 const MAX_OWN_QUESTIONS = 8
+const NOTE_LENGTH = 400
 
 interface Records {
   result: AssessmentResult | null
@@ -86,7 +90,17 @@ function Sheet({ records, demo }: { records: Records; demo: boolean }) {
     [result, history, reports, person],
   )
   const [name, setName] = useState('')
-  const [note, setNote] = useState('')
+  const [complaints] = useComplaints()
+  // What the person marked or wrote on another page starts the field and can be changed here.
+  const [note, setNote] = useState(() =>
+    complaints.answer === 'yes'
+      ? [...symptomsOf(complaints).marked.map(({ id }) => t(`complaints.${id}`)), complaints.text.trim()]
+          .filter(Boolean)
+          .join('; ')
+          .slice(0, NOTE_LENGTH)
+      : '',
+  )
+  const urgency = urgencyOf(complaints)
   const [ownQuestions, setOwnQuestions] = useState('')
   // Only what the person changed: the questions can grow when the date of birth is loaded.
   const [marks, setMarks] = useState<Record<string, boolean>>({})
@@ -124,6 +138,7 @@ function Sheet({ records, demo }: { records: Records; demo: boolean }) {
   return (
     <>
       <p className="lead">{t('doctor.intro')}</p>
+      {urgency === 'call' || urgency === 'today' ? <ComplaintsAlert /> : null}
       {sheet.urgent.length > 0 ? (
         <div className="disclaimer-top urgent" role="alert">
           <PhoneCall aria-hidden="true" />
@@ -234,7 +249,7 @@ function TextField({
         id={`doctor-${id}`}
         aria-describedby={`doctor-${id}-hint`}
         rows={3}
-        maxLength={400}
+        maxLength={NOTE_LENGTH}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />

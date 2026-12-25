@@ -1,4 +1,5 @@
 import { adviceRu } from './advice.ru'
+import { complaintsRu } from './complaints.ru'
 import { conditionsRu } from './conditions.ru'
 import { doctorSheetRu } from './doctorSheet.ru'
 import type { TranslationKey } from './en'
@@ -17,6 +18,7 @@ import { whatIfRu } from './whatIf.ru'
 export const ru: Record<TranslationKey, string> = {
   ...labsRu,
   ...labsReferenceRu,
+  ...complaintsRu,
   ...conditionsRu,
   ...installRu,
   ...linksRu,

@@ -17,7 +17,10 @@ import {
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { LabConditions as Conditions, Sex } from '../api/types'
+import { Complaints } from '../components/Complaints'
 import { EffectList, HiddenResults, LabConditions } from '../components/LabConditions'
+import { useComplaints } from '../complaints/store'
+import { NO_COMPLAINTS, symptomsOf, urgencyOf } from '../complaints/symptoms'
 import { LabLinks } from '../components/LabLinks'
 import { LabSave } from '../components/LabSave'
 import { LabStatusBadge } from '../components/LabStatusBadge'
@@ -96,6 +99,7 @@ export function LabsPage() {
   const navigate = useNavigate()
   const [labs, setLabs] = useLabs()
   const [draft, setDraft] = useDraft()
+  const [, setComplaints] = useComplaints()
   const [error, setError] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
   /** In percent, only while a photo is read: that takes several seconds. */
@@ -379,6 +383,8 @@ export function LabsPage() {
         <span>{t('labs.disclaimer')}</span>
       </p>
 
+      <Complaints />
+
       <Findings rows={rows} others={others} links={links}>
         <LabConditions
           entries={labs.entries}
@@ -476,6 +482,7 @@ export function LabsPage() {
               onClick={() => {
                 releasePhotos(photos)
                 setLabs(EMPTY_LABS)
+                setComplaints(NO_COMPLAINTS)
                 setError(null)
               }}
             >
@@ -561,7 +568,10 @@ function finding(testId: LabTestId, status: 'low' | 'high', part: '' | '_advice'
   return t(part ? 'labs.minor_advice' : `labs.${status}_minor`)
 }
 
-/** The overall result in one sentence: how much is fine and what to read next. */
+/**
+ * The overall result in one sentence: how much is fine and what to read next. With a complaint
+ * it never sounds as if all is well.
+ */
 function Verdict({
   total,
   outside,
@@ -573,6 +583,11 @@ function Verdict({
   others: number
   hasLinks: boolean
 }) {
+  const [complaints] = useComplaints()
+  const urgency = urgencyOf(complaints)
+  const onlySelfHarm =
+    urgency === 'call' &&
+    symptomsOf(complaints).marked.every(({ id, level }) => level !== 'call' || id === 'self_harm')
   const count = outside.length + others
   const urgent = outside.some((row) => row.urgent)
   const normal = total - count
@@ -583,8 +598,14 @@ function Verdict({
       : count * 3 <= total
         ? 'some'
         : 'many'
+  const comesFirst = urgency === 'call' || urgency === 'today'
+  const title: TranslationKey = comesFirst
+    ? 'complaints.verdict_call'
+    : urgency === 'unknown' && (kind === 'none' || kind === 'some')
+      ? 'complaints.verdict_unknown'
+      : `labs.verdict_${kind}`
   return (
-    <div className={`card verdict verdict--${kind}`}>
+    <div className={`card verdict verdict--${comesFirst ? 'urgent' : kind}`}>
       <Ring share={normal / total} tone={kind === 'urgent' ? 'very_high' : 'brand'}>
         <p className="verdict__count" aria-hidden="true">
           <strong>{normal}</strong>
@@ -592,27 +613,37 @@ function Verdict({
         </p>
       </Ring>
       <div>
-        <h2 id="labs-summary-title">{t(`labs.verdict_${kind}`)}</h2>
+        <h2 id="labs-summary-title">{t(title)}</h2>
+        {urgency !== 'none' ? (
+          <p className="verdict__complaint">
+            <strong>
+              {t(`complaints.verdict_${onlySelfHarm ? 'self_harm' : urgency}_text`)}
+            </strong>
+          </p>
+        ) : null}
         <p className="verdict__summary">
           {count > 0
             ? t('labs.summary_some', { count, total })
             : t('labs.summary_none', { total })}
         </p>
-        <p>
-          {outside.length > 0
-            ? t('labs.verdict_some_text', {
-                list: outside.map((row) => inSentence(t(`labs.${row.testId}`))).join(', '),
-              })
-            : t(
-                others > 0
-                  ? 'labs.others_text'
-                  : hasLinks
-                    ? 'links.verdict_none_text'
-                    : 'labs.verdict_none_text',
-              )}
-        </p>
+        {urgency !== 'none' && count === 0 && !hasLinks ? null : (
+          <p>
+            {outside.length > 0
+              ? t('labs.verdict_some_text', {
+                  list: outside.map((row) => inSentence(t(`labs.${row.testId}`))).join(', '),
+                })
+              : t(
+                  others > 0
+                    ? 'labs.others_text'
+                    : hasLinks
+                      ? 'links.verdict_none_text'
+                      : 'labs.verdict_none_text',
+                )}
+          </p>
+        )}
+        {complaints.answer === null ? <p>{t('complaints.verdict_none_text')}</p> : null}
       </div>
-      {kind === 'none' ? <CircleCheckBig className="verdict__icon" aria-hidden="true" /> : null}
+      {kind === 'none' && urgency === 'none' ? <CircleCheckBig className="verdict__icon" aria-hidden="true" /> : null}
     </div>
   )
 }

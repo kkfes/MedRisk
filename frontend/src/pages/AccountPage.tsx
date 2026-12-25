@@ -12,6 +12,8 @@ import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary } from '../api/types'
 import { useSession, useSessionStore } from '../auth/SessionContext'
 import { t } from '../i18n'
+import { useComplaints } from '../complaints/store'
+import { NO_COMPLAINTS } from '../complaints/symptoms'
 import { EMPTY_LABS, useLabs } from '../labs/store'
 import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
 import { formatDate } from '../risk/trend'
@@ -28,6 +30,7 @@ export function AccountPage() {
   const { session } = useSession()
   const [, setDraft] = useDraft()
   const [, setLabs] = useLabs()
+  const [, setComplaints] = useComplaints()
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -57,6 +60,7 @@ export function AccountPage() {
       await api.deleteAccount()
       setDraft(EMPTY_DRAFT)
       setLabs(EMPTY_LABS)
+      setComplaints(NO_COMPLAINTS)
       store.end('account_deleted')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('auth.error'))
