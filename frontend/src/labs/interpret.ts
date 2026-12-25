@@ -119,6 +119,32 @@ export function urgentId(entry: LabEntry): UrgentId | null {
   return null
 }
 
+/**
+ * The same for a test of `reference.ts`. It is known only by its printed name, so a printed range
+ * that reaches beyond the urgent limit means another test, for example ionised calcium.
+ */
+export function otherUrgentId(result: OtherResult): UrgentId | null {
+  const known = findReference(result)
+  if (!known?.test.urgent) return null
+  const { id, urgent } = known.test
+  const [, sign, number] = result.value.trim().match(/^([<>≤≥]?)=?(.*)$/) as RegExpMatchArray
+  const value = parseValue(number)
+  if (value === null) return null
+  const { factor } = known.unit
+  const { low = null, high = null } = result.printedRange ?? {}
+  const isBelow = (limit: number) => value * factor <= limit && !/[>≥]/.test(sign)
+  const isAbove = (limit: number) => value * factor >= limit && !/[<≤]/.test(sign)
+  if (urgent.low !== null && isBelow(urgent.low) && (low === null || low * factor > urgent.low)) {
+    return `${id}.low` as UrgentId
+  }
+  if (urgent.high !== null && isAbove(urgent.high) && (high === null || high * factor < urgent.high)) {
+    return `${id}.high` as UrgentId
+  }
+  return null
+}
+
+export const sideOf = (id: UrgentId) => (id.endsWith('.low') ? 'low' : 'high')
+
 const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c: 6.5 }
 /** After a meal the limit of the ADA for glucose is higher. */
 export const GLUCOSE_AFTER_FOOD = 11.1

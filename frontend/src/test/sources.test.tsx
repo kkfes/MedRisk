@@ -6,6 +6,7 @@ import { MockMedRiskApi } from '../api/mock'
 import { AppRoutes, AppShell } from '../App'
 import { t } from '../i18n'
 import { en } from '../i18n/en'
+import { REFERENCE_TESTS } from '../labs/reference'
 import { LAB_TESTS } from '../labs/tests'
 import { ADVICE_SOURCES, LAB_SOURCES, SOURCES, URGENT_SOURCES, type SourceId } from '../sources'
 
@@ -23,7 +24,7 @@ describe('the sources of the explanations (FR-24)', () => {
   })
 
   it('has a text and sources for every urgent limit, and for no other (FR-27)', () => {
-    const limits = LAB_TESTS.flatMap(({ id, urgent }) =>
+    const limits = [...LAB_TESTS, ...REFERENCE_TESTS].flatMap(({ id, urgent }) =>
       (['low', 'high'] as const).filter((side) => urgent?.[side] != null).map((side) => `${id}.${side}`),
     ).sort()
     const texts = Object.keys(en).filter((key) => /^urgent\..+\./.test(key))

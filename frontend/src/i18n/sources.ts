@@ -108,4 +108,12 @@ export const sources = {
   'source.msd_metabolic': 'MSD Manual: signs of metabolic syndrome',
   'source.esr_crp': 'Australian Prescriber: ESR and CRP, 2015',
   'source.statpearls_calcium': 'StatPearls: low calcium',
+  'source.nbt_low_sodium': 'North Bristol NHS Trust, UK: low sodium',
+  'source.patient_low_sodium': 'Patient.info, UK: low sodium',
+  'source.msd_high_sodium': 'MSD Manual: high sodium',
+  'source.uhnm_low_calcium': 'University Hospitals of North Midlands, UK: low calcium',
+  'source.patient_low_calcium': 'Patient.info, UK: low calcium',
+  'source.nbt_high_calcium': 'North Bristol NHS Trust, UK: high calcium',
+  'source.norwich_neutropenia': 'Norfolk and Norwich NHS, UK: low neutrophils',
+  'source.healthdirect_neutropenia': 'Healthdirect Australia: low neutrophils',
 } as const

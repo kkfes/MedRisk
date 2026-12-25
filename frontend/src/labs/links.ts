@@ -115,6 +115,7 @@ export type LinkEntry = LabEntry & {
 export interface LinkOther {
   result: OtherResult
   status: LabStatus | null
+  urgent?: boolean
 }
 
 export interface LinkPerson {
@@ -151,10 +152,10 @@ export function findLinks(
   if (trimesterOf(pregnancy)) return []
 
   const known = new Map<LinkValue['test'], Known>()
-  for (const { result, status } of others) {
+  for (const { result, status, urgent = false } of others) {
     const id = findReference(result)?.test.id
     if (!id || !status || known.has(id)) continue
-    known.set(id, { test: id, value: result.value, unit: result.unit, status, urgent: false, diabetesRange: false })
+    known.set(id, { test: id, value: result.value, unit: result.unit, status, urgent, diabetesRange: false })
   }
   for (const { testId, value, unit, status, urgent, diabetesRange } of entries) {
     if (!status) continue

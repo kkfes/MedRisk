@@ -2,6 +2,7 @@ import type { DiseaseNote } from './diseases'
 import type { LabStatus } from './interpret'
 import type { LabLink, LinkId, LinkValue } from './links'
 import type { PregnancyFinding } from './pregnancy'
+import type { ReferenceId } from './reference'
 import type { LabTestId } from './tests'
 
 /**
@@ -70,13 +71,19 @@ export function paceOf(row: PaceRow): Pace | null {
 }
 
 /** The tests that should not wait for a routine visit, each once, under its shortest time. */
-export function groupByPace(rows: PaceRow[], links: LabLink[]): Record<Pace, Array<LinkValue['test']>> {
+export function groupByPace(
+  rows: PaceRow[],
+  links: LabLink[],
+  /** Urgent values of the tests in `reference.ts`. */
+  urgentOthers: ReferenceId[] = [],
+): Record<Pace, Array<LinkValue['test']>> {
   const found = new Map<LinkValue['test'], Pace>()
   const add = (test: LinkValue['test'], pace: Pace | null | undefined) => {
     const before = found.get(test)
     if (pace && (!before || PACES.indexOf(pace) < PACES.indexOf(before))) found.set(test, pace)
   }
   rows.forEach((row) => add(row.testId, paceOf(row)))
+  urgentOthers.forEach((id) => add(id, 'today'))
   for (const link of links) {
     // The value that makes a link urgent is in the list by itself.
     for (const { test, status } of link.values) {

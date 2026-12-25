@@ -40,8 +40,10 @@ import {
   isInheritedLdlPossible,
   otherRange,
   otherStatus,
+  otherUrgentId,
   parseValue,
   questionnaireAnswers,
+  sideOf,
   urgentId,
   type Interpretation,
   type LabEntry,
@@ -77,8 +79,6 @@ interface Circumstances {
   conditions: Conditions
   diseases: Disease[]
 }
-
-const sideOf = (id: UrgentId) => (id.endsWith('.low') ? 'low' : 'high')
 
 type Row = LabEntry &
   Interpretation & {
@@ -181,13 +181,19 @@ export function LabsPage() {
   )
   const diseases: Disease[] = labs.diseases ?? told
   const rows: Row[] = labs.entries.map((entry) => toRow(entry, { sex, age, conditions, diseases }))
-  const others: OtherRowData[] = labs.others.map((result) => ({
-    result,
-    isKnown: findReference(result) !== null,
-    range: otherRange(result, sex, pregnancy),
-    status: otherStatus(result, sex, pregnancy),
-    usualStatus: otherStatus(result, sex),
-  }))
+  const others: OtherRowData[] = labs.others.map((result) => {
+    const urgent = otherUrgentId(result)
+    return {
+      result,
+      isKnown: findReference(result) !== null,
+      // No missing range of a pregnancy may hide a value that should not wait.
+      range: otherRange(result, sex, urgent ? null : pregnancy),
+      status: urgent ? sideOf(urgent) : otherStatus(result, sex, pregnancy),
+      usualStatus: otherStatus(result, sex),
+      urgentId: urgent,
+      urgent: urgent !== null,
+    }
+  })
   const links = findLinks(rows, others, { sex, age }, conditions, diseases)
   const brief = briefOf(rows, others, links, trimester, conditions)
   const hasValues = rows.length + labs.others.length > 0
@@ -471,7 +477,7 @@ export function LabsPage() {
           entries={labs.entries}
           conditions={labs.conditions}
           affected={affected.map((row) => inSentence(t(`labs.${row.testId}`)))}
-          hasUrgent={rows.some((row) => row.urgent)}
+          hasUrgent={[...rows, ...others].some(({ urgent }) => urgent)}
           onChange={changeConditions}
         />
       </Findings>
@@ -631,7 +637,12 @@ interface OtherRowData {
   status: LabStatus | null
   /** By the ordinary range, also in a pregnancy. */
   usualStatus: LabStatus | null
+  urgentId: UrgentId | null
+  urgent: boolean
 }
+
+/** The id of the test in `reference.ts`; an urgent value always has one. */
+const referenceId = ({ result }: OtherRowData) => findReference(result)?.test.id as ReferenceId
 
 function names(ids: LabTestId[]): string {
   return ids.map((id) => t(`labs.${id}`)).join(', ')
@@ -666,7 +677,8 @@ function judge(rows: Row[], others: OtherRowData[]) {
     outside: judged
       .filter((row) => row.status !== 'normal' || row.diabetesRange || row.urgent)
       .sort((a, b) => weight(b) - weight(a)),
-    outsideOthers: judgedOthers.filter(({ status }) => status !== 'normal'),
+    urgentOthers: judgedOthers.filter(({ urgent }) => urgent),
+    outsideOthers: judgedOthers.filter(({ status, urgent }) => status !== 'normal' && !urgent),
   }
 }
 
@@ -688,7 +700,7 @@ function briefOf(
   trimester: Trimester | null,
   { medicines }: Conditions,
 ): LabBrief | null {
-  const { judged, total, outside, outsideOthers } = judge(rows, others)
+  const { judged, total, outside, urgentOthers, outsideOthers } = judge(rows, others)
   if (total === 0) return null
   const name = (row: Row) => t(`labs.${row.testId}`)
   const groups = groupByPace(
@@ -697,6 +709,7 @@ function briefOf(
       return { ...row, amount: value === null ? null : value * factorOf(row) }
     }),
     links,
+    urgentOthers.map(referenceId),
   )
   const open = trimester ? leftOpen(rows, others) : { rows: [], others: [] }
   const isOutside = ({ usualStatus }: { usualStatus: LabStatus | null }) => usualStatus !== 'normal'
@@ -706,6 +719,14 @@ function briefOf(
     judged: total,
     unjudged,
     outside: [
+      ...urgentOthers.map((row) => ({
+        name: otherName(row.result),
+        value: row.result.value,
+        unit: row.result.unit,
+        status: row.status,
+        urgent: true,
+        target: `finding-${referenceId(row)}`,
+      })),
       ...outside.map((row) => ({
         name: name(row),
         value: row.value,
@@ -760,7 +781,7 @@ function Findings({
   links: LabLink[]
   children: ReactNode
 }) {
-  const { judged, total, outside, outsideOthers } = judge(rows, others)
+  const { judged, total, outside, urgentOthers, outsideOthers } = judge(rows, others)
   const unjudged = trimester ? <PregnancyUnjudged {...leftOpen(rows, others)} /> : null
   if (total === 0) {
     // The answer about the pregnancy can leave no value with a verdict: it has to stay in reach.
@@ -773,7 +794,8 @@ function Findings({
   }
   const hidden = judged.filter((row) => !outside.includes(row) && row.effects.length > 0)
   const noted = judged.filter((row) => !outside.includes(row) && row.note)
-  const count = outside.length + outsideOthers.length
+  const count = outside.length + urgentOthers.length + outsideOthers.length
+  const isDefenceLow = urgentOthers.some(({ urgentId }) => urgentId === 'neutrophils.low')
 
   return (
     <div className="section">
@@ -781,8 +803,16 @@ function Findings({
       <LabLinks links={links} />
       {count > 0 ? <h2 className="findings__title" id="labs-details">{t('labs.summary_title')}</h2> : null}
       <div className="risk-grid">
+        {urgentOthers.map((row, index) => (
+          <UrgentOther key={`${row.result.name} ${index}`} row={row} />
+        ))}
         {outside.map((row) => (
-          <Finding key={row.testId} row={row} />
+          <Finding
+            key={row.testId}
+            row={row}
+            // Its usual advice, to repeat the test in a few weeks, would contradict the urgent one.
+            isUrgentBeside={row.testId === 'leukocytes' && row.status === 'low' && isDefenceLow}
+          />
         ))}
         {outsideOthers.length > 0 ? (
           <article className="card finding" aria-labelledby="finding-others">
@@ -807,7 +837,7 @@ function Findings({
   )
 }
 
-function Finding({ row }: { row: Row }) {
+function Finding({ row, isUrgentBeside }: { row: Row; isUrgentBeside: boolean }) {
   const side = row.status === 'low' ? 'low' : 'high'
   const value = parseValue(row.value)
   const { note, pregnancyFinding: inPregnancy } = row
@@ -820,7 +850,9 @@ function Finding({ row }: { row: Row }) {
       : finding(row.testId, side, '')
   const isInherited = !isCardReplaced && isInheritedLdlPossible(row)
   const hasWarning = inPregnancy !== null && WITH_WARNING_SIGNS.includes(inPregnancy)
-  const advice = inPregnancy
+  const advice = isUrgentBeside
+    ? t('labs.urgent_advice')
+    : inPregnancy
       ? t(
           inPregnancy === 'tsh_low' || inPregnancy === 'tsh_high'
             ? 'pregnancy.tsh_advice'
@@ -945,6 +977,33 @@ function UrgentAdvice({ id }: { id: UrgentId }) {
       </div>
       <Sources ids={URGENT_SOURCES[id]} />
     </>
+  )
+}
+
+/** An urgent value of a test that has no other explanation here. */
+function UrgentOther({ row }: { row: OtherRowData }) {
+  const { result, range, status, urgentId: id } = row
+  const value = parseValue(result.value.replace(/^[<>≤≥=]+/, ''))
+  const title = `finding-${referenceId(row)}`
+  return (
+    <article className="card finding" aria-labelledby={title}>
+      <div className="finding__head">
+        <h3 id={title}>{otherName(result)}</h3>
+        <LabStatusBadge status={status} />
+      </div>
+      <p className="finding__value" aria-hidden="true">
+        <strong>{formatNumber(result.value)}</strong> {unitText(result.unit)}
+      </p>
+      {value !== null && range ? <RangeBar value={value} range={range} /> : null}
+      <p className="visually-hidden">
+        {t('labs.your_value', {
+          value: formatNumber(result.value),
+          unit: unitText(result.unit),
+          range: rangeText(range),
+        })}
+      </p>
+      {id ? <UrgentAdvice id={id} /> : null}
+    </article>
   )
 }
 

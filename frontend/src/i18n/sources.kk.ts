@@ -110,4 +110,12 @@ export const sourcesKk: Record<keyof typeof sources, string> = {
   'source.msd_metabolic': 'MSD анықтамалығы: метаболизмдік синдром белгілері',
   'source.esr_crp': 'Australian Prescriber: ЭТЖ және СРА, 2015',
   'source.statpearls_calcium': 'StatPearls: төмен кальций',
+  'source.nbt_low_sodium': 'North Bristol NHS Trust, Ұлыбритания: төмен натрий',
+  'source.patient_low_sodium': 'Patient.info, Ұлыбритания: төмен натрий',
+  'source.msd_high_sodium': 'MSD анықтамалығы: жоғары натрий',
+  'source.uhnm_low_calcium': 'University Hospitals of North Midlands, Ұлыбритания: төмен кальций',
+  'source.patient_low_calcium': 'Patient.info, Ұлыбритания: төмен кальций',
+  'source.nbt_high_calcium': 'North Bristol NHS Trust, Ұлыбритания: жоғары кальций',
+  'source.norwich_neutropenia': 'Norfolk and Norwich NHS, Ұлыбритания: төмен нейтрофилдер',
+  'source.healthdirect_neutropenia': 'Healthdirect, Австралия: төмен нейтрофилдер',
 }

@@ -162,7 +162,7 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. A test of `reference.ts` keeps its series under another name, unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
 | `src/labs/variation.ts` | Tells a real change from normal fluctuation, see below. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
-| `src/i18n/urgent.ts`, `urgent.ru.ts`, `urgent.kk.ts` | The own text of each urgent value (FR-27): why it should not wait, what to do today, when to call an ambulance. It replaces the usual text. A new urgent limit in `tests.ts` needs a text here and sources in `URGENT_SOURCES`; a test fails without them. |
+| `src/i18n/urgent.ts`, `urgent.ru.ts`, `urgent.kk.ts` | The own text of each urgent value (FR-27): why it should not wait, what to do today, when to call an ambulance. It replaces the usual text. Sodium, total calcium and neutrophils have their limits in `reference.ts`. A new urgent limit needs a text here and sources in `URGENT_SOURCES`; a test fails without them. |
 | `src/sources.ts` | The sources under every explanation and recommendation (FR-24), Kazakhstan protocols first. Their names are in `src/i18n/sources*.ts`. After a change of a text, check that its sources still support it. |
 
 ### The brief result (FR-30)
