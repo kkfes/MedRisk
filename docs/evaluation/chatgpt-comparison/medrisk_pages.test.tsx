@@ -43,7 +43,7 @@ const patients: Record<string, Patient> = JSON.parse(readFileSync(`${HERE}/input
 // with a verdict or an advice.
 const LABS_BLOCKS = 'main'
 const REPORT_BLOCKS =
-  '.note, .risk-grid > *, .advice-today, .complaints__alerts, .complaints__alerts + p, ' +
+  '.brief, .note, .risk-grid > *, .advice-today, .complaints__alerts, .complaints__alerts + p, ' +
   '.complaints__unknown, [aria-labelledby="cannot-title"]'
 
 function Page({ patient, labs, result }: { patient: Patient; labs: LabState; result?: AssessmentResult }) {
