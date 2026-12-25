@@ -38,6 +38,7 @@ export const laboratory = {
   'test_lab.code': 'Patient code',
   'test_lab.code_hint': 'Eight digits. The patient sees them in the MedRisk account, under “Laboratory”.',
   'test_lab.code_error': 'Enter the eight digits of the code.',
+  'test_lab.sex': 'Sex of the patient',
   'test_lab.sex_error': 'Choose the sex: some normal ranges depend on it.',
   'test_lab.date': 'Date of the sample',
   'test_lab.examples': 'Fill in an example',

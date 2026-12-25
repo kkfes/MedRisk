@@ -28,7 +28,7 @@ export function ReceivedLabPage() {
       await api.markLabReportOpened(report.id).catch(() => undefined)
       if (!active) return
       setLabs(toLabState(report))
-      navigate('/labs', { replace: true })
+      navigate('/labs', { replace: true, state: { arrived: true } })
     }
     open().catch((cause: unknown) => {
       if (active) setError(cause instanceof Error ? cause.message : t('labs.history_error'))

@@ -244,6 +244,9 @@ body {
 
 .session-notice svg { vertical-align: -0.2em; }
 
+.lab-arrival p { margin: 0; }
+.lab-arrival .actions { margin-top: var(--space-3); }
+
 /* The code that a person reads out in the laboratory. */
 .lab-code {
   display: grid;
@@ -253,7 +256,7 @@ body {
 
 .lab-code strong {
   color: var(--color-text-heading);
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-2xl);
   letter-spacing: 0.08em;
 }
 

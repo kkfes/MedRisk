@@ -103,9 +103,9 @@ export function AccountPage() {
         <Overview assessments={assessments} />
       )}
 
-      <LabCharts />
-
       <LabConnectionCard />
+
+      <LabCharts />
 
       <ScreeningsTeaser />
 

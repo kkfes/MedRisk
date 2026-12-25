@@ -2,7 +2,7 @@ import { FlaskConical, Send, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import type { Sex } from '../api/types'
 import { LanguageSwitch } from '../components/LanguageSwitch'
-import { t, useLocale } from '../i18n'
+import { formatNumber, t, useLocale } from '../i18n'
 import { unitText } from '../i18n/serverText'
 import { parseValue } from '../labs/interpret'
 import { EARLIEST_DATE, today } from '../labs/takenOn'
@@ -52,7 +52,7 @@ export function TestLabPage() {
       setTakenOn(monthsAgo(months))
       setRows(
         TEST_IDS.flatMap((testId) =>
-          values[testId] === undefined ? [] : [{ testId, value: String(values[testId]) }],
+          values[testId] === undefined ? [] : [{ testId, value: formatNumber(values[testId]) }],
         ),
       )
     })
@@ -115,7 +115,7 @@ export function TestLabPage() {
               </p>
             </div>
             <fieldset className="choice-group">
-              <legend className="choice-group__legend">{t('labs.sex_label')}</legend>
+              <legend className="choice-group__legend">{t('test_lab.sex')}</legend>
               <div className="choice-group__options">
                 {(['female', 'male'] as const).map((option) => (
                   <label className="choice" key={option}>

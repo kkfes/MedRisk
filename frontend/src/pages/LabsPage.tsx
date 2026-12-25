@@ -19,6 +19,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { LabConditions as Conditions, Sex } from '../api/types'
 import { Complaints } from '../components/Complaints'
 import { EffectList, HiddenResults, LabConditions } from '../components/LabConditions'
+import { LabArrival } from '../components/LabArrival'
 import { LabKnown, NormalNotes, PregnancyUnjudged } from '../components/LabKnown'
 import { useComplaints } from '../complaints/store'
 import { NO_COMPLAINTS } from '../complaints/symptoms'
@@ -442,6 +443,7 @@ export function LabsPage() {
         <p className="notice">{t('labs.file_unread', { list: names(labs.unread) })}</p>
       ) : null}
 
+      <LabArrival />
       {brief ? <LabSummary brief={brief} /> : null}
 
       <p className="note" role="note">

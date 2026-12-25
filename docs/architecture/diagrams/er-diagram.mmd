@@ -3,6 +3,7 @@
 erDiagram
     USERS ||--o{ ASSESSMENTS : "submits"
     USERS ||--o{ LAB_REPORTS : "saves"
+    USERS ||--o| LAB_CONNECTIONS : "agrees to"
     USERS ||--o{ PUSH_SUBSCRIPTIONS : "is reminded on"
     USERS ||--o| EMAIL_CODES : "receives"
     ASSESSMENTS ||--|{ RISK_RESULTS : "produces"
@@ -34,6 +35,14 @@ erDiagram
         json entries "tests with rules on the site"
         json others "other tests as printed"
         json conditions "fasting, illness, medicines, pregnancy, optional"
+        varchar received_from "laboratory, empty for own entries"
+        varchar external_id "number of the laboratory, unique per user"
+        timestamptz opened_at "first look at a received report"
+    }
+    LAB_CONNECTIONS {
+        varchar user_id PK, FK
+        varchar code UK "eight digits for the laboratory"
+        timestamptz consented_at
     }
     PUSH_SUBSCRIPTIONS {
         varchar id PK "random UUID"

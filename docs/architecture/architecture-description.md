@@ -49,6 +49,8 @@ Note the `«include»`-style dependency: *view risk report* always follows *calc
 | Auth service | Registration, login, JWT, password hashing, limit of failed sign-ins | FR-05, NFR-03 |
 | Mail service | One-time codes and results by e-mail over SMTP; a test mailbox (Mailpit) in Docker | FR-15 |
 | Push service | Devices with a reminder; a check inside the server every hour sends the due ones through the push service of the browser (Web Push, VAPID) | FR-17 |
+| Laboratory exchange | Reads a report in HL7 FHIR R4 (`services/fhir.py`), stores it for the owner of the connection code and announces it (`services/lab_reports.py`). Another laboratory or system such as Damumed needs only its own reader and key; the rest stays | FR-31, NFR-04 |
+| Test laboratory | A site of its own (`frontend/src/testLab`, port 8090) that sends made-up results; its nginx adds the key, so the key never reaches a browser | FR-31 |
 | Admin service | List, deactivate and activate accounts, view model versions; no health data | FR-08 |
 | Inference service | Loads the versioned model bundle, predicts probabilities | FR-02, FR-09, NFR-08 |
 | Data pipeline (pandas) | Download, clean, impute, encode, split | FR-10, NFR-12 |
@@ -71,6 +73,10 @@ The separate `answer` table was dropped because the snapshot already holds every
 `login_attempts` has no link to `users`: failed sign-ins for unknown e-mails count as well.
 `lab_reports` keeps the values of a laboratory report in two JSON columns: they are read and
 replaced only as a whole. The PDF or photo is never sent to the server.
+A connected laboratory (FR-31) adds reports by itself: `external_id` keeps its number of the report, so
+that one report is not stored twice, and `opened_at` is empty until the user has seen it.
+`lab_connections` exists only while the consent lasts; its code opens nothing without the key of the
+laboratory.
 `users.birth_date` is optional and exists only to fill in the age of the questionnaire; an
 assessment still stores the age, not the date.
 `push_subscriptions` has one row for each device, so a phone and a computer can have different

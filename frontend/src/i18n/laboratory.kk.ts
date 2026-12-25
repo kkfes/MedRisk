@@ -39,6 +39,7 @@ export const laboratoryKk: Record<keyof typeof laboratory, string> = {
   'test_lab.code': 'Пациент коды',
   'test_lab.code_hint': 'Сегіз сан. Пациент оларды MedRisk аккаунтындағы «Зертхана» бөлімінен көреді.',
   'test_lab.code_error': 'Кодтың сегіз санын енгізіңіз.',
+  'test_lab.sex': 'Пациенттің жынысы',
   'test_lab.sex_error': 'Жынысты таңдаңыз: кейбір нормалар соған байланысты.',
   'test_lab.date': 'Талдау алынған күн',
   'test_lab.examples': 'Мысалды толтыру',

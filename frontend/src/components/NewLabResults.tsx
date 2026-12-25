@@ -5,7 +5,7 @@ import { useApi } from '../api/ApiContext'
 import { useSession } from '../auth/SessionContext'
 import { t } from '../i18n'
 
-const CHECK_EVERY = 10_000 // milliseconds
+const CHECK_EVERY = 5_000 // milliseconds
 
 /**
  * Says on every page that a laboratory has sent a result (FR-31). It works without the

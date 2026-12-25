@@ -75,6 +75,7 @@ body { background: var(--color-bg); }
 
 .test-lab__table tbody th { font-weight: var(--font-weight-regular); }
 .test-lab__table td .field__input { display: inline-block; width: 6em; min-height: 0; padding: var(--space-2); }
+.test-lab__table td:nth-child(2) { white-space: nowrap; }
 .test-lab__table td:last-child { width: 1px; }
 
 .test-lab__sent {

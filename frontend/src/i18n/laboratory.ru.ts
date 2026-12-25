@@ -39,6 +39,7 @@ export const laboratoryRu: Record<keyof typeof laboratory, string> = {
   'test_lab.code': 'Код пациента',
   'test_lab.code_hint': 'Восемь цифр. Пациент видит их в аккаунте MedRisk, в разделе «Лаборатория».',
   'test_lab.code_error': 'Введите восемь цифр кода.',
+  'test_lab.sex': 'Пол пациента',
   'test_lab.sex_error': 'Выберите пол: от него зависят некоторые нормы.',
   'test_lab.date': 'Дата взятия анализа',
   'test_lab.examples': 'Заполнить пример',

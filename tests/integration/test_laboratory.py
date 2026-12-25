@@ -359,3 +359,11 @@ def test_every_test_of_the_exchange_is_known_to_the_site(client):
     # A unit in another spelling would be read as the first unit of the test.
     labels = set(re.findall(r"label: '([^']+)'", source))
     assert {unit for _, _, unit in TESTS.values()} <= labels
+
+
+def test_the_test_laboratory_and_the_service_use_the_same_codes(client):
+    source = (ROOT / "frontend" / "src" / "testLab" / "fhir.ts").read_text(encoding="utf-8")
+    codes = re.findall(r"^  (\w+): \['([\d-]+)', '([^']+)'\],$", source, re.MULTILINE)
+
+    assert codes == [(test_id, loinc, ucum) for loinc, (test_id, ucum, _) in TESTS.items()]
+    assert f"'{CODE_SYSTEM}'" in source
