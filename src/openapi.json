@@ -1778,6 +1778,84 @@
         ],
         "title": "Health"
       },
+      "LabConditions": {
+        "properties": {
+          "fasting": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fasting",
+            "description": "Nothing but water for at least 8 hours before the test."
+          },
+          "ill": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ill",
+            "description": "An infection at the test or in the two weeks before it."
+          },
+          "medicines": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "steroids",
+                "diuretics",
+                "ace_arb",
+                "statins",
+                "glucose_lowering",
+                "iron",
+                "biotin"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Medicines",
+            "default": []
+          },
+          "pregnancy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no",
+                  "first",
+                  "second",
+                  "third"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnancy",
+            "description": "The trimester on the day of the sample (FR-29)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LabConditions",
+        "description": "How the test was taken (FR-23). A question without an answer is null."
+      },
       "LabEntry": {
         "properties": {
           "test_id": {
@@ -1971,6 +2049,16 @@
             "type": "array",
             "maxItems": 300,
             "title": "Others"
+          },
+          "conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabConditions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2021,6 +2109,16 @@
             "type": "array",
             "maxItems": 300,
             "title": "Others"
+          },
+          "conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabConditions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "type": "string",

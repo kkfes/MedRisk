@@ -1,6 +1,17 @@
 import { advice } from './advice'
+import { complaints } from './complaints'
+import { conditions } from './conditions'
+import { known } from './known'
+import { doctorSheet } from './doctorSheet'
 import { install } from './install'
 import { labs } from './labs'
+import { links } from './links'
+import { signs } from './signs'
+import { urgent } from './urgent'
+import { variation } from './variation'
+import { screenings } from './screenings'
+import { labsReference } from './labsReference'
+import { sources } from './sources'
 import { whatIf } from './whatIf'
 
 /**
@@ -12,9 +23,20 @@ import { whatIf } from './whatIf'
  */
 export const en = {
   ...labs,
+  ...labsReference,
+  ...complaints,
+  ...conditions,
+  ...known,
   ...advice,
   ...install,
+  ...links,
+  ...signs,
   ...whatIf,
+  ...urgent,
+  ...variation,
+  ...screenings,
+  ...sources,
+  ...doctorSheet,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',

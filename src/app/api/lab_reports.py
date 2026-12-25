@@ -56,6 +56,7 @@ def columns(report: LabReportInput) -> dict:
         "sex": report.sex,
         "entries": [entry.model_dump() for entry in report.entries],
         "others": [other.model_dump() for other in report.others],
+        "conditions": report.conditions.model_dump() if report.conditions else None,
     }
 
 
@@ -67,6 +68,7 @@ def to_out(row: LabReport) -> LabReportOut:
         sex=row.sex,
         entries=row.entries,
         others=row.others,
+        conditions=row.conditions,
     )
 
 

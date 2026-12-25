@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { LabReport } from '../api/types'
+import { LabSignsHint } from '../components/LabSigns'
 import { LabTrend } from '../components/LabTrend'
 import { t } from '../i18n'
 import { buildSeries, comparedSeries } from '../labs/history'
+import { usePerson } from '../labs/person'
 import { seriesName } from '../labs/text'
 
 /** More charts than this would hide the rest of the account page. */
@@ -13,6 +15,7 @@ const SHOWN = 4
 /** The lab values over time (FR-14); the history of lab results has all of them. */
 export function LabCharts() {
   const api = useApi()
+  const person = usePerson()
   const [reports, setReports] = useState<LabReport[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -31,7 +34,7 @@ export function LabCharts() {
     }
   }, [api])
 
-  const compared = comparedSeries(buildSeries(reports ?? []))
+  const compared = comparedSeries(buildSeries(reports ?? [], person))
   const hint =
     reports === null
       ? t('labs.history_loading')
@@ -52,6 +55,7 @@ export function LabCharts() {
         <p className="notice">{hint}</p>
       ) : (
         <>
+          <LabSignsHint reports={reports ?? []} />
           <p>{t('labs.charts_intro')}</p>
           <div className="chart-grid chart-grid--wide">
             {compared.slice(0, SHOWN).map(({ series }) => (

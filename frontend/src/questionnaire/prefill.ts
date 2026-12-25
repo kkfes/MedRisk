@@ -25,17 +25,26 @@ export function ageOn(birthDate: string, day: Date): number {
   return day.getFullYear() - year - (hadBirthday ? 0 : 1)
 }
 
-/** The assessments come from the API with the newest first. */
+/**
+ * The newest assessment that fits the date of birth: one made for somebody else, for example
+ * a parent, has another age. The assessments come from the API with the newest first.
+ */
+export function lastOwnAssessment(
+  birthDate: string | null,
+  assessments: AssessmentSummary[],
+): AssessmentSummary | undefined {
+  return assessments.find(
+    ({ created_at, input }) =>
+      birthDate === null || Math.abs(ageOn(birthDate, new Date(created_at)) - input.age) <= 1,
+  )
+}
+
 export function knownAnswers(
   birthDate: string | null,
   assessments: AssessmentSummary[],
   now = new Date(),
 ): KnownAnswers {
-  // An assessment made for somebody else, for example a parent, has another age.
-  const last = assessments.find(
-    ({ created_at, input }) =>
-      birthDate === null || Math.abs(ageOn(birthDate, new Date(created_at)) - input.age) <= 1,
-  )
+  const last = lastOwnAssessment(birthDate, assessments)
   const answers: KnownAnswers = {
     age: birthDate === null ? undefined : String(ageOn(birthDate, now)),
     sex: last?.input.sex,

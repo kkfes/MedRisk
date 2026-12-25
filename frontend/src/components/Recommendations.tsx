@@ -15,9 +15,14 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { AssessmentResult, RecommendationGroup, RecommendationId } from '../api/types'
-import { t, type TranslationKey } from '../i18n'
+import { t } from '../i18n'
+import { useComplaints } from '../complaints/store'
+import { urgencyOf } from '../complaints/symptoms'
 import { bodyMassIndex, raisedTargets } from '../risk/format'
+import { ADVICE_SOURCES, EMERGENCY_SOURCES } from '../sources'
+import { ComplaintsAlert } from './Complaints'
 import { TARGET_ICONS } from './icons'
+import { Sources } from './Sources'
 
 const ICONS: Record<RecommendationId, LucideIcon> = {
   pressure_urgent: Gauge,
@@ -45,35 +50,6 @@ const ICONS: Record<RecommendationId, LucideIcon> = {
   routine_visit: Stethoscope,
 }
 
-const SOURCES: Array<[TranslationKey, string]> = [
-  [
-    'advice.source_who_activity',
-    'https://www.who.int/europe/news-room/fact-sheets/item/physical-activity',
-  ],
-  [
-    'advice.source_who_diet',
-    'https://www.who.int/europe/news-room/fact-sheets/item/nutrition---maintaining-a-healthy-lifestyle',
-  ],
-  [
-    'advice.source_who_tobacco',
-    'https://www.who.int/europe/news-room/fact-sheets/item/effects-of-tobacco-on-health',
-  ],
-  ['advice.source_cdc_weight', 'https://www.cdc.gov/healthy-weight-growth/losing-weight/'],
-  ['advice.source_cdc_cholesterol', 'https://www.cdc.gov/cholesterol/testing/index.html'],
-  ['advice.source_esc', 'https://academic.oup.com/eurheartj/article/45/44/4682/7823549'],
-  [
-    'advice.source_aha',
-    'https://www.heart.org/en/health-topics/high-blood-pressure/know-your-risk-factors-for-high-blood-pressure/what-are-the-symptoms-of-high-blood-pressure',
-  ],
-  ['advice.source_nhs', 'https://www.nhs.uk/conditions/low-blood-pressure-hypotension/'],
-  ['advice.source_ada', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183'],
-  [
-    'advice.source_kdigo',
-    'https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf',
-  ],
-  ['advice.source_easl', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11519095/'],
-]
-
 /**
  * What the person can do (FR-16): what should not wait, what to change, which tests to
  * ask about and which doctor to see. The service chooses the recommendations by the
@@ -84,11 +60,21 @@ export function Recommendations({ result }: { result: AssessmentResult }) {
   const idsOf = (group: RecommendationGroup) =>
     known.filter((item) => item.group === group).map(({ id }) => id)
   const today = idsOf('today')
+  const [complaints] = useComplaints()
+  const urgency = urgencyOf(complaints)
+  // Nobody with a complaint reads that no visit is needed.
+  const doctor = idsOf('doctor').filter((id) => urgency === 'none' || id !== 'routine_visit')
 
   return (
     <section className="section" aria-labelledby="advice-title">
       <h2 id="advice-title">{t('advice.title')}</h2>
       <p>{t('advice.intro')}</p>
+
+      {urgency === 'call' || urgency === 'today' ? (
+        <div className="section">
+          <ComplaintsAlert repeated />
+        </div>
+      ) : null}
 
       {today.length > 0 ? (
         <div className="card advice-today">
@@ -103,7 +89,16 @@ export function Recommendations({ result }: { result: AssessmentResult }) {
           <Group group="tests" ids={idsOf('tests')} result={result} />
           <div className="card">
             <h3>{t('advice.group_doctor')}</h3>
-            <AdviceList ids={idsOf('doctor')} result={result}>
+            <AdviceList ids={doctor} result={result}>
+              {urgency === 'unknown' ? (
+                <li>
+                  <Stethoscope aria-hidden="true" />
+                  <div>
+                    <h4>{t('complaints.advice_title')}</h4>
+                    <p>{t('complaints.unknown_text')}</p>
+                  </div>
+                </li>
+              ) : null}
               <li>
                 <ClipboardPlus aria-hidden="true" />
                 <span>{t('report.help_diagnosed')}</span>
@@ -117,23 +112,13 @@ export function Recommendations({ result }: { result: AssessmentResult }) {
         </div>
       </div>
 
-      <p className="note advice-emergency">
+      <div className="note advice-emergency">
         <PhoneCall aria-hidden="true" />
-        <span>{t('advice.emergency')}</span>
-      </p>
-
-      <details className="advice-sources">
-        <summary>{t('advice.sources')}</summary>
-        <ul>
-          {SOURCES.map(([key, url]) => (
-            <li key={key}>
-              <a href={url} target="_blank" rel="noreferrer">
-                {t(key)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
+        <div>
+          <p>{t('advice.emergency')}</p>
+          <Sources ids={EMERGENCY_SOURCES} />
+        </div>
+      </div>
     </section>
   )
 }
@@ -184,6 +169,7 @@ function AdviceList({
             <div>
               <h4>{t(`advice.${id}.title`)}</h4>
               <p>{t(`advice.${id}.text`, values)}</p>
+              <Sources ids={ADVICE_SOURCES[id]} />
             </div>
           </li>
         )

@@ -235,7 +235,12 @@ describe('the risk report', () => {
       card('Which doctor to see').getByText(/specialist: endocrinologist \(blood sugar\)\./),
     ).toBeInTheDocument()
     expect(screen.getByText(/in Kazakhstan 103/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Kidneys: KDIGO/ })).toBeInTheDocument()
+    const kidneys = within(screen.getByText('Check your kidneys').parentElement as HTMLElement)
+    expect(kidneys.getByRole('link', { name: 'KDIGO: kidney disease, 2024' })).toBeInTheDocument()
+    expect(
+      kidneys.getByRole('link', { name: 'Kazakhstan clinical protocol: chronic kidney disease, 2023' }),
+    ).toHaveAttribute('href', expect.stringContaining('medelement.com'))
+    expect(kidneys.getByText(/in Russian/)).toBeInTheDocument()
   })
 
   it('leaves out a recommendation it does not know, and empty groups', async () => {

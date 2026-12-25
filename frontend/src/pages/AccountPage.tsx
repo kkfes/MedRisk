@@ -1,4 +1,4 @@
-import { ChartSpline, Info } from 'lucide-react'
+import { ChartSpline, Info, Stethoscope } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Comparison } from '../account/Comparison'
@@ -7,10 +7,13 @@ import { LatestResult } from '../account/LatestResult'
 import { MeasureCharts } from '../account/MeasureCharts'
 import { PrefillCard } from '../account/PrefillCard'
 import { RiskCharts } from '../account/RiskCharts'
+import { ScreeningsTeaser } from '../components/ScreeningLinks'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary } from '../api/types'
 import { useSession, useSessionStore } from '../auth/SessionContext'
 import { t } from '../i18n'
+import { useComplaints } from '../complaints/store'
+import { NO_COMPLAINTS } from '../complaints/symptoms'
 import { EMPTY_LABS, useLabs } from '../labs/store'
 import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
 import { formatDate } from '../risk/trend'
@@ -27,6 +30,7 @@ export function AccountPage() {
   const { session } = useSession()
   const [, setDraft] = useDraft()
   const [, setLabs] = useLabs()
+  const [, setComplaints] = useComplaints()
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -56,6 +60,7 @@ export function AccountPage() {
       await api.deleteAccount()
       setDraft(EMPTY_DRAFT)
       setLabs(EMPTY_LABS)
+      setComplaints(NO_COMPLAINTS)
       store.end('account_deleted')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('auth.error'))
@@ -98,6 +103,17 @@ export function AccountPage() {
       )}
 
       <LabCharts />
+
+      <ScreeningsTeaser />
+
+      <section className="card section" aria-labelledby="account-doctor-title">
+        <h2 id="account-doctor-title">{t('doctor.title')}</h2>
+        <p>{t('doctor.card_text')}</p>
+        <Link className="btn btn--secondary" to="/doctor">
+          <Stethoscope aria-hidden="true" />
+          {t('doctor.open')}
+        </Link>
+      </section>
 
       <PrefillCard />
 

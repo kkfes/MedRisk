@@ -1,21 +1,32 @@
-import type { LabReport, LabReportInput, Sex } from '../api/types'
+import type { LabConditions, LabReport, LabReportInput, Sex } from '../api/types'
+import { NO_CONDITIONS } from './conditions'
 import {
   convertLimit,
   factorOf,
   interpret,
+  otherRange,
   otherStatus,
   parseValue,
   type LabEntry,
   type LabStatus,
   type OtherResult,
 } from './interpret'
+import { ageAt, UNKNOWN_PERSON, type Person } from './person'
+import { trimesterOf } from './pregnancy'
+import { findReference } from './reference'
 import type { LabState } from './store'
 import { LAB_TESTS, type LabTestId, type Range } from './tests'
 
 const isKnownTest = (id: string): id is LabTestId => LAB_TESTS.some((test) => test.id === id)
 
 /** The values in the form of the API. A value that is no number is left out. */
-export function toReportInput({ entries, others, sex, takenOn }: LabState, knownSex: Sex | ''): LabReportInput {
+export function toReportInput(
+  { entries, others, sex, takenOn, conditions }: LabState,
+  knownSex: Sex | '',
+): LabReportInput {
+  const { fasting, ill, medicines } = conditions
+  // The answer may stay from before the person chose the other sex.
+  const pregnancy = (sex || knownSex) === 'male' ? null : (conditions.pregnancy ?? null)
   return {
     taken_on: takenOn,
     sex: sex || knownSex || null,
@@ -28,7 +39,8 @@ export function toReportInput({ entries, others, sex, takenOn }: LabState, known
         printed_range: printedRange ?? null,
       })),
     others: others
-      .filter(({ value }) => value !== '')
+      .map((other) => ({ ...other, value: other.value.trim().replace(',', '.') }))
+      .filter(({ value }) => /^(?:[<>≤≥]=?)?\d+(?:\.\d+)?$/.test(value))
       .map(({ name, value, unit, printedRange, sample }) => ({
         name,
         value,
@@ -36,6 +48,10 @@ export function toReportInput({ entries, others, sex, takenOn }: LabState, known
         printed_range: printedRange ?? null,
         sample,
       })),
+    conditions:
+      fasting || ill || medicines.length > 0 || pregnancy
+        ? { fasting, ill, medicines, pregnancy }
+        : null,
   }
 }
 
@@ -44,6 +60,8 @@ export function toLabState(report: LabReport): LabState {
   const state: LabState = {
     sex: report.sex ?? '',
     takenOn: report.taken_on,
+    conditions: { ...NO_CONDITIONS, ...report.conditions },
+    diseases: null,
     file: null,
     unread: [],
     saved: null,
@@ -71,6 +89,8 @@ export interface LabPoint {
   /** The range that this report was judged by; laboratories differ. */
   range: Range | null
   status: LabStatus | null
+  /** Taken during a pregnancy, which changes many values by itself (FR-29). */
+  pregnant: boolean
 }
 
 export interface LabSeries {
@@ -95,19 +115,46 @@ export function hasMixedSex(reports: LabReport[]): boolean {
   return new Set(reports.flatMap(({ sex }) => sex ?? [])).size > 1
 }
 
-export function entryStatus(entry: LabEntry, sex: Sex | ''): LabStatus | null {
-  const { status, diabetesRange } = interpret(entry, sex)
+export function entryStatus(
+  entry: LabEntry,
+  sex: Sex | '',
+  age: number | null = null,
+  fasting: LabConditions['fasting'] = null,
+  pregnancy: LabConditions['pregnancy'] = null,
+): LabStatus | null {
+  const { status, diabetesRange } = interpret(entry, sex, age, fasting, pregnancy)
   // A value in the diabetes range counts even if the laboratory calls it normal.
   return status === 'normal' && diabetesRange ? 'high' : status
 }
+
+const pregnancyOf = (report: LabReport) => report.conditions?.pregnancy ?? null
+
+/** The sample was taken during a pregnancy. */
+export const isPregnant = (report: LabReport): boolean => trimesterOf(pregnancyOf(report)) !== null
 
 /** Spelling, spaces and signs differ between two reports of one laboratory. */
 function normalName(name: string): string {
   return name.toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\d%#]+/gu, ' ').trim()
 }
 
-/** Every test with its values over time, in the order of the site and then of the reports. */
-export function buildSeries(reports: LabReport[]): LabSeries[] {
+/** A recognised test keeps its series when another laboratory, or the person, names it differently. */
+function otherKey(other: OtherResult, all: OtherResult[]): string {
+  const id = (result: OtherResult) => {
+    const known = findReference(result)
+    return known && `${known.test.id}|${known.unit.label}`
+  }
+  const known = id(other)
+  // Two results of one report under the same test: only their names tell them apart.
+  if (known && all.filter((result) => id(result) === known).length === 1) return known
+  // Values in different units of an unknown test cannot be compared.
+  return [other.sample, normalName(other.name), other.unit.toLowerCase()].join('|')
+}
+
+/**
+ * Every test with its values over time, in the order of the site and then of the reports.
+ * `person` is the owner of the account: some general ranges depend on the age.
+ */
+export function buildSeries(reports: LabReport[], person: Person = UNKNOWN_PERSON): LabSeries[] {
   const ordered = [...reports].sort(
     (a, b) => a.taken_on.localeCompare(b.taken_on) || a.created_at.localeCompare(b.created_at),
   )
@@ -122,16 +169,17 @@ export function buildSeries(reports: LabReport[]): LabSeries[] {
       known.set(entry.testId, [...rows, { report, entry, sex: report.sex ?? sharedSex }])
     }
     for (const other of state.others) {
-      // Values in different units of an unknown test cannot be compared.
-      const key = [other.sample, normalName(other.name), other.unit.toLowerCase()].join('|')
+      const key = otherKey(other, state.others)
+      const sex = report.sex ?? sharedSex
       const points = others.get(key)?.points ?? []
       points.push({
         reportId: report.id,
         takenOn: report.taken_on,
         value: parseValue(other.value),
         printed: { value: other.value, unit: other.unit },
-        range: other.printedRange ?? null,
-        status: otherStatus(other),
+        range: otherRange(other, sex, pregnancyOf(report)),
+        status: otherStatus(other, sex, pregnancyOf(report)),
+        pregnant: isPregnant(report),
       })
       others.set(key, { key, name: other.name, sample: other.sample, unit: other.unit, points })
     }
@@ -151,7 +199,10 @@ export function buildSeries(reports: LabReport[]): LabSeries[] {
         unit,
         points: rows.map(({ report, entry, sex }) => {
           const factor = target / factorOf(entry)
-          const { range } = interpret(entry, sex)
+          const age = ageAt(person, sex, report.taken_on)
+          const fasting = report.conditions?.fasting ?? null
+          const pregnancy = pregnancyOf(report)
+          const { range } = interpret(entry, sex, age, fasting, pregnancy)
           return {
             reportId: report.id,
             takenOn: report.taken_on,
@@ -161,7 +212,8 @@ export function buildSeries(reports: LabReport[]): LabSeries[] {
               low: convertLimit(range.low, factor),
               high: convertLimit(range.high, factor),
             },
-            status: entryStatus(entry, sex),
+            status: entryStatus(entry, sex, age, fasting, pregnancy),
+            pregnant: isPregnant(report),
           }
         }),
       },

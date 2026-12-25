@@ -1,14 +1,36 @@
 import { adviceRu } from './advice.ru'
+import { complaintsRu } from './complaints.ru'
+import { conditionsRu } from './conditions.ru'
+import { knownRu } from './known.ru'
+import { doctorSheetRu } from './doctorSheet.ru'
 import type { TranslationKey } from './en'
 import { installRu } from './install.ru'
 import { labsRu } from './labs.ru'
+import { linksRu } from './links.ru'
+import { signsRu } from './signs.ru'
+import { urgentRu } from './urgent.ru'
+import { variationRu } from './variation.ru'
+import { screeningsRu } from './screenings.ru'
+import { labsReferenceRu } from './labsReference.ru'
+import { sourcesRu } from './sources.ru'
 import { whatIfRu } from './whatIf.ru'
 
 /** Russian translation table (FR-12), with the keys of `en.ts` in the same order. */
 export const ru: Record<TranslationKey, string> = {
   ...labsRu,
+  ...labsReferenceRu,
+  ...complaintsRu,
+  ...conditionsRu,
+  ...knownRu,
   ...installRu,
+  ...linksRu,
+  ...signsRu,
   ...whatIfRu,
+  ...urgentRu,
+  ...variationRu,
+  ...screeningsRu,
+  ...sourcesRu,
+  ...doctorSheetRu,
   ...adviceRu,
 
   /* ------------------------------------------------------------------ app */

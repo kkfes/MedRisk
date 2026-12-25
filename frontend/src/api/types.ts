@@ -211,6 +211,17 @@ export interface LabRangeRecord {
   high: number | null;
 }
 
+/** How the test was taken; `null` is a question without an answer (FR-23). */
+export interface LabConditions {
+  fasting: 'yes' | 'no' | 'unknown' | null;
+  ill: 'yes' | 'no' | 'unknown' | null;
+  medicines: Array<
+    'steroids' | 'diuretics' | 'ace_arb' | 'statins' | 'glucose_lowering' | 'iron' | 'biotin'
+  >;
+  /** The trimester on the day of the sample (FR-29). Missing in older reports. */
+  pregnancy?: 'no' | 'first' | 'second' | 'third' | null;
+}
+
 /** The values of one laboratory report that the user saves (FR-14). */
 export interface LabReportInput {
   /** The day the sample was taken, `YYYY-MM-DD`. */
@@ -230,6 +241,8 @@ export interface LabReportInput {
     printed_range: LabRangeRecord | null;
     sample: 'blood' | 'urine' | 'stool';
   }>;
+  /** How the test was taken; missing in reports saved before the question existed. */
+  conditions?: LabConditions | null;
 }
 
 /** A saved laboratory report (FR-14). */

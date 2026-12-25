@@ -1,7 +1,9 @@
-import type { Sex } from '../api/types'
+import type { LabConditions, Sex } from '../api/types'
 import type { QuestionId, QuestionnaireValues } from '../questionnaire/questions'
 import { QUESTIONS } from '../questionnaire/questions'
-import { labTest, type LabTestId, type Range } from './tests'
+import { pregnancyRange, trimesterOf, UNCHANGED_REFERENCES } from './pregnancy'
+import { findReference } from './reference'
+import { labTest, type LabTestId, type Range, type UrgentId } from './tests'
 
 /** One result, from a PDF or typed in. */
 export interface LabEntry {
@@ -13,7 +15,7 @@ export interface LabEntry {
   printedRange?: Range
 }
 
-/** A result of a test that MedRisk does not know, as the report prints it. */
+/** A result of a test that MedRisk does not explain, as the report prints it. */
 export interface OtherResult {
   name: string
   /** May begin with "<" or ">". Empty when the report has more than one number in the place of the value. */
@@ -32,6 +34,11 @@ export interface Interpretation {
   urgent: boolean
   /** Glucose or HbA1c in the range that doctors use to diagnose diabetes. */
   diabetesRange: boolean
+  /**
+   * In a pregnancy: `own` limits, the `usual` ones, or `none` that are reliable. Without
+   * reliable limits only an urgent value and one in the diabetes range have a status.
+   */
+  pregnancy: 'own' | 'usual' | 'none' | null
 }
 
 export function parseValue(text: string): number | null {
@@ -49,16 +56,32 @@ export function convertLimit(limit: number | null, factor: number): number | nul
   return limit === null ? null : factor === 1 ? limit : Number((limit / factor).toPrecision(3))
 }
 
-function rangeFor(entry: LabEntry, sex: Sex | ''): Range | null {
-  if (entry.printedRange) {
-    return entry.printedRange
-  }
-  const { range } = labTest(entry.testId)
+/** The limits for a person in the unit of the value, `null` while a needed sex is unknown. */
+function generalRange(range: Range | Record<Sex, Range>, sex: Sex | '', factor: number): Range | null {
   const general = 'low' in range ? range : sex ? range[sex] : null
-  const factor = factorOf(entry)
   return (
     general && { low: convertLimit(general.low, factor), high: convertLimit(general.high, factor) }
   )
+}
+
+function rangeFor(entry: LabEntry, sex: Sex | '', age: number | null): Range | null {
+  if (entry.printedRange) {
+    return entry.printedRange
+  }
+  const { range, rangeFrom50 } = labTest(entry.testId)
+  return generalRange((age !== null && age >= 50 && rangeFrom50) || range, sex, factorOf(entry))
+}
+
+/** The printed range, or the general one of a test that `reference.ts` recognises. */
+export function otherRange(
+  result: OtherResult,
+  sex: Sex | '',
+  pregnancy: LabConditions['pregnancy'] = null,
+): Range | null {
+  const known = findReference(result)
+  if (trimesterOf(pregnancy) && !(known && UNCHANGED_REFERENCES.includes(known.test.id))) return null
+  if (result.printedRange) return result.printedRange
+  return known && generalRange(known.test.range, sex, known.unit.factor)
 }
 
 /** `null` when the value is no number or there is no range. */
@@ -69,8 +92,14 @@ export function statusOf(text: string, range: Range | null | undefined): LabStat
   return range.high !== null && value > range.high ? 'high' : 'normal'
 }
 
-export function otherStatus({ value, printedRange: range }: OtherResult): LabStatus | null {
-  const [, sign, number] = value.match(/^([<>≤≥]?)=?(.*)$/) as RegExpMatchArray
+export function otherStatus(
+  result: OtherResult,
+  sex: Sex | '' = '',
+  pregnancy: LabConditions['pregnancy'] = null,
+): LabStatus | null {
+  const range = otherRange(result, sex, pregnancy)
+  const { value } = result
+  const [, sign, number] = value.trim().match(/^([<>≤≥]?)=?(.*)$/) as RegExpMatchArray
   const status = statusOf(number, range)
   if (!sign || !range || !status) return status
   // "< 4" can be any smaller number: it says something only about an upper limit.
@@ -78,23 +107,58 @@ export function otherStatus({ value, printedRange: range }: OtherResult): LabSta
   return range.high === null ? (status === 'normal' ? 'normal' : null) : status === 'high' ? 'high' : null
 }
 
-const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c: 6.5 }
+/** The urgent limit that a value has reached, whatever the printed range says. */
+export function urgentId(entry: LabEntry): UrgentId | null {
+  const { urgent } = labTest(entry.testId)
+  const value = parseValue(entry.value)
+  if (!urgent || value === null) return null
+  const standard = value * factorOf(entry)
+  // A test in `sources.test.tsx` compares the type with the limits.
+  if (urgent.low !== null && standard <= urgent.low) return `${entry.testId}.low` as UrgentId
+  if (urgent.high !== null && standard >= urgent.high) return `${entry.testId}.high` as UrgentId
+  return null
+}
 
-export function interpret(entry: LabEntry, sex: Sex | ''): Interpretation {
-  const test = labTest(entry.testId)
-  const range = rangeFor(entry, sex)
+const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c: 6.5 }
+/** After a meal the limit of the ADA for glucose is higher. */
+export const GLUCOSE_AFTER_FOOD = 11.1
+
+/** `age` in full years on the day of the sample, `null` when it is not known. */
+export function interpret(
+  entry: LabEntry,
+  sex: Sex | '',
+  age: number | null = null,
+  fasting: LabConditions['fasting'] = null,
+  pregnancy: LabConditions['pregnancy'] = null,
+): Interpretation {
+  const factor = factorOf(entry)
+  const usualRange = rangeFor(entry, sex, age)
+  const trimester = trimesterOf(pregnancy)
+  const special = trimester && pregnancyRange(entry.testId, trimester, fasting)
+  const kind = !trimester ? null : special === null ? 'none' : special === 'usual' ? 'usual' : 'own'
+  const range =
+    kind === 'none' ? null : special && special !== 'usual' ? generalRange(special, sex, factor) : usualRange
   const value = parseValue(entry.value)
   if (value === null) {
-    return { status: null, range, urgent: false, diabetesRange: false }
+    return { status: null, range, urgent: false, diabetesRange: false, pregnancy: kind }
   }
 
-  const standard = value * factorOf(entry)
-  const urgent =
-    test.urgent !== undefined &&
-    ((test.urgent.low !== null && standard <= test.urgent.low) ||
-      (test.urgent.high !== null && standard >= test.urgent.high))
-  const diabetesRange = standard >= (DIABETES_LIMITS[entry.testId] ?? Infinity)
-  return { status: statusOf(entry.value, range), range, urgent, diabetesRange }
+  const standard = value * factor
+  const urgent = urgentId(entry) !== null
+  const diabetesLimit =
+    entry.testId === 'glucose' && fasting === 'no'
+      ? GLUCOSE_AFTER_FOOD
+      : (DIABETES_LIMITS[entry.testId] ?? Infinity)
+  const diabetesRange = standard >= diabetesLimit
+  // No missing range may hide a value that should not wait.
+  const judgedBy = kind === 'none' && (urgent || diabetesRange) ? usualRange : range
+  return {
+    status: statusOf(entry.value, judgedBy),
+    range: judgedBy,
+    urgent,
+    diabetesRange,
+    pregnancy: kind,
+  }
 }
 
 /** The questions of the risk questionnaire that a blood test answers. */
@@ -104,12 +168,19 @@ const QUESTION_OF: Partial<Record<LabTestId, QuestionId>> = {
   glucose: 'fasting_glucose',
 }
 
-/** The results in the form of questionnaire answers; what the form would reject is left out. */
-export function questionnaireAnswers(entries: LabEntry[]): Partial<QuestionnaireValues> {
+/**
+ * The results in the form of questionnaire answers; what the form would reject is left out,
+ * and so is glucose after a meal, because the form asks for it on an empty stomach.
+ */
+export function questionnaireAnswers(
+  entries: LabEntry[],
+  fasting: LabConditions['fasting'] = null,
+): Partial<QuestionnaireValues> {
   const answers: Partial<QuestionnaireValues> = {}
   for (const entry of entries) {
     const question = QUESTIONS.find(({ id }) => id === QUESTION_OF[entry.testId])
     const value = parseValue(entry.value)
+    if (entry.testId === 'glucose' && fasting === 'no') continue
     if (question?.kind !== 'number' || value === null) continue
     const rounded = Math.round(value * factorOf(entry) * 100) / 100
     if (rounded >= question.min && rounded <= question.max) {
