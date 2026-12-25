@@ -87,7 +87,7 @@ describe('the lab page with such a value', () => {
   it('asks to contact a doctor today and explains why', async () => {
     const user = open()
     await add(user, 'sodium', '117')
-    const brief = within(screen.getByRole('region', { name: t('labs.verdict_urgent') }))
+    const brief = within(screen.getByRole('region', { name: t('labs.verdict_urgent_one') }))
     expect(brief.getByRole('alert')).toHaveTextContent('Sodium: 117 mmol/L')
     expect(brief.getByText('Today:').parentElement).toHaveTextContent('Today: Sodium.')
     expect(document.querySelector(brief.getAllByRole('link')[0].getAttribute('href') as string)).not.toBeNull()
