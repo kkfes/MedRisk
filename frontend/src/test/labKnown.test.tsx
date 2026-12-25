@@ -6,9 +6,11 @@ import type { LabConditions, LabReport } from '../api/types'
 import { AppRoutes, AppShell } from '../App'
 import { buildSheet } from '../doctor/sheet'
 import { dictionaries, t } from '../i18n'
-import { diseaseNote, DISEASE_RULES, DISEASES, relevantDiseases } from '../labs/diseases'
+import { diseaseNote, DISEASE_RULES, DISEASES, relevantDiseases, type Disease } from '../labs/diseases'
 import { buildSeries, toLabState, toReportInput } from '../labs/history'
 import { interpret, otherStatus, type LabEntry } from '../labs/interpret'
+import { NO_CONDITIONS } from '../labs/conditions'
+import { findLinks } from '../labs/links'
 import { asksPregnancy, PREGNANCY_RANGES, PREGNANCY_SOURCES, pregnancyFinding } from '../labs/pregnancy'
 import { findSigns } from '../labs/signs'
 import { LAB_TESTS, type LabTestId } from '../labs/tests'
@@ -158,6 +160,35 @@ describe('diseases that the person already has (FR-29)', () => {
     }
     expect(relevantDiseases(['tsh'])).toEqual(['thyroid'])
     expect(relevantDiseases(['esr'])).toEqual([])
+  })
+})
+
+describe('several values together (FR-28) with a pregnancy or a known disease (FR-29)', () => {
+  const values = [
+    entry('glucose', '8'), entry('hba1c', '7.2'), entry('triglycerides', '2.5'), entry('hdl', '0.9'),
+    entry('creatinine', '120'), entry('urea', '9'), entry('tsh', '9'),
+  ]
+  const freeT4 = { result: { name: 'Free T4', value: '7', unit: 'pmol/L', sample: 'blood' as const }, status: 'low' as const }
+  const links = (pregnancy: Pregnancy, diseases: Disease[] = []) =>
+    findLinks(
+      values.map((test) => ({ ...test, ...judge(test, pregnancy, 'yes') })),
+      [freeT4],
+      { sex: 'female', age: 40 },
+      { ...NO_CONDITIONS, fasting: 'yes', pregnancy },
+      diseases,
+    ).map(({ id }) => id)
+
+  it('does not call a disease new that the person already has', () => {
+    const all = ['kidneys_urea', 'sugar_both', 'metabolic', 'thyroid_slow']
+    expect(links('no')).toEqual(all)
+    expect(links('no', ['diabetes'])).toEqual(['kidneys_urea', 'thyroid_slow'])
+    expect(links('no', ['kidneys'])).toEqual(['sugar_both', 'metabolic', 'thyroid_slow'])
+    expect(links('no', ['thyroid'])).toEqual(['kidneys_urea', 'sugar_both', 'metabolic'])
+    expect(links('no', ['hypertension', 'heart'])).toEqual(all)
+  })
+
+  it('combines nothing and calculates no filtration rate in a pregnancy', () => {
+    for (const trimester of ['first', 'second', 'third'] as const) expect(links(trimester)).toEqual([])
   })
 })
 

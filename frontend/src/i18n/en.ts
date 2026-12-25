@@ -4,6 +4,7 @@ import { known } from './known'
 import { doctorSheet } from './doctorSheet'
 import { install } from './install'
 import { labs } from './labs'
+import { links } from './links'
 import { signs } from './signs'
 import { variation } from './variation'
 import { screenings } from './screenings'
@@ -25,6 +26,7 @@ export const en = {
   ...known,
   ...advice,
   ...install,
+  ...links,
   ...signs,
   ...whatIf,
   ...variation,
