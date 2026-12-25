@@ -100,7 +100,8 @@ def main(base: str, mailbox: str = "", laboratory: str = "") -> None:
     assert {risk["target"] for risk in created["risks"]} == {"cvd", "t2d", "ckd", "fld"}
     assert [row["id"] for row in call("GET", f"{api}/assessments", token=token)] == [created["id"]]
     assert call("GET", f"{api}/assessments/{created['id']}", token=token) == created
-    question = {"answers": ANSWERS, "change": {"weight_kg": 60}}
+    # In the normal range the weight does not move the heart and kidney estimates.
+    question = {"answers": {**ANSWERS, "weight_kg": 110}, "change": {"weight_kg": 60}}
     moved = call("POST", f"{api}/assessments/what-if", question)["risks"]
     assert all(item["after"]["probability"] < item["before"]["probability"] for item in moved)
     lab_report = {
