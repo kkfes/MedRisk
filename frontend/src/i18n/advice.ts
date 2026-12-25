@@ -1,8 +1,8 @@
 /**
  * The recommendations of the report (FR-16). The service decides which of them fit
  * (`src/app/services/recommendations.py`), the texts are here. They are general, name
- * no medicine and no diagnosis as certain. Every number comes from a source that
- * the report lists.
+ * no medicine and no diagnosis as certain. The sources of
+ * every text are in `src/sources.ts` and stand under it in the report.
  */
 export const advice = {
   'advice.title': 'What you can do',
@@ -17,7 +17,6 @@ export const advice = {
   'advice.emergency':
     'Chest pain, shortness of breath, sudden weakness or numbness on one side, trouble speaking ' +
     'or seeing: call an ambulance at once, in Kazakhstan 103.',
-  'advice.sources': 'Where the recommendations come from',
 
   'advice.pressure_urgent.title': 'Your upper blood pressure is 180 or more',
   'advice.pressure_urgent.text':
@@ -39,8 +38,8 @@ export const advice = {
   'advice.move_more.title': 'Move more',
   'advice.move_more.text':
     'The goal is 150 to 300 minutes of brisk walking, cycling or swimming a week, for example 30 ' +
-    'minutes on five days, and exercises for the muscles on two days. Start with a little and add ' +
-    'more step by step.',
+    'minutes on five days, and exercises for the muscles on two days. Some movement is ' +
+    'better than none.',
   'advice.lose_weight.title': 'Lose some weight',
   'advice.lose_weight.text':
     'Your body mass index is {bmi}, the healthy range is 18.5 to 25. Already 5 % less weight, for ' +
@@ -122,16 +121,4 @@ export const advice = {
   'advice.specialist_t2d': 'endocrinologist (blood sugar)',
   'advice.specialist_ckd': 'nephrologist (kidneys)',
   'advice.specialist_fld': 'gastroenterologist (liver)',
-
-  'advice.source_who_activity': 'Physical activity: World Health Organization',
-  'advice.source_who_diet': 'Food, salt, alcohol, body mass index: World Health Organization',
-  'advice.source_who_tobacco': 'Smoking: World Health Organization',
-  'advice.source_cdc_weight': 'Weight: CDC, USA',
-  'advice.source_cdc_cholesterol': 'Cholesterol, how often to test: CDC, USA',
-  'advice.source_esc': 'Blood pressure: European Society of Cardiology, 2024',
-  'advice.source_aha': 'Very high blood pressure: American Heart Association',
-  'advice.source_nhs': 'Low blood pressure: NHS, United Kingdom',
-  'advice.source_ada': 'Blood sugar: American Diabetes Association, 2026',
-  'advice.source_kdigo': 'Kidneys: KDIGO, 2024',
-  'advice.source_easl': 'Liver: EASL, EASD and EASO, 2024',
 } as const

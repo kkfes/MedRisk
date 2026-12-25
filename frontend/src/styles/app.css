@@ -312,12 +312,12 @@ body {
   list-style: none;
 }
 
-.icon-list li {
+.icon-list > li {
   display: flex;
   gap: var(--space-3);
 }
 
-.icon-list svg {
+.icon-list > li > svg {
   flex: none;
   width: 24px;
   height: 24px;
@@ -333,7 +333,7 @@ body {
 }
 
 .advice-today h3,
-.advice-today svg { color: var(--color-danger); }
+.advice-today .icon-list > li > svg { color: var(--color-danger); }
 
 .advice-column {
   display: grid;
@@ -342,7 +342,7 @@ body {
 }
 
 .advice-emergency { margin-top: var(--space-6); }
-.advice-sources summary { min-height: 44px; padding: var(--space-3) 0; cursor: pointer; }
+.advice-emergency p { margin: 0; }
 
 .empty {
   padding: var(--space-6) 0;
@@ -1111,6 +1111,21 @@ body {
 .lab-conditions .choice { border-radius: var(--radius-md); }
 .lab-hidden h3 { margin: var(--space-5) 0 var(--space-1); }
 .lab-hidden h2 svg { vertical-align: -0.1em; color: var(--color-primary); }
+
+.sources {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.sources svg { width: 16px; height: 16px; margin-top: 0.2em; color: inherit; }
+.sources p { margin: 0; }
+.sources ul { grid-column: 2; margin: 0; padding: 0; list-style: none; }
+.sources li { padding: var(--space-1) 0; }
+.sources span { white-space: nowrap; }
 
 .labs-table tbody th { white-space: normal; }
 

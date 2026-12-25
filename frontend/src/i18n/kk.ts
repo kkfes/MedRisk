@@ -7,6 +7,7 @@ import { signsKk } from './signs.kk'
 import { variationKk } from './variation.kk'
 import { screeningsKk } from './screenings.kk'
 import { labsReferenceKk } from './labsReference.kk'
+import { sourcesKk } from './sources.kk'
 import { whatIfKk } from './whatIf.kk'
 
 /**
@@ -26,6 +27,7 @@ export const kk: Record<TranslationKey, string> = {
   ...whatIfKk,
   ...variationKk,
   ...screeningsKk,
+  ...sourcesKk,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',

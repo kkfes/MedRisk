@@ -6,6 +6,7 @@ import { signs } from './signs'
 import { variation } from './variation'
 import { screenings } from './screenings'
 import { labsReference } from './labsReference'
+import { sources } from './sources'
 import { whatIf } from './whatIf'
 
 /**
@@ -25,6 +26,7 @@ export const en = {
   ...whatIf,
   ...variation,
   ...screenings,
+  ...sources,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',
