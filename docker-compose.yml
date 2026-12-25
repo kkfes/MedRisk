@@ -30,6 +30,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       SITE_URL: ${SITE_URL:-http://localhost:8080}
+      LAB_API_KEY: ${LAB_API_KEY:-}
       REMINDER_CHECK_MINUTES: ${REMINDER_CHECK_MINUTES:-60}
       # The server is reachable only through nginx and from this computer.
       FORWARDED_ALLOW_IPS: "*"
@@ -48,11 +49,26 @@ services:
     build:
       context: .
       dockerfile: docker/web.Dockerfile
+      target: web
     depends_on:
       api:
         condition: service_healthy
     ports:
       - "8080:80"
+
+  # The test laboratory, http://localhost:8090. It sends nothing while LAB_API_KEY is not set.
+  lab:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      target: lab
+    environment:
+      LAB_API_KEY: ${LAB_API_KEY:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8090:80"
 
 volumes:
   database:

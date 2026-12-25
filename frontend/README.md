@@ -47,6 +47,7 @@ same build works without CORS.
 | Script | What it does |
 |---|---|
 | `npm run dev` | Starts the development server. |
+| `npm run dev:lab` | Starts the page of the test laboratory (FR-31), see `src/README.md`. |
 | `npm run build` | Type-checks the project (`tsc -b`) and builds the production bundle in `dist/`. |
 | `npm run preview` | Serves the built bundle. |
 | `npm run typecheck` | Type-check only. |

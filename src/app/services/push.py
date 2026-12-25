@@ -1,9 +1,11 @@
-"""Notifications on the devices of a user: a reminder to repeat the assessment (FR-17).
+"""Notifications on the devices of a user: a reminder to repeat the assessment (FR-17) and the
+news that a laboratory sent results (FR-31).
 
 The texts name no result and no disease: a notification is readable on a locked screen.
 """
 
 import json
+import logging
 from base64 import urlsafe_b64encode
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -20,6 +22,8 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.db.models import Assessment, PushSubscription, User, now
 
+logger = logging.getLogger("app.push")
+
 TIMEOUT = 10  # seconds
 KEPT_FOR = int(timedelta(days=7).total_seconds())  # while the device is offline
 GONE = (404, 410)
@@ -29,22 +33,30 @@ CURVE_ORDER = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
 
 # The site opens this address through the sign-in: the result of a guest is not stored.
 REMINDER_URL = "/reminder"
+# The site opens a received laboratory report here, with its explanation (FR-31).
+RECEIVED_URL = "/labs/received/{id}"
 TEXTS = {
     "en": {
         "reminder_title": "Time to check again",
         "reminder_body": "Answer the MedRisk questions again and see what has changed.",
+        "results_title": "A new test result is ready",
+        "results_body": "Open MedRisk to read the explanation.",
         "test_title": "Notifications work",
         "test_body": "This is how MedRisk will remind you to repeat the assessment.",
     },
     "ru": {
         "reminder_title": "Пора проверить себя снова",
         "reminder_body": "Ответьте на вопросы MedRisk ещё раз и посмотрите, что изменилось.",
+        "results_title": "Готов новый анализ",
+        "results_body": "Откройте MedRisk, чтобы прочитать объяснение.",
         "test_title": "Уведомления работают",
         "test_body": "Так MedRisk напомнит, что пора пройти оценку снова.",
     },
     "kk": {
         "reminder_title": "Өзіңізді қайта тексеретін уақыт келді",
         "reminder_body": "MedRisk сұрақтарына қайта жауап беріп, не өзгергенін көріңіз.",
+        "results_title": "Жаңа талдау дайын",
+        "results_body": "Түсіндірмесін оқу үшін MedRisk сайтын ашыңыз.",
         "test_title": "Хабарландырулар жұмыс істейді",
         "test_body": "MedRisk бағалаудан қайта өтуді осылай еске салады.",
     },
@@ -69,6 +81,11 @@ class Message:
 def reminder(language: str) -> Message:
     texts = TEXTS[language]
     return Message(texts["reminder_title"], texts["reminder_body"], REMINDER_URL)
+
+
+def new_results(language: str, report_id: str) -> Message:
+    texts = TEXTS[language]
+    return Message(texts["results_title"], texts["results_body"], RECEIVED_URL.format(id=report_id))
 
 
 def test_message(language: str) -> Message:
@@ -158,6 +175,19 @@ def send_due(session: Session, settings: Settings) -> tuple[int, int]:
             failed += 1
         session.commit()
     return sent, failed
+
+
+def announce_results(session: Session, settings: Settings, user_id: str, report_id: str) -> None:
+    """Tell every device of the user. A failure is not repeated: the site shows the news as well."""
+    devices = session.scalars(select(PushSubscription).where(PushSubscription.user_id == user_id))
+    for device in devices.all():
+        try:
+            send(settings, device, new_results(device.language, report_id))
+        except DeviceGoneError:
+            session.delete(device)
+        except PushError as error:
+            logger.warning("The news of a laboratory report was not sent: %s", error)
+    session.commit()
 
 
 def claim(session: Session, device: PushSubscription, before: datetime) -> bool:

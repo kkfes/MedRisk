@@ -249,6 +249,21 @@ export interface LabReportInput {
 export interface LabReport extends LabReportInput {
   id: string;
   created_at: string;
+  /** The laboratory that sent the values (FR-31); missing for values that the user entered. */
+  received_from?: 'test_lab' | null;
+  /** It came from a laboratory and was not opened yet. */
+  is_new?: boolean;
+}
+
+/** The connection of the account with the laboratory (FR-31). */
+export interface LabConnection {
+  /** `false` when the server works with no laboratory. */
+  available: boolean;
+  /** Eight digits that the user tells the laboratory, `null` while nothing is connected. */
+  code: string | null;
+  consented_at: string | null;
+  /** Ids of the received reports that were not opened, the last received first. */
+  new_reports: string[];
 }
 
 /** Metadata of the current model (FR-09). */

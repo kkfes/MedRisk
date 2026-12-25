@@ -51,8 +51,9 @@ jobs:
         run: |
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
           echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+          echo "LAB_API_KEY=$(openssl rand -hex 32)" >> .env
           docker compose up --build --wait --wait-timeout 180
-      - run: python3 tests/smoke_test.py http://localhost:8080 http://localhost:8025
+      - run: python3 tests/smoke_test.py http://localhost:8080 http://localhost:8025 http://localhost:8090
       - name: Compare the server with its OpenAPI document
         run: |
           pipx run schemathesis run http://127.0.0.1:8000/openapi.json \

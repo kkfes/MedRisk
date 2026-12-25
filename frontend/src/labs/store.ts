@@ -1,5 +1,5 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from 'react'
-import type { LabConditions, Sex } from '../api/types'
+import type { LabConditions, LabReport, Sex } from '../api/types'
 import { NO_CONDITIONS } from './conditions'
 import type { Disease } from './diseases'
 import type { LabEntry, OtherResult } from './interpret'
@@ -27,7 +27,7 @@ export interface LabState {
    */
   diseases: Disease[] | null
   /** The saved report that these values belong to, with its content at that moment. */
-  saved: { id: string; content: string } | null
+  saved: { id: string; content: string; receivedFrom?: LabReport['received_from'] } | null
 }
 
 export const EMPTY_LABS: LabState = {
@@ -44,7 +44,7 @@ export const EMPTY_LABS: LabState = {
 
 /**
  * In memory only, like the questionnaire draft. The values reach the account when the
- * person saves them, never by themselves.
+ * person saves them. Only a connected laboratory (FR-31) sends its values there by itself.
  */
 export const LabContext = createContext<[LabState, Dispatch<SetStateAction<LabState>>] | null>(null)
 

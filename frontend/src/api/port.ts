@@ -8,6 +8,7 @@ import type {
   AssessmentSummary,
   AuthSession,
   Credentials,
+  LabConnection,
   LabReport,
   LabReportInput,
   LetterLanguage,
@@ -92,6 +93,18 @@ export interface MedRiskApi {
 
   /** Deletes one saved laboratory report. */
   deleteLabReport(id: string): Promise<void>
+
+  /** Notes that the user has seen a report that a laboratory sent (FR-31). */
+  markLabReportOpened(id: string): Promise<void>
+
+  /** Whether a laboratory sends results to the account, and which ones are new (FR-31). */
+  getLabConnection(): Promise<LabConnection>
+
+  /** Records the consent of the user and creates the code for the laboratory. */
+  connectLab(): Promise<LabConnection>
+
+  /** Takes the consent back. Received reports stay. */
+  disconnectLab(): Promise<void>
 
   /** The key with which a browser subscribes to the notifications of this server (FR-17). */
   getPushKey(): Promise<string>

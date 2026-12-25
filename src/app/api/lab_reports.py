@@ -4,8 +4,9 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, SessionDep
-from app.db.models import LabReport, User
+from app.db.models import LabReport, User, now
 from app.schemas import LabReportInput, LabReportOut
+from app.services.lab_reports import columns, find_copy
 
 router = APIRouter(prefix="/api/v1/lab-reports", tags=["lab reports"])
 SAME_REPORT = {409: {"description": "The account already has a report with this date and values"}}
@@ -38,26 +39,28 @@ def replace(
     """Corrects a saved report, for example a value that was misread."""
     row = find_or_404(session, user, report_id)
     refuse_copy(session, user, report, except_id=row.id)
-    for name, value in columns(report).items():
+    new = columns(report)
+    if any(getattr(row, name) != new[name] for name in ("taken_on", "entries", "others")):
+        # The values are no longer the ones of the laboratory.
+        row.received_from = None
+    for name, value in new.items():
         setattr(row, name, value)
     session.commit()
     return to_out(row)
+
+
+@router.post("/{report_id}/opened", status_code=status.HTTP_204_NO_CONTENT)
+def mark_opened(report_id: str, user: CurrentUser, session: SessionDep) -> None:
+    """The user has seen a report that a laboratory sent (FR-31)."""
+    row = find_or_404(session, user, report_id)
+    row.opened_at = row.opened_at or now()
+    session.commit()
 
 
 @router.delete("/{report_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_one(report_id: str, user: CurrentUser, session: SessionDep) -> None:
     session.delete(find_or_404(session, user, report_id))
     session.commit()
-
-
-def columns(report: LabReportInput) -> dict:
-    return {
-        "taken_on": report.taken_on,
-        "sex": report.sex,
-        "entries": [entry.model_dump() for entry in report.entries],
-        "others": [other.model_dump() for other in report.others],
-        "conditions": report.conditions.model_dump() if report.conditions else None,
-    }
 
 
 def to_out(row: LabReport) -> LabReportOut:
@@ -69,20 +72,17 @@ def to_out(row: LabReport) -> LabReportOut:
         entries=row.entries,
         others=row.others,
         conditions=row.conditions,
+        received_from=row.received_from,
+        is_new=row.external_id is not None and row.opened_at is None,
     )
 
 
 def refuse_copy(
     session: SessionDep, user: User, report: LabReportInput, except_id: str | None = None
 ) -> None:
-    """The same file uploaded twice would look like a value that did not change."""
-    same_day = session.scalars(
-        select(LabReport).where(LabReport.user_id == user.id, LabReport.taken_on == report.taken_on)
-    )
-    new = columns(report)
-    for row in same_day:
-        if row.id != except_id and (row.entries, row.others) == (new["entries"], new["others"]):
-            raise HTTPException(status.HTTP_409_CONFLICT, "This report is already saved")
+    copy = find_copy(session, user.id, report, except_id)
+    if copy is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "This report is already saved")
 
 
 def find_or_404(session: SessionDep, user: User, report_id: str) -> LabReport:

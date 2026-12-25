@@ -849,6 +849,230 @@
         }
       }
     },
+    "/api/v1/lab-reports/{report_id}/opened": {
+      "post": {
+        "tags": [
+          "lab reports"
+        ],
+        "summary": "Mark Opened",
+        "description": "The user has seen a report that a laboratory sent (FR-31).",
+        "operationId": "mark_opened_api_v1_lab_reports__report_id__opened_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab-connection": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Get",
+        "operationId": "get_api_v1_lab_connection_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabConnectionOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Connect",
+        "description": "Records the consent and creates the code. A connected account keeps its code.",
+        "operationId": "connect_api_v1_lab_connection_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabConsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabConnectionOut"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "This server works with no laboratory"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Disconnect",
+        "description": "Takes the consent back: the code stops working, received reports stay.",
+        "operationId": "disconnect_api_v1_lab_connection_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fhir": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Receive Report",
+        "description": "Stores one laboratory report for the user whose code the Patient carries.\n\nThe transaction is taken over as a whole or not at all. A report that is already there is\nanswered with \"200\" in the entries and changes nothing, so it can be sent again safely.",
+        "operationId": "receive_report_api_v1_fhir_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabBundle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseBundle"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Nothing was stored, see the issues",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server works with no laboratory",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LaboratoryKey": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fhir/metadata": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Capabilities",
+        "description": "What this FHIR server can do: it only receives laboratory reports.",
+        "operationId": "capabilities_api_v1_fhir_metadata_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Capabilities Api V1 Fhir Metadata Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/push/key": {
       "get": {
         "tags": [
@@ -1642,6 +1866,46 @@
         ],
         "title": "AssessmentSummary"
       },
+      "BundleEntry": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "fullUrl": {
+            "type": "string",
+            "title": "Fullurl"
+          },
+          "resource": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Patient"
+              },
+              {
+                "$ref": "#/components/schemas/Observation"
+              },
+              {
+                "$ref": "#/components/schemas/DiagnosticReport"
+              }
+            ],
+            "title": "Resource",
+            "discriminator": {
+              "propertyName": "resourceType",
+              "mapping": {
+                "DiagnosticReport": "#/components/schemas/DiagnosticReport",
+                "Observation": "#/components/schemas/Observation",
+                "Patient": "#/components/schemas/Patient"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "fullUrl",
+          "resource"
+        ],
+        "title": "BundleEntry"
+      },
       "CodeLogin": {
         "properties": {
           "email": {
@@ -1699,6 +1963,112 @@
           "expires_in"
         ],
         "title": "CodeSent"
+      },
+      "CodeableConcept": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "coding": {
+            "items": {
+              "$ref": "#/components/schemas/Coding"
+            },
+            "type": "array",
+            "title": "Coding",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "CodeableConcept"
+      },
+      "Coding": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "title": "Coding"
+      },
+      "DiagnosticReport": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "implicitRules": {
+            "type": "null",
+            "title": "Implicitrules"
+          },
+          "resourceType": {
+            "type": "string",
+            "const": "DiagnosticReport",
+            "title": "Resourcetype"
+          },
+          "identifier": {
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Identifier"
+          },
+          "status": {
+            "type": "string",
+            "const": "final",
+            "title": "Status"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Reference"
+          },
+          "effectiveDateTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T.+)?$",
+            "title": "Effectivedatetime"
+          },
+          "result": {
+            "items": {
+              "$ref": "#/components/schemas/Reference"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resourceType",
+          "identifier",
+          "status",
+          "subject",
+          "effectiveDateTime",
+          "result"
+        ],
+        "title": "DiagnosticReport"
       },
       "FactorContribution": {
         "properties": {
@@ -1778,6 +2148,98 @@
         ],
         "title": "Health"
       },
+      "Identifier": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "Identifier"
+      },
+      "Issue": {
+        "properties": {
+          "severity": {
+            "type": "string",
+            "const": "error",
+            "title": "Severity",
+            "default": "error"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "diagnostics": {
+            "type": "string",
+            "title": "Diagnostics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "diagnostics"
+        ],
+        "title": "Issue"
+      },
+      "LabBundle": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "implicitRules": {
+            "type": "null",
+            "title": "Implicitrules"
+          },
+          "resourceType": {
+            "type": "string",
+            "const": "Bundle",
+            "title": "Resourcetype"
+          },
+          "type": {
+            "type": "string",
+            "const": "transaction",
+            "title": "Type"
+          },
+          "entry": {
+            "items": {
+              "$ref": "#/components/schemas/BundleEntry"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 3,
+            "title": "Entry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resourceType",
+          "type",
+          "entry"
+        ],
+        "title": "LabBundle"
+      },
       "LabConditions": {
         "properties": {
           "fasting": {
@@ -1855,6 +2317,71 @@
         "type": "object",
         "title": "LabConditions",
         "description": "How the test was taken (FR-23). A question without an answer is null."
+      },
+      "LabConnectionOut": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "description": "False when this server works with no laboratory."
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "The user tells it the laboratory; null while nothing is connected."
+          },
+          "consented_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consented At"
+          },
+          "new_reports": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "New Reports",
+            "description": "Ids of the received reports that were not opened, the last received first."
+          }
+        },
+        "type": "object",
+        "required": [
+          "available",
+          "code",
+          "consented_at",
+          "new_reports"
+        ],
+        "title": "LabConnectionOut"
+      },
+      "LabConsent": {
+        "properties": {
+          "consent": {
+            "type": "boolean",
+            "const": true,
+            "title": "Consent",
+            "description": "The user agrees that the laboratory sends results to the account."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consent"
+        ],
+        "title": "LabConsent"
       },
       "LabEntry": {
         "properties": {
@@ -2128,6 +2655,24 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "received_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "test_lab"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received From",
+            "description": "The laboratory that sent the values; null when the user entered them."
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New",
+            "description": "It came from a laboratory and was not opened yet."
           }
         },
         "additionalProperties": false,
@@ -2137,7 +2682,9 @@
           "entries",
           "others",
           "id",
-          "created_at"
+          "created_at",
+          "received_from",
+          "is_new"
         ],
         "title": "LabReportOut"
       },
@@ -2212,6 +2759,125 @@
           "metrics"
         ],
         "title": "ModelInfo"
+      },
+      "Observation": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "implicitRules": {
+            "type": "null",
+            "title": "Implicitrules"
+          },
+          "resourceType": {
+            "type": "string",
+            "const": "Observation",
+            "title": "Resourcetype"
+          },
+          "status": {
+            "type": "string",
+            "const": "final",
+            "title": "Status"
+          },
+          "code": {
+            "$ref": "#/components/schemas/CodeableConcept"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Reference"
+          },
+          "valueQuantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "referenceRange": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceRange"
+            },
+            "type": "array",
+            "maxItems": 1,
+            "title": "Referencerange",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "resourceType",
+          "status",
+          "code",
+          "subject",
+          "valueQuantity"
+        ],
+        "title": "Observation"
+      },
+      "OperationOutcome": {
+        "properties": {
+          "resourceType": {
+            "type": "string",
+            "const": "OperationOutcome",
+            "title": "Resourcetype",
+            "default": "OperationOutcome"
+          },
+          "issue": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array",
+            "title": "Issue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issue"
+        ],
+        "title": "OperationOutcome"
+      },
+      "Patient": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "implicitRules": {
+            "type": "null",
+            "title": "Implicitrules"
+          },
+          "resourceType": {
+            "type": "string",
+            "const": "Patient",
+            "title": "Resourcetype"
+          },
+          "identifier": {
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Identifier"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "male",
+                  "female",
+                  "other",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resourceType",
+          "identifier"
+        ],
+        "title": "Patient"
       },
       "Profile": {
         "properties": {
@@ -2353,6 +3019,57 @@
         ],
         "title": "PushSubscriptionOut"
       },
+      "Quantity": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Value"
+          },
+          "comparator": {
+            "type": "null",
+            "title": "Comparator"
+          },
+          "system": {
+            "type": "string",
+            "const": "http://unitsofmeasure.org",
+            "title": "System"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "system",
+          "code"
+        ],
+        "title": "Quantity"
+      },
+      "RangeLimit": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "RangeLimit"
+      },
       "Recommendation": {
         "properties": {
           "id": {
@@ -2402,6 +3119,53 @@
           "group"
         ],
         "title": "Recommendation"
+      },
+      "Reference": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference"
+        ],
+        "title": "Reference"
+      },
+      "ReferenceRange": {
+        "properties": {
+          "modifierExtension": {
+            "type": "null",
+            "title": "Modifierextension"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RangeLimit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "high": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RangeLimit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ReferenceRange"
       },
       "Registration": {
         "properties": {
@@ -2456,6 +3220,59 @@
           "expires_in"
         ],
         "title": "RegistrationCodeSent"
+      },
+      "ResponseBundle": {
+        "properties": {
+          "resourceType": {
+            "type": "string",
+            "const": "Bundle",
+            "title": "Resourcetype",
+            "default": "Bundle"
+          },
+          "type": {
+            "type": "string",
+            "const": "transaction-response",
+            "title": "Type",
+            "default": "transaction-response"
+          },
+          "entry": {
+            "items": {
+              "$ref": "#/components/schemas/ResponseEntry"
+            },
+            "type": "array",
+            "title": "Entry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry"
+        ],
+        "title": "ResponseBundle"
+      },
+      "ResponseEntry": {
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/ResponseStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "response"
+        ],
+        "title": "ResponseEntry"
+      },
+      "ResponseStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ResponseStatus"
       },
       "RiskEstimate": {
         "properties": {
@@ -2805,6 +3622,11 @@
     "securitySchemes": {
       "HTTPBearer": {
         "type": "http",
+        "scheme": "bearer"
+      },
+      "LaboratoryKey": {
+        "type": "http",
+        "description": "The key of a laboratory.",
         "scheme": "bearer"
       }
     }

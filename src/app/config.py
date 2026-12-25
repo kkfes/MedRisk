@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # Where the links in the letters lead.
     site_url: str = "http://localhost:5173"
 
+    # The test laboratory sends results with this key (FR-31). Empty: it is not connected.
+    lab_api_key: SecretStr = SecretStr("")
+
     # How often the server looks for reminders to send. 0 turns them off.
     reminder_check_minutes: int = Field(default=60, ge=0)
 
@@ -54,6 +57,14 @@ class Settings(BaseSettings):
             raise ValueError(
                 "JWT_SECRET must be a random value of at least 32 characters, see .env.example"
             )
+        return value
+
+    @field_validator("lab_api_key")
+    @classmethod
+    def refuse_weak_lab_key(cls, value: SecretStr) -> SecretStr:
+        text = value.get_secret_value()
+        if text and (len(text) < 32 or text.startswith("change-me")):
+            raise ValueError("LAB_API_KEY must be a random value of at least 32 characters")
         return value
 
     @field_validator("ml_model_path")

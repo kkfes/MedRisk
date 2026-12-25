@@ -11,14 +11,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import reminders
-from app.api import accounts, admin, assessments, lab_reports, push, service
+from app.api import (
+    accounts,
+    admin,
+    assessments,
+    fhir,
+    lab_connection,
+    lab_reports,
+    push,
+    service,
+)
 from app.config import Settings
 from app.db.session import build_engine
 from app.ml.bundle import load_bundle
 
 
-def validation_error(_request: Request, error: RequestValidationError) -> JSONResponse:
+def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
     """The default answer without the submitted values: no passwords or health data in it."""
+    if request.url.path.startswith(fhir.router.prefix):
+        return fhir.invalid_request(error)
     detail = [{key: item[key] for key in ("type", "loc", "msg")} for item in error.errors()]
     return JSONResponse({"detail": detail}, status_code=422)
 
@@ -48,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.bundle = load_bundle(settings.ml_model_path)
     app.state.engine = build_engine(settings.database_url)
     app.add_exception_handler(RequestValidationError, validation_error)
+    app.add_exception_handler(fhir.FhirError, fhir.error_response)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -55,6 +67,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
         expose_headers=["Retry-After"],
     )
-    for module in (service, accounts, assessments, lab_reports, push, admin):
+    for module in (service, accounts, assessments, lab_reports, lab_connection, fhir, push, admin):
         app.include_router(module.router)
     return app

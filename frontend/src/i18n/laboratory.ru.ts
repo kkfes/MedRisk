@@ -1,0 +1,67 @@
+import type { laboratory } from './laboratory'
+
+export const laboratoryRu: Record<keyof typeof laboratory, string> = {
+  'laboratory.title': 'Лаборатория',
+  'laboratory.text':
+    'Анализы могут приходить сюда сами, без загрузки файла. Пока это тестовая лаборатория: ' +
+    'настоящих анализов в ней нет.',
+  'laboratory.consent_title': 'На что вы соглашаетесь',
+  'laboratory.consent_stored':
+    'Лаборатория присылает в ваш аккаунт значения, дату и пол. Они сохраняются сразу, без кнопки «Сохранить».',
+  'laboratory.consent_code':
+    'Лаборатория получает от вас только код. Вашу почту и другие данные мы ей не сообщаем.',
+  'laboratory.consent_notice': 'В уведомлении сказано, что анализ готов. Самих значений в нём нет.',
+  'laboratory.consent_end':
+    'Отключить лабораторию можно в любой момент. Полученные анализы останутся, удалить их можно в истории.',
+  'laboratory.connect': 'Согласиться и подключить',
+  'laboratory.code_label': 'Ваш код для лаборатории',
+  'laboratory.code_hint': 'Назовите его, когда сдаёте анализ. Результаты придут в этот аккаунт.',
+  'laboratory.since': 'Подключено {date}.',
+  'laboratory.notify': 'Включите уведомления, чтобы сразу узнать о новом анализе.',
+  'laboratory.notify_link': 'Уведомления',
+  'laboratory.disconnect': 'Отключить',
+  'laboratory.disconnected': 'Лаборатория отключена. Старый код больше не работает.',
+  'laboratory.error': 'Не получилось. Попробуйте ещё раз.',
+
+  'laboratory.new_one': 'Готов новый анализ.',
+  'laboratory.new_many': 'Новых анализов: {count}.',
+  'laboratory.new_open': 'Прочитать объяснение',
+  'laboratory.opening': 'Открываем анализ …',
+  'laboratory.missing': 'Этого анализа нет в вашем аккаунте. Возможно, он удалён.',
+  'laboratory.arrived': 'Этот анализ пришёл из тестовой лаборатории и уже сохранён в вашем аккаунте.',
+  'laboratory.compare': 'Сравнить с прошлыми',
+  'laboratory.badge': 'Тестовая лаборатория',
+  'laboratory.badge_new': 'Новый',
+
+  'test_lab.title': 'Тестовая лаборатория',
+  'test_lab.notice':
+    'Эта страница играет роль лаборатории и показывает, как MedRisk получает анализы. Вводите только выдуманные значения.',
+  'test_lab.code': 'Код пациента',
+  'test_lab.code_hint': 'Восемь цифр. Пациент видит их в аккаунте MedRisk, в разделе «Лаборатория».',
+  'test_lab.code_error': 'Введите восемь цифр кода.',
+  'test_lab.sex': 'Пол пациента',
+  'test_lab.sex_error': 'Выберите пол: от него зависят некоторые нормы.',
+  'test_lab.date': 'Дата взятия анализа',
+  'test_lab.examples': 'Заполнить пример',
+  'test_lab.example_before': 'Полгода назад',
+  'test_lab.example_now': 'Сегодня, хуже',
+  'test_lab.example_normal': 'Всё в норме',
+  'test_lab.values': 'Результаты',
+  'test_lab.values_empty': 'Выберите пример или добавьте показатель.',
+  'test_lab.values_error': 'Добавьте хотя бы один результат.',
+  'test_lab.value_error': 'Проверьте значение: {name}',
+  'test_lab.column_test': 'Показатель',
+  'test_lab.column_value': 'Значение',
+  'test_lab.column_range': 'Норма',
+  'test_lab.remove': 'Убрать: {name}',
+  'test_lab.add': 'Добавить показатель',
+  'test_lab.send': 'Отправить в MedRisk',
+  'test_lab.sending': 'Отправляем …',
+  'test_lab.sent': 'Отправлено. Анализ уже у пациента в MedRisk.',
+  'test_lab.sent_before': 'Этот анализ уже есть в MedRisk, поэтому ничего не добавлено.',
+  'test_lab.error_code': 'MedRisk не знает такого кода. Уточните его у пациента.',
+  'test_lab.error_setup': 'Обмен с MedRisk не настроен: ключа лаборатории нет или он неверный.',
+  'test_lab.error_refused': 'MedRisk не принял результаты: {reason}',
+  'test_lab.error_connection': 'MedRisk не отвечает. Проверьте, что он запущен, и отправьте снова.',
+  'test_lab.message': 'Показать отправленное сообщение (FHIR)',
+}

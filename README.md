@@ -62,7 +62,7 @@ plain-language explanations and an accessible web interface.
 **In scope:** four risk targets (heart and vessels, diabetes, kidneys, liver), questionnaire-based input, ML models + baselines,
 REST API, responsive web app, plain-language explanations, privacy by design, evaluation plan.
 
-**Out of scope (v1):** EHR/HIS integration, mobile apps, real patient data collection,
+**Out of scope (v1):** integration with a real laboratory or EHR/HIS (a test laboratory shows the exchange), mobile apps, real patient data collection,
 clinical validation/trial, LLM chatbot (evaluated separately as an optional module),
 regulatory certification (e.g. FDA/CE marking as a medical device).
 
@@ -155,7 +155,7 @@ cp .env.example .env     # set POSTGRES_PASSWORD and JWT_SECRET
 docker compose up --build
 ```
 
-Site: http://localhost:8080 · API documentation: http://127.0.0.1:8000/docs
+Site: http://localhost:8080 · Test laboratory: http://localhost:8090 (needs `LAB_API_KEY`, see [src/README.md](src/README.md#test-laboratory)) · API documentation: http://127.0.0.1:8000/docs
 
 **For development** (Python 3.11 or newer, Node.js 20.19 or newer):
 

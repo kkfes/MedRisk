@@ -1,7 +1,8 @@
 """Walk through a running system: python tests/smoke_test.py http://localhost:8080
 
 A second address, http://localhost:8025, is the test mailbox: the registration needs the
-code from it, and the other letters are checked too.
+code from it, and the other letters are checked too. A third one, http://localhost:8090, is the
+test laboratory: a result is sent through it, the way its page does.
 """
 
 import json
@@ -50,7 +51,37 @@ def check_letters(api: str, mailbox: str, email: str, assessment_id: str) -> Non
     assert "Cardiovascular disease" in letter_text(mailbox, email, "Your MedRisk result")
 
 
-def main(base: str, mailbox: str = "") -> None:
+def check_laboratory(api: str, laboratory: str, token: str) -> None:
+    with urllib.request.urlopen(laboratory, timeout=10) as page:
+        assert b"Test laboratory" in page.read()
+    code = call("POST", f"{api}/lab-connection", {"consent": True}, token)["code"]
+    patient, result = "urn:uuid:" + str(uuid4()), "urn:uuid:" + str(uuid4())
+    system = "https://medrisk.example/fhir/connection-code"
+    quantity = {"value": 6.6, "system": "http://unitsofmeasure.org", "code": "mmol/L"}
+    glucose = {"coding": [{"system": "http://loinc.org", "code": "14749-6"}]}
+    resources = {
+        patient: {"resourceType": "Patient", "identifier": [{"system": system, "value": code}]},
+        "urn:uuid:" + str(uuid4()): {
+            "resourceType": "DiagnosticReport", "identifier": [{"value": "smoke"}],
+            "status": "final", "code": {"text": "Laboratory report"},
+            "subject": {"reference": patient}, "effectiveDateTime": "2026-02-15",
+            "result": [{"reference": result}],
+        },
+        result: {
+            "resourceType": "Observation", "status": "final", "code": glucose,
+            "subject": {"reference": patient}, "valueQuantity": quantity,
+        },
+    }  # fmt: skip
+    entries = [{"fullUrl": url, "resource": resource} for url, resource in resources.items()]
+    bundle = {"resourceType": "Bundle", "type": "transaction", "entry": entries}
+    answer = call("POST", f"{laboratory}/fhir", bundle)
+    assert answer["entry"][0]["response"]["status"] == "201 Created"
+    [report_id] = call("GET", f"{api}/lab-connection", token=token)["new_reports"]
+    newest = call("GET", f"{api}/lab-reports", token=token)[0]
+    assert (newest["id"], newest["received_from"]) == (report_id, "test_lab")
+
+
+def main(base: str, mailbox: str = "", laboratory: str = "") -> None:
     with urllib.request.urlopen(base, timeout=10) as page:
         assert b"MedRisk" in page.read()
     with urllib.request.urlopen(f"{base}/manifest.webmanifest", timeout=10) as manifest:
@@ -80,6 +111,8 @@ def main(base: str, mailbox: str = "") -> None:
     assert call("GET", f"{api}/lab-reports", token=token) == [saved]
     if mailbox:
         check_letters(api, mailbox, account["email"], created["id"])
+    if laboratory:
+        check_laboratory(api, laboratory, token)
     call("DELETE", f"{api}/account", token=token)
     print("The system works")
 

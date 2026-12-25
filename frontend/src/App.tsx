@@ -15,6 +15,7 @@ import type { MedRiskApi } from './api/port'
 import { RequireSession } from './auth/RequireSession'
 import { SessionContext, useSession, useSessionStore } from './auth/SessionContext'
 import { SessionStore } from './auth/sessionStore'
+import { NewLabResults } from './components/NewLabResults'
 import { LanguageSwitch } from './components/LanguageSwitch'
 import { t, useLocale } from './i18n'
 import { EMPTY_LABS, LabContext, useLabs } from './labs/store'
@@ -30,6 +31,7 @@ import { LabHistoryPage } from './pages/LabHistoryPage'
 import { LabsPage } from './pages/LabsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { QuestionnairePage } from './pages/QuestionnairePage'
+import { ReceivedLabPage } from './pages/ReceivedLabPage'
 import { ReportPage } from './pages/ReportPage'
 import { ScreeningsPage } from './pages/ScreeningsPage'
 import { ComplaintsContext, useComplaints } from './complaints/store'
@@ -217,6 +219,7 @@ function MainContent({ children }: { children: ReactNode }) {
           </button>
         </div>
       ) : null}
+      <NewLabResults />
       {children}
     </main>
   )
@@ -242,6 +245,15 @@ export function AppRoutes() {
       />
       {/* The first address of the page, kept for saved links. */}
       <Route path="/labs/history" element={<Navigate to="/history/labs" replace />} />
+      {/* Where the notification about a new result leads. */}
+      <Route
+        path="/labs/received/:id"
+        element={
+          <RequireSession>
+            <ReceivedLabPage />
+          </RequireSession>
+        }
+      />
       <Route path="/app" element={<AppPage />} />
       <Route path="/screenings" element={<ScreeningsPage />} />
       {/* Where a reminder leads: the result of a guest would not be saved. */}

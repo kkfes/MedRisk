@@ -73,6 +73,10 @@ export function LabHistoryPage() {
   }
 
   function open(report: LabReport) {
+    if (report.is_new) {
+      navigate(`/labs/received/${report.id}`)
+      return
+    }
     setLabs(toLabState(report))
     navigate('/labs')
   }
@@ -122,7 +126,15 @@ export function LabHistoryPage() {
               <tbody>
                 {reports.map((report) => (
                   <tr key={report.id}>
-                    <th scope="row">{formatDay(report.taken_on)}</th>
+                    <th scope="row">
+                      {formatDay(report.taken_on)}
+                      {report.received_from ? (
+                        <span className="labs-history__source">
+                          {t('laboratory.badge')}
+                          {report.is_new ? ` · ${t('laboratory.badge_new')}` : ''}
+                        </span>
+                      ) : null}
+                    </th>
                     <td data-label={t('labs.reports_values')}>
                       {report.entries.length + report.others.length}
                     </td>

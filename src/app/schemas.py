@@ -266,6 +266,29 @@ class LabReportInput(BaseModel):
 class LabReportOut(LabReportInput):
     id: str
     created_at: datetime
+    received_from: Literal["test_lab"] | None = Field(
+        description="The laboratory that sent the values; null when the user entered them."
+    )
+    is_new: bool = Field(description="It came from a laboratory and was not opened yet.")
+
+
+class LabConsent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    consent: Literal[True] = Field(
+        description="The user agrees that the laboratory sends results to the account."
+    )
+
+
+class LabConnectionOut(BaseModel):
+    available: bool = Field(description="False when this server works with no laboratory.")
+    code: str | None = Field(
+        description="The user tells it the laboratory; null while nothing is connected."
+    )
+    consented_at: datetime | None
+    new_reports: list[str] = Field(
+        description="Ids of the received reports that were not opened, the last received first."
+    )
 
 
 class ModelInfo(BaseModel):

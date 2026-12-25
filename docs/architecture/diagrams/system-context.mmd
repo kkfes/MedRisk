@@ -9,6 +9,7 @@ flowchart LR
 
     DB[("PostgreSQL<br/>users, assessments, results")]
     Datasets[("Public medical datasets<br/>UCI Cleveland, Pima, Framingham")]
+    Lab["Test laboratory<br/>(made-up results; later Damumed)"]
     LLM[("External LLM API<br/>(optional, future)")]
 
     User -->|"health questionnaire"| MedRisk
@@ -18,6 +19,7 @@ flowchart LR
 
     MedRisk --> DB
     Datasets -->|"offline ingestion<br/>(training pipeline)"| MedRisk
+    Lab -->|"results with the code of the user,<br/>HL7 FHIR R4"| MedRisk
     MedRisk -.->|"optional free-text explanation<br/>(not in v1)"| LLM
 
     classDef person fill:#e8f0fe,stroke:#3367d6,color:#1a2b4a
@@ -25,4 +27,4 @@ flowchart LR
     classDef ext fill:#f1f3f4,stroke:#80868b,color:#202124
     class User,Pro,Admin person
     class MedRisk system
-    class DB,Datasets,LLM ext
+    class DB,Datasets,LLM,Lab ext

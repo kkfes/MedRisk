@@ -1,0 +1,67 @@
+import type { laboratory } from './laboratory'
+
+export const laboratoryKk: Record<keyof typeof laboratory, string> = {
+  'laboratory.title': 'Зертхана',
+  'laboratory.text':
+    'Талдау нәтижелері файл жүктемей-ақ осында өздігінен келе алады. Әзірге бұл сынақ зертханасы: ' +
+    'онда нақты талдаулар жоқ.',
+  'laboratory.consent_title': 'Сіз неге келісесіз',
+  'laboratory.consent_stored':
+    'Зертхана аккаунтыңызға мәндерді, күнді және жынысты жібереді. Олар «Сақтау» түймесінсіз бірден сақталады.',
+  'laboratory.consent_code':
+    'Зертхана сізден тек кодты алады. Поштаңызды және басқа деректеріңізді біз оған айтпаймыз.',
+  'laboratory.consent_notice': 'Хабарландыруда талдаудың дайын екені ғана айтылады. Мәндер көрсетілмейді.',
+  'laboratory.consent_end':
+    'Зертхананы кез келген уақытта ажыратуға болады. Келген талдаулар қалады, оларды тарихтан жоя аласыз.',
+  'laboratory.connect': 'Келісу және қосу',
+  'laboratory.code_label': 'Зертханаға арналған кодыңыз',
+  'laboratory.code_hint': 'Талдау тапсырғанда осы кодты айтыңыз. Нәтижелер осы аккаунтқа келеді.',
+  'laboratory.since': 'Қосылған күні: {date}.',
+  'laboratory.notify': 'Жаңа талдау туралы бірден білу үшін хабарландыруларды қосыңыз.',
+  'laboratory.notify_link': 'Хабарландырулар',
+  'laboratory.disconnect': 'Ажырату',
+  'laboratory.disconnected': 'Зертхана ажыратылды. Ескі код енді жұмыс істемейді.',
+  'laboratory.error': 'Орындалмады. Қайталап көріңіз.',
+
+  'laboratory.new_one': 'Жаңа талдау дайын.',
+  'laboratory.new_many': 'Жаңа талдаулар саны: {count}.',
+  'laboratory.new_open': 'Түсіндірмесін оқу',
+  'laboratory.opening': 'Талдау ашылып жатыр …',
+  'laboratory.missing': 'Бұл талдау аккаунтыңызда жоқ. Ол жойылған болуы мүмкін.',
+  'laboratory.arrived': 'Бұл талдау сынақ зертханасынан келді және аккаунтыңызда сақталған.',
+  'laboratory.compare': 'Бұрынғылармен салыстыру',
+  'laboratory.badge': 'Сынақ зертханасы',
+  'laboratory.badge_new': 'Жаңа',
+
+  'test_lab.title': 'Сынақ зертханасы',
+  'test_lab.notice':
+    'Бұл бет зертхананың рөлін атқарып, MedRisk талдауларды қалай алатынын көрсетеді. Тек ойдан шығарылған мәндерді енгізіңіз.',
+  'test_lab.code': 'Пациент коды',
+  'test_lab.code_hint': 'Сегіз сан. Пациент оларды MedRisk аккаунтындағы «Зертхана» бөлімінен көреді.',
+  'test_lab.code_error': 'Кодтың сегіз санын енгізіңіз.',
+  'test_lab.sex': 'Пациенттің жынысы',
+  'test_lab.sex_error': 'Жынысты таңдаңыз: кейбір нормалар соған байланысты.',
+  'test_lab.date': 'Талдау алынған күн',
+  'test_lab.examples': 'Мысалды толтыру',
+  'test_lab.example_before': 'Жарты жыл бұрын',
+  'test_lab.example_now': 'Бүгін, нашарлаған',
+  'test_lab.example_normal': 'Бәрі қалыпты',
+  'test_lab.values': 'Нәтижелер',
+  'test_lab.values_empty': 'Мысалды таңдаңыз немесе көрсеткіш қосыңыз.',
+  'test_lab.values_error': 'Кемінде бір нәтиже қосыңыз.',
+  'test_lab.value_error': 'Мәнді тексеріңіз: {name}',
+  'test_lab.column_test': 'Көрсеткіш',
+  'test_lab.column_value': 'Мәні',
+  'test_lab.column_range': 'Норма',
+  'test_lab.remove': 'Алып тастау: {name}',
+  'test_lab.add': 'Көрсеткіш қосу',
+  'test_lab.send': 'MedRisk сайтына жіберу',
+  'test_lab.sending': 'Жіберіліп жатыр …',
+  'test_lab.sent': 'Жіберілді. Талдау пациенттің MedRisk аккаунтында.',
+  'test_lab.sent_before': 'Бұл талдау MedRisk сайтында бар, сондықтан ештеңе қосылмады.',
+  'test_lab.error_code': 'MedRisk мұндай кодты білмейді. Оны пациенттен нақтылаңыз.',
+  'test_lab.error_setup': 'MedRisk сайтымен алмасу бапталмаған: зертхананың кілті жоқ немесе қате.',
+  'test_lab.error_refused': 'MedRisk нәтижелерді қабылдамады: {reason}',
+  'test_lab.error_connection': 'MedRisk жауап бермейді. Оның іске қосылғанын тексеріп, қайта жіберіңіз.',
+  'test_lab.message': 'Жіберілген хабарламаны көрсету (FHIR)',
+}

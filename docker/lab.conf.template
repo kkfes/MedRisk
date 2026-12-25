@@ -1,0 +1,12 @@
+# The server of the test laboratory (FR-31): its page, and the way to MedRisk with its key.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index test-lab.html;
+
+    location = /fhir {
+        proxy_pass http://api:8000/api/v1/fhir;
+        # Added here, so that the key never reaches a browser.
+        proxy_set_header Authorization "Bearer ${LAB_API_KEY}";
+    }
+}

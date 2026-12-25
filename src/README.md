@@ -43,6 +43,10 @@ server uses SQLite and a temporary JWT secret.
 | `GET /api/v1/assessments`, `GET` and `DELETE /api/v1/assessments/{id}` | token |
 | `POST /api/v1/assessments/{id}/email` | token, confirmed address |
 | `GET` and `POST /api/v1/lab-reports`, `PUT` and `DELETE /api/v1/lab-reports/{id}` | token |
+| `POST /api/v1/lab-reports/{id}/opened` | token |
+| `GET`, `POST` and `DELETE /api/v1/lab-connection` | token |
+| `POST /api/v1/fhir` | key of the laboratory |
+| `GET /api/v1/fhir/metadata` | public |
 | `GET /api/v1/push/key` | public |
 | `GET` and `POST /api/v1/push/subscriptions`, `DELETE /api/v1/push/subscriptions/{id}`, `POST /api/v1/push/subscriptions/{id}/test` | token |
 
@@ -100,6 +104,42 @@ internet for that. `REMINDER_CHECK_MINUTES` changes the hour, 0 turns the remind
 - Browsers allow notifications only at an https address or at `localhost`. An iPhone needs the site
   on its Home Screen (iOS 16.4 or later), so there it works only after the site has an https address.
   Set `SITE_URL` to that address: Apple requires a valid contact in every request.
+
+## Test laboratory
+
+It shows how results would come from a real laboratory (FR-31). In Docker it is a site of its own at
+http://localhost:8090. It works after `LAB_API_KEY` is set in `.env`, for example with
+
+```bash
+python -c "import secrets; print('LAB_API_KEY=' + secrets.token_urlsafe(48))" >> .env
+docker compose up -d --build
+```
+
+1. In MedRisk: account, "Laboratory", "Agree and connect". The site shows a code. Notifications are
+   turned on at `/app`; without them the news still appears on every open page within seconds.
+2. In the laboratory: enter the code, choose the sex and an example, send. "Half a year ago" and then
+   "Today, worse" also fill the comparison.
+
+Without Docker: start the server with `LAB_API_KEY` set, then `npm run dev:lab` in `frontend/` with
+the same variable.
+
+The exchange:
+
+- `POST /api/v1/fhir` takes one HL7 FHIR R4 transaction Bundle: a Patient with the code, a final
+  DiagnosticReport with the number of the laboratory, and its Observations with LOINC codes and UCUM
+  units. The answer is a transaction-response or an OperationOutcome.
+- The 29 tests with their codes and the one accepted unit of each stand in `app/services/fhir.py`. A
+  report with another test, another unit or a result such as "< 0.5" is refused as a whole, because
+  a result that is left out silently could be the important one.
+- A report with a known number or with the same values of the same day is not stored again. A later
+  correction by the laboratory is therefore **not** taken over yet.
+- A code differs from every other one in at least two digits, so one wrong digit never reaches
+  another person.
+
+**A real laboratory or Damumed** needs a contract, a key and a name of its own in `get_laboratory`,
+and, for another format, a reader next to `services/fhir.py` that returns an `IncomingReport`.
+Storing, notifications and explanations stay as they are. Never ask a user for the password of
+another system.
 
 ## Protection of the sign-in
 

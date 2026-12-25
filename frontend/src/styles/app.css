@@ -242,6 +242,31 @@ body {
   margin-bottom: var(--space-6);
 }
 
+.session-notice svg { vertical-align: -0.2em; }
+
+.lab-arrival p { margin: 0; }
+.lab-arrival .actions { margin-top: var(--space-3); }
+
+/* The code that a person reads out in the laboratory. */
+.lab-code {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.lab-code strong {
+  color: var(--color-text-heading);
+  font-size: var(--font-size-2xl);
+  letter-spacing: 0.08em;
+}
+
+.labs-history__source {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
 .site-footer p {
   max-width: calc(var(--layout-content-max-width) + 2 * var(--layout-gutter));
   margin: 0 auto;
@@ -1595,6 +1620,7 @@ body {
   .site-header,
   .site-footer,
   .demo-notice,
+  .session-notice,
   .backdrop,
   .labs-form,
   .labs-add,
