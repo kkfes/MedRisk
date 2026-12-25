@@ -4,6 +4,7 @@ import {
   Info,
   PillBottle,
   Printer,
+  Stethoscope,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
@@ -190,6 +191,12 @@ export function ReportPage() {
           {t('report.print')}
         </button>
         {session ? <SendButton state={sending} /> : null}
+        {session ? (
+          <Link className="btn btn--secondary" to="/doctor">
+            <Stethoscope aria-hidden="true" />
+            {t('doctor.open')}
+          </Link>
+        ) : null}
       </p>
       {session ? <SendStatus state={sending} email={session.user.email} /> : null}
 

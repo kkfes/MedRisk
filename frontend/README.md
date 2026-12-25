@@ -299,6 +299,23 @@ The rules change about once a year (the last time in July 2026): compare them wi
 [page of gov.kz](https://www.gov.kz/situations/331/858?lang=ru), then change the list and the dates in `RULES`.
 A saved date of birth is filled in; what a person enters on the page is not stored.
 
+## The sheet for the doctor (FR-25)
+
+`/doctor` puts the saved records of a signed-in user on one A4 page: the lab results outside their
+range or back within it, the risk factors, the estimates and questions to ask. The user chooses the
+questions, adds their own words and downloads the PDF. Links lead there from the report, the history
+of lab results and the account page.
+
+- `src/doctor/sheet.ts` chooses the content. The page and the PDF show the same object, so they
+  cannot differ. The change of a result comes from `src/labs/history.ts`.
+- `src/doctor/questions.ts` turns results and recommendations (FR-16) into questions, the most
+  important first; six are marked at the start. A test that is already saved is not asked for.
+- `src/doctor/pdf.ts` writes the file in the browser with pdfmake, which is loaded at the click. It
+  tries layouts from roomy to dense until the text fits on one page. The table has room for eight
+  results; the others outside their range follow in a line below it.
+- The name, the complaints and the own questions go into the file only.
+- `src/doctor/fonts/` holds the font of the PDF and says how it was cut.
+
 ## The history and the account page
 
 `src/pages/HistoryPage.tsx` is the list of all assessments (FR-06): the date, every risk with its

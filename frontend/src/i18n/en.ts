@@ -1,5 +1,6 @@
 import { advice } from './advice'
 import { conditions } from './conditions'
+import { doctorSheet } from './doctorSheet'
 import { install } from './install'
 import { labs } from './labs'
 import { signs } from './signs'
@@ -27,6 +28,7 @@ export const en = {
   ...variation,
   ...screenings,
   ...sources,
+  ...doctorSheet,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',

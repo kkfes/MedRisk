@@ -23,6 +23,7 @@ import { AdminPage } from './pages/AdminPage'
 import { AppPage } from './pages/AppPage'
 import { AuthPage } from './pages/AuthPage'
 import { CodeLoginPage } from './pages/CodeLoginPage'
+import { DoctorSheetPage } from './pages/DoctorSheetPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { LabHistoryPage } from './pages/LabHistoryPage'
@@ -259,6 +260,14 @@ export function AppRoutes() {
         element={
           <RequireSession>
             <AccountPage />
+          </RequireSession>
+        }
+      />
+      <Route
+        path="/doctor"
+        element={
+          <RequireSession>
+            <DoctorSheetPage />
           </RequireSession>
         }
       />
