@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { LabReport } from '../api/types'
+import { LabSignsHint } from '../components/LabSigns'
 import { LabTrend } from '../components/LabTrend'
 import { t } from '../i18n'
 import { buildSeries, comparedSeries } from '../labs/history'
@@ -52,6 +53,7 @@ export function LabCharts() {
         <p className="notice">{hint}</p>
       ) : (
         <>
+          <LabSignsHint reports={reports ?? []} />
           <p>{t('labs.charts_intro')}</p>
           <div className="chart-grid chart-grid--wide">
             {compared.slice(0, SHOWN).map(({ series }) => (

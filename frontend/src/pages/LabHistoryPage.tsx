@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { LabReport } from '../api/types'
 import { HistoryHeader } from '../components/HistoryHeader'
+import { LabSigns } from '../components/LabSigns'
 import { LabStatusBadge } from '../components/LabStatusBadge'
 import { LabTrend } from '../components/LabTrend'
 import { formatNumber, t } from '../i18n'
@@ -21,7 +22,7 @@ import { useLabs } from '../labs/store'
 import { formatDay, rangeText, seriesName } from '../labs/text'
 import { usePageTitle } from './usePageTitle'
 
-/** The saved laboratory reports and how every test changed between them (FR-14). */
+/** The saved laboratory reports and how every test changed between them (FR-14, FR-20). */
 export function LabHistoryPage() {
   const api = useApi()
   const navigate = useNavigate()
@@ -101,6 +102,7 @@ export function LabHistoryPage() {
         </div>
       ) : (
         <>
+          <LabSigns reports={reports} />
           <Changes reports={reports} />
           <section className="card section" aria-labelledby="lab-reports-title">
             <h2 id="lab-reports-title">{t('labs.reports_title')}</h2>

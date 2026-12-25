@@ -77,6 +77,7 @@ export const serverKk: ServerWords = {
     'ng/mL': 'нг/мл',
     'µg/L': 'мкг/л',
     'µg/dL': 'мкг/дл',
+    'mL/min/1.73 m²': 'мл/мин/1,73 м²',
     'U/L': 'бірл/л',
     'mIU/L': 'мХБ/л',
     'mm/h': 'мм/сағ',

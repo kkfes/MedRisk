@@ -158,7 +158,43 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. Unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
 
-The page starts with an overall verdict and a ring with the number of normal values. Every value
+### Signs of a chronic disease
+
+With two or more saved reports `/history/labs` starts with "What the comparison of your results shows"
+(FR-20, `src/labs/signs.ts`, `src/components/LabSigns.tsx`, texts in `src/i18n/signs*.ts`). It looks for
+changes that one report cannot show, names the values they rest on, says what they may mean and which
+doctor to see, and links the source. It is a reason to see a doctor and never a diagnosis.
+
+| Sign | Rule | Source |
+|---|---|---|
+| Kidneys filter slowly | eGFR below 60 in every report of the last 3 months or longer | KDIGO 2024; protocol No. 195 (2023) of the Ministry of Health of Kazakhstan |
+| Kidneys filter slower than before | eGFR fell by more than 20 % since the report before and is now below 90 | KDIGO 2024, practice point 2.1.3 |
+| Check the kidneys again | eGFR below 60, but not yet for 3 months | KDIGO 2024, practice point 1.1.3.2 |
+| Diabetes range | two or more results: HbA1c from 6.5 %, glucose from 7.0 mmol/L | ADA 2026; protocol No. 158 (2022) of the Ministry of Health of Kazakhstan |
+| Prediabetes range | two or more results: HbA1c from 5.7 %, glucose from 5.6 mmol/L | ADA 2026 |
+| Very high LDL cholesterol | two or more results from 4.9 mmol/L | AHA/ACC 2018; NICE CG71 (two measurements) |
+| TSH high | above the range for 3 months or longer | NICE NG145 |
+| TSH very low | below 0.1 mIU/L for 3 months or longer | NICE NG145 |
+| Liver enzymes | ALT or AST above the range in two or more reports | British Society of Gastroenterology 2018 |
+| Low haemoglobin | below the range in two or more reports | British Society of Gastroenterology 2021 |
+
+What is our choice and not the wording of a guideline:
+
+- Only the newest results without a break count. A value that is normal again ends the sign.
+- Two results are asked for also where the guideline acts on one (liver, haemoglobin, LDL, prediabetes),
+  because the page of a single report already explains one value.
+- "Below 90" in the second rule: a fall within the normal range is not shown.
+- The Kazakh protocol for diabetes starts raised fasting glucose at 6.1 mmol/L, ADA at 5.6. The site
+  uses 5.6 here as in the rest of its texts.
+- The eGFR that the laboratory printed wins. Without it the site calculates it from creatinine, sex and
+  the date of birth of the account (CKD-EPI 2021). A printed and a calculated rate are not compared for
+  the fall of 20 %, because the formulas can differ.
+- Reports with two different sexes are not compared. Two reports of one day count once.
+
+The rules are for adults who are not pregnant. No physician has reviewed the rules and texts yet, and
+they were tried on made-up reports only. Everything is calculated in the browser.
+
+The page of one report starts with an overall verdict and a ring with the number of normal values. Every value
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
 Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
