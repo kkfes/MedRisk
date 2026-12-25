@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, FlaskConical, WandSparkles } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
@@ -52,8 +52,9 @@ export function QuestionnairePage() {
   const Icon = QUESTION_ICONS[question.id]
 
   // A new question or a message about the answer moves the focus to the field;
-  // a group of answers has none, so its title gets the focus.
-  useEffect(() => {
+  // a group of answers has none, so its title gets the focus. A layout effect moves it
+  // together with the question; after `useEffect` the focus could be lost for a moment.
+  useLayoutEffect(() => {
     if (focusRequest) {
       formRef.current?.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
     }

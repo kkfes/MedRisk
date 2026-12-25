@@ -37,6 +37,25 @@ describe('the questionnaire', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Question 13 of 13')
   })
 
+  it('moves the focus together with the question, not a moment later', async () => {
+    const { user } = renderQuestionnaire()
+    await typeAnswer(user, 'age', '52')
+    await next(user)
+    // The next question opens by a timer, so React can delay everything that is not a layout effect.
+    const focused = new Promise<Element | null>((resolve) => {
+      new MutationObserver((_changes, observer) => {
+        if (screen.queryByLabelText(t('question.height.title'))) {
+          observer.disconnect()
+          resolve(document.activeElement)
+        }
+      }).observe(document.body, { childList: true, subtree: true })
+    })
+
+    await user.click(screen.getByLabelText('Female'))
+
+    expect(await focused).toBe(screen.getByLabelText(t('question.height.title')))
+  })
+
   it('keeps the answers when the user goes back', async () => {
     const { user } = renderQuestionnaire()
 
