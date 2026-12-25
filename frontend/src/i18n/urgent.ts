@@ -2,7 +2,7 @@
  * What to say about a value that should not wait (FR-27), for each test and side of the range.
  *
  * `why`: what makes the value dangerous, `do`: what to do today, `call`: the signs that need an
- * ambulance. The limits are in `labs/tests.ts`, the sources in `URGENT_SOURCES` of `sources.ts`.
+ * ambulance. The limits are in `labs/tests.ts` and `labs/reference.ts`, the sources in `URGENT_SOURCES` of `sources.ts`.
  * No text names a diagnosis as certain or tells anyone to start, stop or change a medicine that
  * a doctor prescribed.
  */
@@ -160,4 +160,69 @@ export const urgent = {
   'urgent.potassium.high.call':
     'With an uneven heartbeat, fainting, chest pain, strong muscle weakness or if you cannot move an arm ' +
     'or a leg.',
+
+  'urgent.sodium.low.why':
+    'Sodium this low lets water move into the cells, and the brain suffers first: confusion, ' +
+    'seizures and loss of consciousness are possible. Water tablets, some medicines for ' +
+    'depression or epilepsy, vomiting, diarrhoea, drinking far too much water and diseases of the ' +
+    'heart, liver or hormones can cause it.',
+  'urgent.sodium.low.do':
+    'Contact a doctor today, even if you feel well: the test has to be repeated and the cause ' +
+    'found. Do not try to correct it yourself with salt or a lot of water: sodium must rise ' +
+    'slowly and under control. Take a list of your medicines with you. If you take water tablets ' +
+    'or medicines for depression or epilepsy, ask today whether to go on taking them.',
+  'urgent.sodium.low.call':
+    'With confusion, unusual sleepiness, a seizure, repeated vomiting or fainting.',
+
+  'urgent.sodium.high.why':
+    'Sodium this high most often means that the body has lost a lot of water: from vomiting, ' +
+    'diarrhoea, strong sweating, water tablets or drinking too little. It can harm the brain.',
+  'urgent.sodium.high.do':
+    'Contact a doctor today. Sodium has to come down slowly and under control, often with a drip, ' +
+    'so do not try to bring it down quickly by drinking a lot at once. Say if you have had ' +
+    'vomiting or diarrhoea, if you pass a lot of urine, and which medicines you take.',
+  'urgent.sodium.high.call':
+    'With confusion, unusual sleepiness, muscle twitching or a seizure, or if the person cannot ' +
+    'drink.',
+
+  'urgent.calcium.low.why':
+    'Calcium this low can cause cramps and seizures and disturb the heart rhythm. Too little ' +
+    'vitamin D or magnesium, kidney disease, an operation on the thyroid gland and some medicines ' +
+    'can be behind it. With low albumin the value can look lower than it is, but this has to be ' +
+    'checked at once.',
+  'urgent.calcium.low.do':
+    'Contact a doctor today and ask to repeat calcium with a correction for albumin, to check ' +
+    'magnesium, the kidneys and parathyroid hormone, and to record an ECG. Say if you had an ' +
+    'operation on the thyroid gland or take medicines for osteoporosis. Do not rely on calcium ' +
+    'tablets alone.',
+  'urgent.calcium.low.call':
+    'With a seizure, painful cramps of the hands or feet that do not pass, trouble breathing, an ' +
+    'uneven heartbeat or fainting.',
+
+  'urgent.calcium.high.why':
+    'Calcium this high can lead to loss of water, confusion and a disturbed heart rhythm. Most ' +
+    'often the parathyroid glands or a tumour are behind it, less often medicines or too much ' +
+    'vitamin D.',
+  'urgent.calcium.high.do':
+    'Contact a doctor today, even if you feel well: the cause has to be found quickly, and ' +
+    'calcium often has to be lowered in hospital. Ask to repeat it with a correction for albumin ' +
+    'and to check parathyroid hormone and the kidneys. Do not take calcium, vitamin D or vitamin ' +
+    'A on your own. If a doctor prescribed them, or if you take water tablets or lithium, ask ' +
+    'today whether to go on taking them.',
+  'urgent.calcium.high.call':
+    'With confusion, unusual sleepiness, an uneven heartbeat, fainting, or vomiting that does not ' +
+    'let you drink.',
+
+  'urgent.neutrophils.low.why':
+    'Neutrophils are the cells that stop bacteria. With so few of them the body has almost no ' +
+    'protection, and an infection can become dangerous within hours. A virus, some medicines, ' +
+    'diseases of the immune system and of the bone marrow can cause it.',
+  'urgent.neutrophils.low.do':
+    'Contact a doctor today, even if you feel well, and ask how soon to repeat the blood count. ' +
+    'Name all your medicines, above all those for the thyroid gland, epilepsy, mental illness, ' +
+    'joints or cancer, and ask today whether to go on taking them. Measure your temperature, wash ' +
+    'your hands often and stay away from people who are ill.',
+  'urgent.neutrophils.low.call':
+    'With a temperature of 38 °C or higher, chills, fast breathing or confusion. Do not wait ' +
+    'until morning and say at once that you have very few neutrophils.',
 } as const

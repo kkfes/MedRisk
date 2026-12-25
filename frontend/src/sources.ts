@@ -684,6 +684,46 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://www.ncbi.nlm.nih.gov/books/NBK430912/',
   },
+  nbt_low_sodium: {
+    label: 'source.nbt_low_sodium',
+    language: 'en',
+    url: 'https://www.nbt.nhs.uk/sites/default/files/Hyponatraemia%20in%20Primary%20Care.pdf',
+  },
+  patient_low_sodium: {
+    label: 'source.patient_low_sodium',
+    language: 'en',
+    url: 'https://patient.info/doctor/hyponatraemia',
+  },
+  msd_high_sodium: {
+    label: 'source.msd_high_sodium',
+    language: 'en',
+    url: 'https://www.msdmanuals.com/home/hormonal-and-metabolic-disorders/electrolyte-balance/hypernatremia-high-level-of-sodium-in-the-blood',
+  },
+  uhnm_low_calcium: {
+    label: 'source.uhnm_low_calcium',
+    language: 'en',
+    url: 'https://www.uhnm.nhs.uk/media/koofxpjm/primary-care-hypocalcaemia-guidance-v1-1.pdf',
+  },
+  patient_low_calcium: {
+    label: 'source.patient_low_calcium',
+    language: 'en',
+    url: 'https://patient.info/doctor/hypocalcaemia',
+  },
+  nbt_high_calcium: {
+    label: 'source.nbt_high_calcium',
+    language: 'en',
+    url: 'https://www.nbt.nhs.uk/sites/default/files/document/Hypercalcaemia%20in%20primary%20care.pdf',
+  },
+  norwich_neutropenia: {
+    label: 'source.norwich_neutropenia',
+    language: 'en',
+    url: 'https://www.nnuh.nhs.uk/publication/download/neutropenia-in-adult-patients-guidance-sheet-h-a011-v9',
+  },
+  healthdirect_neutropenia: {
+    label: 'source.healthdirect_neutropenia',
+    language: 'en',
+    url: 'https://www.healthdirect.gov.au/neutropenia',
+  },
 } satisfies Record<string, Source>
 
 export type SourceId = keyof typeof SOURCE_LIST
@@ -786,6 +826,11 @@ export const URGENT_SOURCES: Record<UrgentId, SourceId[]> = {
   'urea.high': ['rcpath', 'urea_creatinine', 'nhs_kidney_injury', 'ni_kidney_injury'],
   'potassium.low': ['rcpath', 'aafp_potassium', 'msd_low_potassium'],
   'potassium.high': ['rcpath', 'msd_high_potassium', 'aafp_potassium', 'bristol_potassium'],
+  'sodium.low': ['rcpath', 'nbt_low_sodium', 'patient_low_sodium'],
+  'sodium.high': ['rcpath', 'msd_high_sodium'],
+  'calcium.low': ['uhnm_low_calcium', 'patient_low_calcium'],
+  'calcium.high': ['rcpath', 'nbt_high_calcium'],
+  'neutrophils.low': ['rcpath', 'norwich_neutropenia', 'healthdirect_neutropenia', 'nhs_sepsis'],
 }
 
 /**

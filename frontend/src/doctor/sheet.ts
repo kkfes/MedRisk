@@ -2,7 +2,7 @@ import type { AssessmentResult, AssessmentSummary, LabConditions, LabReport } fr
 import { formatNumber, formatYears, t, type TranslationKey } from '../i18n'
 import { unitText } from '../i18n/serverText'
 import { buildSeries, compareLast, type LabChange, type LabPoint, type LabSeries } from '../labs/history'
-import { interpret } from '../labs/interpret'
+import { interpret, otherUrgentId } from '../labs/interpret'
 import { UNKNOWN_PERSON, type Person } from '../labs/person'
 import { trimesterOf } from '../labs/pregnancy'
 import { findSigns, type LabSign } from '../labs/signs'
@@ -97,7 +97,10 @@ function labRow(series: LabSeries, conditions: LabConditions | null): LabRow {
   const outside = last.status === 'low' || last.status === 'high'
   const { urgent, diabetesRange } = series.testId
     ? interpret({ testId: series.testId, ...last.printed }, '', null, conditions?.fasting, conditions?.pregnancy)
-    : { urgent: false, diabetesRange: false }
+    : {
+        urgent: otherUrgentId({ ...last.printed, name: series.name, sample: series.sample, printedRange: last.range ?? undefined }) !== null,
+        diabetesRange: false,
+      }
   const variation = variationKind(series)
   return {
     key: series.key,

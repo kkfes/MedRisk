@@ -111,4 +111,12 @@ export const sourcesRu: Record<keyof typeof sources, string> = {
   'source.msd_metabolic': 'Справочник MSD: признаки метаболического синдрома',
   'source.esr_crp': 'Australian Prescriber: СОЭ и СРБ, 2015',
   'source.statpearls_calcium': 'StatPearls: низкий кальций',
+  'source.nbt_low_sodium': 'North Bristol NHS Trust, Великобритания: низкий натрий',
+  'source.patient_low_sodium': 'Patient.info, Великобритания: низкий натрий',
+  'source.msd_high_sodium': 'Справочник MSD: высокий натрий',
+  'source.uhnm_low_calcium': 'University Hospitals of North Midlands, Великобритания: низкий кальций',
+  'source.patient_low_calcium': 'Patient.info, Великобритания: низкий кальций',
+  'source.nbt_high_calcium': 'North Bristol NHS Trust, Великобритания: высокий кальций',
+  'source.norwich_neutropenia': 'Norfolk and Norwich NHS, Великобритания: низкие нейтрофилы',
+  'source.healthdirect_neutropenia': 'Healthdirect, Австралия: низкие нейтрофилы',
 }

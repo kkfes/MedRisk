@@ -48,6 +48,9 @@ export type LabTestId =
 export type UrgentId =
   | `${'glucose' | 'hemoglobin' | 'platelets' | 'potassium'}.${'low' | 'high'}`
   | `${'crp' | 'alt' | 'ast' | 'creatinine' | 'urea'}.high`
+  // These tests are in `reference.ts`.
+  | `${'sodium' | 'calcium'}.${'low' | 'high'}`
+  | 'neutrophils.low'
 
 /** A limit is inclusive; `null` means that the side has no limit. */
 export interface Range {

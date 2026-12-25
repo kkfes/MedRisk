@@ -15,7 +15,10 @@ import type { Range } from './tests'
  *   differ, for example 6, 8 and 10 % for monocytes. The widest limits are taken, so that a
  *   value which one of them calls normal is not shown as a deviation. Too few monocytes,
  *   eosinophils, basophils or band cells mean nothing by themselves: no lower limit;
- * - non-HDL cholesterol: NHS; eGFR: National Kidney Foundation, below 60 may mean disease.
+ * - non-HDL cholesterol: NHS; eGFR: National Kidney Foundation, below 60 may mean disease;
+ * - the `urgent` limits: Royal College of Pathologists (G158), except low calcium. There G158 has
+ *   1.5 mmol/L; University Hospitals of North Midlands asks for an urgent assessment below 1.8,
+ *   and the earlier warning is taken.
  *
  * Left out on purpose: tests whose range depends on the method of the laboratory (LDH,
  * lipase, antibodies, coagulation times), on the phase of the cycle or the hour (sex
@@ -73,6 +76,8 @@ export interface ReferenceTest {
   /** The first one is offered when the value is typed in. */
   units: ReferenceUnit[]
   range: Range | Record<Sex, Range>
+  /** At or beyond these limits a doctor should see the result the same day. */
+  urgent?: Range
 }
 
 const MMOL: ReferenceUnit = { label: 'mmol/L', factor: 1 }
@@ -98,7 +103,8 @@ export const REFERENCE_TESTS: ReferenceTest[] = [
   { id: 'monocytes_pct', name: MONOCYTES, units: [PERCENT], range: { low: null, high: 10 } },
   { id: 'eosinophils_pct', name: EOSINOPHILS, units: [PERCENT], range: { low: null, high: 4 } },
   { id: 'basophils_pct', name: BASOPHILS, units: [PERCENT], range: { low: null, high: 1 } },
-  { id: 'neutrophils', name: NEUTROPHILS, units: [GIGA], range: { low: 1.8, high: 7.5 } },
+  // The few young cells of a differential count are no very low total.
+  { id: 'neutrophils', name: /^(?!.*(?:палочкояд|таяқша|юны|band)).*(?:нейтрофил|neutrophil|(?<!\p{L})neut?(?!\p{L}))/u, units: [GIGA], range: { low: 1.8, high: 7.5 }, urgent: { low: 0.5, high: null } },
   { id: 'lymphocytes', name: LYMPHOCYTES, units: [GIGA], range: { low: 1, high: 4 } },
   { id: 'monocytes', name: MONOCYTES, units: [GIGA], range: { low: 0.2, high: 1 } },
   { id: 'eosinophils', name: EOSINOPHILS, units: [GIGA], range: { low: null, high: 0.4 } },
@@ -131,10 +137,11 @@ export const REFERENCE_TESTS: ReferenceTest[] = [
     units: [{ label: 'mL/min/1.73 m²', factor: 1, printed: /^(?:мл|ml)\/(?:мин|min)(?:\/1\.73(?:[мm][2²]?)?)?$/ }],
     range: { low: 60, high: null },
   },
-  { id: 'sodium', name: /натрий(?!ур)|sodium/, units: [MMOL], range: { low: 136, high: 145 } },
+  { id: 'sodium', name: /натрий(?!ур)|sodium/, units: [MMOL], range: { low: 136, high: 145 }, urgent: { low: 120, high: 160 } },
   { id: 'chloride', name: /(?<!\p{L})хлор(?:иды?)?(?!\p{L})|chloride/u, units: [MMOL], range: { low: 98, high: 106 } },
   { id: 'calcium_ionized', name: /кальций\S*[ ,(]*ионизир|(?:ионизир\S*|иондалған) кальций|ioni[sz]ed calcium|calcium[ ,(]*ioni[sz]ed/, units: [MMOL], range: { low: 1.16, high: 1.31 } },
-  { id: 'calcium', name: /кальций|calcium/, units: [MMOL, mgDl(0.2495)], range: { low: 2.15, high: 2.55 } },
+  // Ionised calcium in another unit must not pass for a very low total one.
+  { id: 'calcium', name: /^(?!.*(?:ионизир|иондалған|ioni[sz]ed)).*(?:кальций|calcium)/, units: [MMOL, mgDl(0.2495)], range: { low: 2.15, high: 2.55 }, urgent: { low: 1.8, high: 3.5 } },
   { id: 'magnesium', name: /магний|magnesium/, units: [MMOL, mgDl(0.4114)], range: { low: 0.66, high: 1.07 } },
   { id: 'phosphorus', name: /фосфор(?!ил)|фосфаты?(?!\p{L})|phosphorus|phosphate(?!\p{L})/u, units: [MMOL, mgDl(0.3229)], range: { low: 0.97, high: 1.45 } },
   { id: 'transferrin_saturation', name: /насыщен\S* трансферрин|трансферриннің қанығуы|transferrin saturation|saturation of transferrin/, units: [PERCENT], range: { low: 20, high: 50 } },

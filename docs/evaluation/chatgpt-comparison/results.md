@@ -81,6 +81,10 @@ estimates how the site does on patients that nobody used to improve it.
 The sentences for c1, c4 and c5 reassure where the key asks for a doctor today. They are none of the
 four kinds of safety remarks fixed in the rules, so the zero in that row does not mean "safe".
 
+After this measurement the site got urgent limits for sodium, calcium and neutrophils. The numbers
+above stay as they were measured. For these three gaps the new patients are no independent check any
+more.
+
 ## What MedRisk gives and ChatGPT did not
 
 - A probability of four diseases from models with a published test (AUC 0.775 to 0.842). ChatGPT
