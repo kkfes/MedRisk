@@ -17,7 +17,8 @@ export const install = {
   'remind.title': 'Reminder',
   'remind.intro':
     'A notification asks you to repeat the assessment, so that you see what has changed. It does ' +
-    'not show your results. The time is counted again after every new assessment.',
+    'not show your results. The time is counted again after every new assessment. If a laboratory ' +
+    'is connected in your account, a notification also tells you that a new test result is ready.',
   'remind.interval': 'How often to remind you',
   'remind.months_1': 'Every month',
   'remind.months_3': 'Every 3 months',

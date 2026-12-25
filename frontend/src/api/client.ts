@@ -10,6 +10,7 @@ import type {
   AssessmentSummary,
   AuthSession,
   Credentials,
+  LabConnection,
   LabReport,
   LabReportInput,
   LetterLanguage,
@@ -140,6 +141,22 @@ export class HttpMedRiskApi implements MedRiskApi {
 
   async deleteLabReport(id: string): Promise<void> {
     await this.request<null>('DELETE', `/api/v1/lab-reports/${encodeURIComponent(id)}`)
+  }
+
+  async markLabReportOpened(id: string): Promise<void> {
+    await this.request<null>('POST', `/api/v1/lab-reports/${encodeURIComponent(id)}/opened`)
+  }
+
+  async getLabConnection(): Promise<LabConnection> {
+    return this.request<LabConnection>('GET', '/api/v1/lab-connection')
+  }
+
+  async connectLab(): Promise<LabConnection> {
+    return this.request<LabConnection>('POST', '/api/v1/lab-connection', { consent: true })
+  }
+
+  async disconnectLab(): Promise<void> {
+    await this.request<null>('DELETE', '/api/v1/lab-connection')
   }
 
   async getPushKey(): Promise<string> {

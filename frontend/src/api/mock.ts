@@ -12,6 +12,7 @@ import type {
   AuthSession,
   Credentials,
   FactorContribution,
+  LabConnection,
   LabReport,
   LabReportInput,
   ModelInfo,
@@ -314,6 +315,19 @@ export class MockMedRiskApi implements MedRiskApi {
     account.labReports = account.labReports?.filter((report) => report.id !== id)
     this.save()
   }
+
+  async markLabReportOpened(): Promise<void> {}
+
+  /** A laboratory can reach only a server, so the demo mode does not offer the connection. */
+  async getLabConnection(): Promise<LabConnection> {
+    return { available: false, code: null, consented_at: null, new_reports: [] }
+  }
+
+  async connectLab(): Promise<LabConnection> {
+    throw new ApiError(t('error.unavailable'), 503)
+  }
+
+  async disconnectLab(): Promise<void> {}
 
   private refuseCopy(account: DemoAccount, report: LabReportInput, exceptId?: string): void {
     const content = ({ taken_on, entries, others }: LabReportInput) =>

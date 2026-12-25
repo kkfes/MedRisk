@@ -75,7 +75,8 @@ export function toLabState(report: LabReport): LabState {
       printedRange: printed_range ?? undefined,
     })),
   }
-  return { ...state, saved: { id: report.id, content: JSON.stringify(toReportInput(state, '')) } }
+  const content = JSON.stringify(toReportInput(state, ''))
+  return { ...state, saved: { id: report.id, content, receivedFrom: report.received_from } }
 }
 
 /** One value of a test over time, in the unit of the newest report. */

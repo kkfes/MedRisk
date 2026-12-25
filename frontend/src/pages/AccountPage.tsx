@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Comparison } from '../account/Comparison'
 import { LabCharts } from '../account/LabCharts'
+import { LabConnectionCard } from '../account/LabConnectionCard'
 import { LatestResult } from '../account/LatestResult'
 import { MeasureCharts } from '../account/MeasureCharts'
 import { PrefillCard } from '../account/PrefillCard'
@@ -103,6 +104,8 @@ export function AccountPage() {
       )}
 
       <LabCharts />
+
+      <LabConnectionCard />
 
       <ScreeningsTeaser />
 

@@ -6,6 +6,7 @@ import { doctorSheetRu } from './doctorSheet.ru'
 import type { TranslationKey } from './en'
 import { installRu } from './install.ru'
 import { labsRu } from './labs.ru'
+import { laboratoryRu } from './laboratory.ru'
 import { linksRu } from './links.ru'
 import { signsRu } from './signs.ru'
 import { urgentRu } from './urgent.ru'
@@ -23,6 +24,7 @@ export const ru: Record<TranslationKey, string> = {
   ...conditionsRu,
   ...knownRu,
   ...installRu,
+  ...laboratoryRu,
   ...linksRu,
   ...signsRu,
   ...whatIfRu,
