@@ -19,6 +19,7 @@ import { LabSave } from '../components/LabSave'
 import { LabStatusBadge } from '../components/LabStatusBadge'
 import { RangeBar } from '../components/RangeBar'
 import { Ring } from '../components/Ring'
+import { Sources } from '../components/Sources'
 import { formatNumber, t, type TranslationKey } from '../i18n'
 import { en } from '../i18n/en'
 import { unitText } from '../i18n/serverText'
@@ -38,11 +39,12 @@ import { EMPTY_LABS, useLabs } from '../labs/store'
 import { LAB_TESTS, labTest, type LabTestId, type Range } from '../labs/tests'
 import { otherName, rangeText } from '../labs/text'
 import { useDraft } from '../questionnaire/draft'
+import { DIABETES_RANGE_SOURCES, LAB_SOURCES, urgentSources } from '../sources'
 import { usePageTitle } from './usePageTitle'
 
 type Row = LabEntry & Interpretation
 
-const SOURCES: Array<[TranslationKey, string]> = [
+const RANGE_SOURCES: Array<[TranslationKey, string]> = [
   ['labs.source_abim', 'https://www.abim.org/Media/bfijryql/laboratory-reference-ranges.pdf'],
   ['labs.source_who', 'https://www.who.int/publications-detail-redirect/9789240088542'],
   ['labs.source_nhs', 'https://www.nhs.uk/conditions/high-cholesterol/cholesterol-levels/'],
@@ -397,7 +399,7 @@ export function LabsPage() {
         <h2 id="labs-sources-title">{t('labs.sources_title')}</h2>
         <p>{t('labs.sources_text')}</p>
         <ul>
-          {SOURCES.map(([key, url]) => (
+          {RANGE_SOURCES.map(([key, url]) => (
             <li key={key}>
               <a href={url} target="_blank" rel="noreferrer">
                 {t(key)}
@@ -558,6 +560,13 @@ function Finding({ row }: { row: Row }) {
           <p>{row.urgent ? t('labs.urgent_advice') : finding(row.testId, side, '_advice')}</p>
         </div>
       </div>
+      <Sources
+        ids={[
+          ...(row.urgent ? urgentSources(row.testId) : []),
+          ...(row.diabetesRange ? DIABETES_RANGE_SOURCES : []),
+          ...(LAB_SOURCES[row.testId][side] ?? []),
+        ]}
+      />
     </article>
   )
 }

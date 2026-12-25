@@ -157,6 +157,7 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/takenOn.ts` | Finds the date of the sample. A date that can be read in two ways, or two different dates, leave the field empty. |
 | `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. Unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
+| `src/sources.ts` | The sources under every explanation and recommendation (FR-21), Kazakhstan protocols first. Their names are in `src/i18n/sources*.ts`. After a change of a text, check that its sources still support it. |
 
 The page starts with an overall verdict and a ring with the number of normal values. Every value
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
@@ -206,7 +207,7 @@ half of the values, mostly because of table lines and coloured cells.
   a colour alone) and its magnitude as a share of the largest contribution,
   sorted by the size of the contribution (FR-04);
 - the **recommendations** (FR-16, `src/components/Recommendations.tsx`): what should not wait, what
-  to change, which tests to ask about, which doctor to see, and the sources. The service chooses
+  to change, which tests to ask about, which doctor to see, each with its sources. The service chooses
   them (`src/app/services/recommendations.py`), the texts are in `src/i18n/advice.ts` and
   `advice.ru.ts`. The demo mode shows a fixed list;
 - the block **“What this tool cannot tell you”** — it does not diagnose and does not prescribe

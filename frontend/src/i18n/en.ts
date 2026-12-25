@@ -1,6 +1,7 @@
 import { advice } from './advice'
 import { install } from './install'
 import { labs } from './labs'
+import { sources } from './sources'
 import { whatIf } from './whatIf'
 
 /**
@@ -15,6 +16,7 @@ export const en = {
   ...advice,
   ...install,
   ...whatIf,
+  ...sources,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',

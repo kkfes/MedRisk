@@ -14,7 +14,6 @@ export const adviceKk: Record<keyof typeof advice, string> = {
   'advice.emergency':
     'Кеуде ауырса, ентіксеңіз, дененің бір жағы кенет әлсіресе немесе ұйыса, сөйлеу не көру ' +
     'бұзылса, бірден жедел жәрдем шақырыңыз, Қазақстанда нөмірі 103.',
-  'advice.sources': 'Бұл ұсыныстар қайдан алынған',
 
   'advice.pressure_urgent.title': 'Жоғарғы қан қысымыңыз 180 немесе одан көп',
   'advice.pressure_urgent.text':
@@ -37,8 +36,8 @@ export const adviceKk: Record<keyof typeof advice, string> = {
   'advice.move_more.title': 'Көбірек қозғалыңыз',
   'advice.move_more.text':
     'Мақсат: аптасына 150–300 минут жылдам жүру, велосипед тебу немесе жүзу, мысалы бес күн 30 ' +
-    'минуттан, және аптасына екі күн бұлшықетке арналған жаттығулар. Аздан бастап, біртіндеп ' +
-    'көбейтіңіз.',
+    'минуттан, және аптасына екі күн бұлшықетке арналған жаттығулар. Аздап қозғалудың өзі ' +
+    'мүлдем қозғалмағаннан жақсы.',
   'advice.lose_weight.title': 'Салмағыңызды аздап азайтыңыз',
   'advice.lose_weight.text':
     'Дене салмағыңыздың индексі {bmi}, сау аралық 18,5 – 25. Салмақты 5 %-ға азайтудың өзі, ' +
@@ -122,17 +121,4 @@ export const adviceKk: Record<keyof typeof advice, string> = {
   'advice.specialist_t2d': 'эндокринолог (қандағы қант)',
   'advice.specialist_ckd': 'нефролог (бүйрек)',
   'advice.specialist_fld': 'гастроэнтеролог (бауыр)',
-
-  'advice.source_who_activity': 'Дене белсенділігі: Дүниежүзілік денсаулық сақтау ұйымы',
-  'advice.source_who_diet':
-    'Тамақтану, тұз, алкоголь, дене салмағының индексі: Дүниежүзілік денсаулық сақтау ұйымы',
-  'advice.source_who_tobacco': 'Темекі шегу: Дүниежүзілік денсаулық сақтау ұйымы',
-  'advice.source_cdc_weight': 'Салмақ: CDC, АҚШ',
-  'advice.source_cdc_cholesterol': 'Холестеринді қаншалықты жиі тексеру керек: CDC, АҚШ',
-  'advice.source_esc': 'Қан қысымы: Еуропалық кардиологтар қоғамы, 2024',
-  'advice.source_aha': 'Өте жоғары қан қысымы: Америкалық кардиологиялық қауымдастық',
-  'advice.source_nhs': 'Төмен қан қысымы: NHS, Ұлыбритания',
-  'advice.source_ada': 'Қандағы қант: Америкалық диабет қауымдастығы, 2026',
-  'advice.source_kdigo': 'Бүйрек: KDIGO, 2024',
-  'advice.source_easl': 'Бауыр: EASL, EASD және EASO, 2024',
 }

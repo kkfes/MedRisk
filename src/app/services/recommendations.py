@@ -7,9 +7,10 @@ use of the estimates is to name the ones to discuss with a doctor and the tests 
 The rules live here only. The texts belong to whoever shows them: the site
 (`frontend/src/i18n/advice.ts`) and the letters. No text names a diagnosis or a medicine.
 
-Sources: WHO (activity, diet, tobacco, body mass index), CDC (weight, cholesterol), ESC 2024 and
-AHA (blood pressure), NHS (low blood pressure, cholesterol), ADA 2026 (glucose), KDIGO 2024
-(kidneys), EASL-EASD-EASO 2024 (liver), Royal College of Pathologists (urgent glucose values).
+The sources of every text are in `frontend/src/sources.ts`. The limits here follow WHO
+(activity, diet, tobacco, body mass index), CDC (weight, cholesterol), ESC 2024 and AHA (blood
+pressure), NHS (low blood pressure, cholesterol), ADA 2026 (glucose), KDIGO 2024 (kidneys),
+EASL-EASD-EASO 2024 (liver), Royal College of Pathologists (urgent glucose values).
 """
 
 from collections.abc import Iterable
