@@ -1,4 +1,7 @@
-"""NHANES 2011 to March 2020: the survey answers expressed in the terms of the questionnaire."""
+"""NHANES 2011 to March 2020: the survey answers expressed in the terms of the questionnaire.
+
+The cycle 2021-2023 is prepared in the same way, but only to check the finished models.
+"""
 
 from pathlib import Path
 
@@ -6,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 CYCLES = ("G", "H", "I", "P")  # 2011-2012, 2013-2014, 2015-2016, 2017-March 2020
+LATER_CYCLE = "L"  # August 2021-August 2023, never used for training or for a choice
 FILES = ("DEMO", "BMX", "TCHOL", "HDL", "GLU", "GHB", "MCQ", "DIQ", "BPQ", "SMQ", "PAQ",
          "BIOPRO", "ALB_CR")  # fmt: skip
 OUTCOMES = ("cvd", "t2d", "ckd", "fld")
@@ -18,6 +22,10 @@ ACTIVITIES = (
     ("PAQ650", "PAQ655", "PAD660", 2),  # vigorous recreation
     ("PAQ665", "PAQ670", "PAD675", 1),  # moderate recreation
 )
+# The later cycle asks about leisure only: times, unit of time, minutes, and the same weight.
+LATER_ACTIVITIES = (("PAD790Q", "PAD790U", "PAD800", 1), ("PAD810Q", "PAD810U", "PAD820", 2))
+TIMES_PER_WEEK = {b"D": 7, b"W": 1, b"M": 12 / 52, b"Y": 1 / 52}
+NOT_ASKED_LATER = ("MCQ300A", "MCQ300C")  # the family history
 SURVEY_YEARS = 9.2
 FATTY_LIVER_CAP = 285  # dB/m, ultrasound attenuation of the liver (Siddiqui et al., 2019)
 
@@ -33,15 +41,19 @@ def load_cycle(directory: Path, cycle: str) -> pd.DataFrame:
     for name in FILES[1:]:
         table = read(name)
         frame = frame.join(table[table.columns.difference(frame.columns)])
-    # Only the last cycle examined the liver by elastography.
-    if prepandemic:
+    later = cycle == LATER_CYCLE
+    if later:
+        frame["active"] = active_in_leisure(frame)
+        frame[list(NOT_ASKED_LATER)] = np.nan
+    # The liver is examined by elastography since 2017.
+    if prepandemic or later:
         liver = read("LUX")
         # 1 = a complete examination; the values of a partial one are not reliable.
         frame["liver_cap"] = liver["LUXCAPM"].where(liver["LUAXSTAT"] == 1)
     else:
         frame["liver_cap"] = np.nan
     # Since 2017 the pressure is measured by another device and stored under other names.
-    pressure, prefix = (read("BPXO"), "BPXOSY") if prepandemic else (read("BPX"), "BPXSY")
+    pressure, prefix = (read("BPXO"), "BPXOSY") if prepandemic or later else (read("BPX"), "BPXSY")
     frame["systolic_bp"] = pressure[[f"{prefix}{i}" for i in (1, 2, 3)]].mean(axis=1)
     weight, years = ("WTMECPRP", 3.2) if prepandemic else ("WTMEC2YR", 2)
     frame["survey_weight"] = frame[weight] * years / SURVEY_YEARS
@@ -71,6 +83,17 @@ def active_150_minutes(raw: pd.DataFrame) -> np.ndarray:
     return np.where(np.isnan(total), np.nan, (total >= 150).astype(float))
 
 
+def active_in_leisure(raw: pd.DataFrame) -> np.ndarray:
+    total = np.zeros(len(raw))
+    for times, unit, minutes, weight in LATER_ACTIVITIES:
+        # 7777 and 9999 mean refused and do not know.
+        known = (raw[times] < 7777) & (raw[minutes] < 7777)
+        weekly = raw[times] * raw[unit].map(TIMES_PER_WEEK) * raw[minutes]
+        # SAS files store a zero as a tiny number.
+        total += weight * np.where(raw[times] < 1e-9, 0.0, np.where(known, weekly, np.nan))
+    return np.where(np.isnan(total), np.nan, (total >= 150).astype(float))
+
+
 def filtration_rate(raw: pd.DataFrame) -> pd.Series:
     """eGFR in ml/min/1.73 m² from serum creatinine in mg/dL (CKD-EPI 2021, without race)."""
     female = raw["RIAGENDR"] == 2
@@ -95,7 +118,7 @@ def kidney_disease(raw: pd.DataFrame) -> np.ndarray:
 
 
 def prepare(raw: pd.DataFrame) -> pd.DataFrame:
-    """Examined adults from 20 years who are not pregnant, with every outcome."""
+    """Adults from 20 years who are not pregnant, with every outcome. See also `examined`."""
     raw = raw[(raw["RIDAGEYR"] >= 20) & (raw["RIDEXPRG"] != 1) & (raw["survey_weight"] > 0)]
     smoked = yes(raw["SMQ020"])
     now = raw["SMQ040"].map({1: 1.0, 2: 1.0, 3: 0.0})
@@ -116,7 +139,7 @@ def prepare(raw: pd.DataFrame) -> pd.DataFrame:
             "family_history": any_yes(raw[["MCQ300A", "MCQ300C"]]),
             # Borderline diabetes is not a diagnosis.
             "diagnosed_diabetes": raw["DIQ010"].map({1: 1.0, 2: 0.0, 3: 0.0}),
-            "active": active_150_minutes(raw),
+            "active": raw["active"] if "active" in raw else active_150_minutes(raw),
             "survey_weight": raw["survey_weight"],
             "cvd": any_yes(raw[CARDIOVASCULAR]),
             "t2d": np.where(
@@ -134,8 +157,18 @@ def prepare(raw: pd.DataFrame) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
-def load(directory: Path, outcome: str) -> pd.DataFrame:
-    frame = prepare(pd.concat([load_cycle(directory, cycle) for cycle in CYCLES]))
+def examined(frame: pd.DataFrame) -> pd.DataFrame:
+    """Without the people who were interviewed but never examined.
+
+    Their weight is zero, which the SAS files store as a tiny number, so `prepare` keeps them.
+    They are removed after the split: removing them before it would move people between the
+    training part and the test part, which stay frozen since version 0.2.0.
+    """
+    return frame[frame["survey_weight"] > 1e-9]
+
+
+def load(directory: Path, outcome: str, cycles: tuple[str, ...] = CYCLES) -> pd.DataFrame:
+    frame = prepare(pd.concat([load_cycle(directory, cycle) for cycle in cycles]))
     target = frame[outcome]
     frame = frame.drop(columns=list(OUTCOMES)).assign(target=target)
     frame = frame[target.notna()].reset_index(drop=True)

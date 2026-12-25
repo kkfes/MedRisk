@@ -1,4 +1,4 @@
-"""Logistic regression: the interpretable baseline of every dataset (DIP-15)."""
+"""Plain logistic regression: the baseline of every dataset (DIP-15), not served since 0.4.0."""
 
 import json
 import platform
@@ -39,7 +39,13 @@ def fit(train: pd.DataFrame, features: list[str]) -> Pipeline:
     return build_pipeline().fit(train[features], train["target"])
 
 
-def out_of_fold(train: pd.DataFrame, features: list[str], estimator=None) -> np.ndarray:
+def weights_for_fit(weight: pd.Series | None) -> dict | None:
+    return None if weight is None else {"sample_weight": weight.to_numpy()}
+
+
+def out_of_fold(
+    train: pd.DataFrame, features: list[str], estimator=None, weight: pd.Series | None = None
+) -> np.ndarray:
     """Training predictions made by models that have not seen the row."""
     return cross_val_predict(
         estimator or build_pipeline(),
@@ -47,41 +53,25 @@ def out_of_fold(train: pd.DataFrame, features: list[str], estimator=None) -> np.
         train["target"],
         cv=folds(),
         method="predict_proba",
+        params=weights_for_fit(weight),
     )[:, 1]
 
 
-def category_thresholds(train: pd.DataFrame, features: list[str], estimator=None) -> list[float]:
+def category_thresholds(
+    train: pd.DataFrame, features: list[str], estimator=None, weight: pd.Series | None = None
+) -> list[float]:
     """Quartiles of the study sample: the categories are relative, not clinical."""
-    return [
-        float(q) for q in np.quantile(out_of_fold(train, features, estimator), [0.25, 0.5, 0.75])
-    ]
+    probability = out_of_fold(train, features, estimator, weight)
+    return [float(q) for q in np.quantile(probability, [0.25, 0.5, 0.75])]
 
 
-def operating_threshold(train: pd.DataFrame, features: list[str], estimator=None) -> float:
+def operating_threshold(
+    train: pd.DataFrame, features: list[str], estimator=None, weight: pd.Series | None = None
+) -> float:
     """The Youden threshold, chosen on the training data only."""
-    probability = out_of_fold(train, features, estimator)
+    probability = out_of_fold(train, features, estimator, weight)
     false_positive, true_positive, thresholds = roc_curve(train["target"], probability)
     return float(thresholds[np.argmax(true_positive - false_positive)])
-
-
-def export_model(pipeline: Pipeline, train: pd.DataFrame, features: list[str]) -> dict:
-    """The numbers needed for a prediction, so that the server needs no scikit-learn."""
-    impute, scale, model = (pipeline.named_steps[name] for name in ("impute", "scale", "model"))
-    return {
-        "intercept": float(model.intercept_[0]),
-        "features": [
-            {
-                "name": name,
-                "median": float(impute.statistics_[i]),
-                "mean": float(scale.mean_[i]),
-                "scale": float(scale.scale_[i]),
-                "coefficient": float(model.coef_[0, i]),
-                "min": float(train[name].min()),
-                "max": float(train[name].max()),
-            }
-            for i, name in enumerate(features)
-        ],
-    }
 
 
 def subgroup_report(test: pd.DataFrame, probability: np.ndarray, subgroups: dict) -> dict:
@@ -111,10 +101,11 @@ def survey_weighted(test: pd.DataFrame, probability: np.ndarray) -> dict:
     }
 
 
-def run(name: str) -> tuple[dict, dict]:
+def run(name: str) -> dict:
     dataset = DATASETS[name]
     frame = dataset.load()
     train, test = split(frame)
+    used = pd.concat([train, test])
     prevalence = float(train["target"].mean())
     y_test = test["target"].to_numpy()
 
@@ -146,36 +137,20 @@ def run(name: str) -> tuple[dict, dict]:
             result["test_survey_weighted"] = survey_weighted(test, probability)
         experiments[experiment] = result
         if experiment == "main":
-            exported = export_model(pipeline, train, features)
             save_plots(y_test, probability, f"{name}: {dataset.title}", REPORT_DIR / f"{name}.png")
 
-    test_metrics = experiments["main"]["test"]
-    report = {
+    return {
         "dataset": dataset.title,
         "outcome": dataset.outcome,
         "served": dataset.served,
-        "n": len(frame),
+        "n": len(used),
         "n_train": len(train),
         "events_train": int(train["target"].sum()),
         "missing_share": {
-            feature: round(float(frame[feature].isna().mean()), 4) for feature in predictors
+            feature: round(float(used[feature].isna().mean()), 4) for feature in predictors
         },
         "experiments": experiments,
     }
-    bundle = {
-        "algorithm": "logistic_regression",
-        "dataset": dataset.title,
-        "outcome": dataset.outcome,
-        "horizon_years": None,
-        "category_thresholds": category_thresholds(train, main_features),
-        "metrics": headline(test_metrics),
-        **exported,
-    }
-    return report, bundle
-
-
-def headline(metrics: dict) -> dict:
-    return {key: metrics[key] for key in ("roc_auc", "roc_auc_ci95", "brier")}
 
 
 def write_json(path: Path, content: dict) -> None:
@@ -193,11 +168,10 @@ def environment() -> dict:
     }
 
 
-def run_all() -> dict[str, dict]:
-    """Write the reports of all datasets and return the exported models."""
+def run_all() -> None:
+    """Write the reports of all datasets."""
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    results = {name: run(name) for name in DATASETS}
-    reports = {name: report for name, (report, _) in results.items()}
+    reports = {name: run(name) for name in DATASETS}
     write_json(REPORT_DIR / "metrics.json", {"environment": environment(), "targets": reports})
     for name, report in reports.items():
         for experiment, result in report["experiments"].items():
@@ -207,4 +181,3 @@ def run_all() -> dict[str, dict]:
                 f"test AUC {test['roc_auc']:.3f} {test['roc_auc_ci95']} | "
                 f"Brier {test['brier']:.3f} (prevalence {test['brier_prevalence_reference']:.3f})"
             )
-    return {name: exported for name, (_, exported) in results.items()}

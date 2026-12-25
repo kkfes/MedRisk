@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from ml.evaluate.metrics import calibration_line, evaluate
-from ml.train.baseline import category_thresholds, export_model, fit
+from ml.train.baseline import category_thresholds, fit
 
 
 @pytest.fixture
@@ -16,22 +16,6 @@ def frame() -> pd.DataFrame:
     result = pd.DataFrame({"age": age, "bmi": bmi, "target": target})
     result.loc[:9, "bmi"] = np.nan
     return result
-
-
-def test_exported_numbers_reproduce_the_pipeline_prediction(frame):
-    features = ["age", "bmi"]
-    pipeline = fit(frame, features)
-    model = export_model(pipeline, frame, features)
-
-    z = model["intercept"]
-    row = frame.iloc[0]  # its BMI is missing, so the median must be used
-    for feature in model["features"]:
-        value = row[feature["name"]]
-        value = feature["median"] if pd.isna(value) else value
-        z += feature["coefficient"] * (value - feature["mean"]) / feature["scale"]
-
-    expected = pipeline.predict_proba(frame[features].iloc[[0]])[0, 1]
-    assert 1 / (1 + np.exp(-z)) == pytest.approx(expected)
 
 
 def test_category_thresholds_are_increasing_probabilities(frame):

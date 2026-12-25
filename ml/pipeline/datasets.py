@@ -48,6 +48,8 @@ def split(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     train, test = train_test_split(
         frame, test_size=TEST_SIZE, random_state=SEED, stratify=frame["target"]
     )
+    if "survey_weight" in frame:
+        return nhanes.examined(train), nhanes.examined(test)
     return train, test
 
 

@@ -1,14 +1,14 @@
 # Data-Quality Report (DIP-13)
 
-**Date:** 23 December 2026 · **Code:** `data/download.py`, `ml/pipeline/`
+**Date:** 25 December 2026 · **Code:** `data/download.py`, `ml/pipeline/`
 
 ## Datasets
 
 | | NHANES, used by the service | Cleveland, benchmark | Pima, benchmark |
 |---|---|---|---|
-| Source | CDC, 57 files, cycles 2011 to March 2020 | UCI, `processed.cleveland.data` | pinned public copy |
-| Rows | 25,883 (heart), 23,756 (diabetes), 23,003 (kidney), 7,395 (liver) | 303 | 768 |
-| Positive label | 2,983 (11.5 %), 4,728 (19.9 %), 4,356 (18.9 %), 2,748 (37.2 %) | 139 (45.9 %) | 268 (34.9 %) |
+| Source | CDC, 57 files, cycles 2011 to March 2020; 15 files of 2021 to 2023 for the final check only | UCI, `processed.cleveland.data` | pinned public copy |
+| Rows | 24,538 (heart), 23,581 (diabetes), 23,003 (kidney), 7,395 (liver) | 303 | 768 |
+| Positive label | 2,791 (11.4 %), 4,553 (19.3 %), 4,356 (18.9 %), 2,748 (37.2 %) | 139 (45.9 %) | 268 (34.9 %) |
 | Population | adults of the USA, 20 years and older | patients referred for angiography | women of Pima heritage |
 
 Every file is pinned by its SHA-256 (`data/nhanes_checksums.json`, `data/download.py`).
@@ -18,8 +18,13 @@ answers. With them only age, sex, pressure, cholesterol and BMI could be used.
 
 ## Who is included from NHANES
 
-Examined participants aged 20 and older who were not pregnant: 26,001 people. A person whose outcome
+Examined participants aged 20 and older who were not pregnant: 24,646 people. A person whose outcome
 is unknown is left out of that model only.
+
+**Correction of 25 December 2026.** Up to version 0.3.0 another 1,355 people were included who were
+interviewed but never examined. Their survey weight is zero, but the SAS files store a zero as a tiny
+number, and the check "weight above 0" let them pass. All their measurements were missing. They were
+1,345 of the 25,883 people of the heart data and 175 of the 23,756 people of the diabetes data.
 
 | Outcome | Definition |
 |---|---|
@@ -36,10 +41,10 @@ the coming years. Type 1 and type 2 diabetes cannot be separated.
 | Answer | NHANES source | Missing (heart / diabetes) |
 |---|---|---|
 | Age, sex | interview; every age above 80 is stored as 80 | 0 % |
-| Height, weight | measured, as BMI | 6.7 % / 2.1 % |
-| Systolic pressure | mean of up to three measurements | 10.9 % / 6.3 % |
-| Total and HDL cholesterol | laboratory | 11.2 % / 3.0 % |
-| Fasting glucose | laboratory, only a morning subsample | 56.2 % / 52.2 % |
+| Height, weight | measured, as BMI | 1.5 % / 1.4 % |
+| Systolic pressure | mean of up to three measurements | 6.0 % / 5.6 % |
+| Total and HDL cholesterol | laboratory | 6.3 % / 2.2 % |
+| Fasting glucose | laboratory, only a morning subsample | 53.8 % / 51.8 % |
 | Smoking | 100 cigarettes in life, and smoking now | 0.1 % |
 | Activity of 150 minutes per week | work, transport and leisure; vigorous minutes count twice (WHO) | 0.6 % |
 | Diagnosed hypertension | interview | 0.1 % |
@@ -69,6 +74,7 @@ at least one model.
 
 - Diagnoses and habits are self-reported. The pressure device changed in 2017.
 - NHANES describes the USA, not Kazakhstan.
-- The training does not use the survey weights; the evaluation reports weighted results as well.
+- The served models are trained with the survey weights since version 0.4.0; the plain logistic
+  regression and LightGBM, reported for comparison, are not.
 - In the Pima file impossible zeros encode missing values: insulin 374, skin thickness 227, pressure
   35, BMI 11, glucose 5. In Cleveland `ca` has 4 and `thal` 2 missing values.

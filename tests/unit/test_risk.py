@@ -105,7 +105,7 @@ def test_warns_that_the_kidney_model_is_weak_for_young_people(bundle):
 
 def test_unknown_bundle_schema_is_rejected(tmp_path):
     path = tmp_path / "model.json"
-    path.write_text('{"schema_version": 2}')
+    path.write_text('{"schema_version": 1}')
 
     with pytest.raises(BundleError):
         load_bundle(path)
@@ -123,6 +123,33 @@ def test_smoking_is_one_factor_and_raises_the_risk(bundle):
 
     assert smoking("yes").direction == smoking("former").direction == "increases"
     assert smoking("no").direction == "decreases"
+
+
+def test_factor_text_never_contradicts_the_direction(bundle):
+    compared = 0
+    for age in range(20, 81):
+        for factor in run(bundle, age=age).factors:
+            if factor.name == "Age" and factor.detail.startswith("Your value"):
+                average = next(
+                    f.mean for f in bundle.models[factor.target].features if f.name == "age"
+                )
+                assert (age > average) == (factor.direction == "increases")
+                compared += 1
+    assert compared > 100
+    # Older than the average, but below the age where kidney disease becomes frequent.
+    (age,) = [f for f in run(bundle, age=54).factors if (f.target, f.name) == ("ckd", "Age")]
+    assert age.direction == "decreases"
+    assert age.detail == "In the survey, people with this answer had the disease less often."
+
+
+def test_kidney_risk_grows_faster_with_age_after_60(bundle):
+    at = {
+        age: math.log(p / (1 - p))
+        for age in (50, 60, 70)
+        for p in [risk(run(bundle, age=age), "ckd").probability]
+    }
+
+    assert at[70] - at[60] > 3 * (at[60] - at[50])
 
 
 def test_factor_text_names_the_value_and_the_average(bundle):
@@ -186,9 +213,15 @@ def test_what_if_moves_only_the_models_that_use_the_answer(bundle):
         (name,) = change
         for item in moved(bundle, answers, **change).values():
             if name in item.uses:
-                assert item.after.probability < item.before.probability, (name, item.target)
+                assert item.after.probability <= item.before.probability, (name, item.target)
             else:
                 assert item.after == item.before
+        moves = {
+            item.target
+            for item in moved(bundle, answers, **change).values()
+            if item.after.probability < item.before.probability
+        }
+        assert moves, name
     uses = {target: item.uses for target, item in moved(bundle).items()}
     # The site explains that the measured pressure does not move the heart estimate.
     assert "systolic_bp" not in uses["cvd"]

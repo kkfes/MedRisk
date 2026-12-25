@@ -56,6 +56,16 @@ def test_split_is_reproducible_stratified_and_disjoint():
     assert train.index.equals(train_again.index) and test.index.equals(test_again.index)
 
 
+def test_people_who_were_only_interviewed_leave_both_parts_after_the_split():
+    frame = pd.DataFrame({"target": [0, 1] * 50, "survey_weight": [1.0] * 80 + [1e-79] * 20})
+
+    train, test = split(frame)
+    full_train, full_test = split(frame.drop(columns="survey_weight"))
+
+    assert len(train) + len(test) == 80
+    assert set(train.index) < set(full_train.index) and set(test.index) < set(full_test.index)
+
+
 def test_served_models_use_only_predictors_with_a_known_direction():
     served = [dataset for dataset in DATASETS.values() if dataset.served]
 
@@ -69,4 +79,5 @@ def test_served_coefficients_have_the_medically_expected_sign():
 
     for model in bundle["models"].values():
         for feature in model["features"]:
-            assert feature["coefficient"] * EXPECTED_SIGN[feature["name"]] > 0, feature["name"]
+            directed = [slope * EXPECTED_SIGN[feature["name"]] for slope in feature["slopes"]]
+            assert min(directed) >= 0 and max(directed) > 0, feature["name"]

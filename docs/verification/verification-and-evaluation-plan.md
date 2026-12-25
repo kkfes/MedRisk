@@ -67,12 +67,12 @@ These are **research targets** rather than clinical validation. Some are already
 |---|---|---|---|---|
 | Cleveland recorded heart disease — AUC/Brier | 0.669 / 0.231 | 0.714 / 0.215 | [Evaluation report](../evaluation/evaluation-report.md) | **FAIL**: below 0.78 |
 | Pima diabetes label — AUC/Brier | 0.736 / 0.199 | 0.781 / 0.182 | [Evaluation report](../evaluation/evaluation-report.md) | Baseline **FAIL**, candidate **PASS** on AUC |
-| NHANES existing cardiovascular disease — AUC/Brier | 0.842 / 0.083 | 0.841 / 0.083 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
-| NHANES existing diabetes — AUC/Brier | 0.815 / 0.126 | 0.823 / 0.123 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
-| NHANES kidney disease — AUC/Brier | 0.775 / 0.126 | 0.785 / 0.122 | [Evaluation report](../evaluation/evaluation-report.md) | Served logistic model **FAIL** on AUC by 0.005 |
-| NHANES fatty liver — AUC/Brier | 0.810 / 0.171 | 0.818 / 0.166 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
+| NHANES existing cardiovascular disease — AUC/Brier, plain and served 0.4.0 model | 0.838 / 0.083 | 0.838 / 0.083 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
+| NHANES existing diabetes — AUC/Brier, plain and served 0.4.0 model | 0.813 / 0.124 | 0.817 / 0.124 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
+| NHANES kidney disease — AUC/Brier, plain and served 0.4.0 model | 0.775 / 0.126 | 0.785 / 0.123 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC, the plain model failed by 0.005 |
+| NHANES fatty liver — AUC/Brier, plain and served 0.4.0 model | 0.810 / 0.171 | 0.818 / 0.167 | [Evaluation report](../evaluation/evaluation-report.md) | **PASS** on AUC |
 | Framingham ten-year incident CVD comparison | `TBD — DIP-16` | `TBD — compatible data` | Longitudinal cohort and outcome contract needed | **BLOCKED: dataset/outcome** |
-| Calibration, 95% CIs, subgroup results | see report | see report | [Evaluation report](../evaluation/evaluation-report.md) | Run on 23 December 2026 |
+| Calibration, 95% CIs, subgroup results | see report | see report | [Evaluation report](../evaluation/evaluation-report.md) | Run on 25 December 2026 |
 
 `TBD` and `NOT RUN` are not evaluation results. Replace them only after recording actual executable commands, outputs, data version and code revision. The first results were recorded on 23 December 2026.
 

@@ -1,10 +1,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-import shap
 
 from ml.evaluate.metrics import paired_auc_difference
-from ml.train.baseline import export_model, fit
 from ml.train.candidate import build_candidate, choose_served
 
 
@@ -36,18 +34,3 @@ def test_paired_difference_is_positive_for_a_better_model():
 )
 def test_the_simpler_model_is_kept_without_a_clear_gain(baseline, candidate, expected):
     assert choose_served(baseline, candidate) == expected
-
-
-def test_served_contributions_equal_the_shap_library():
-    rng = np.random.default_rng(0)
-    frame = pd.DataFrame({"age": rng.uniform(30, 70, 200), "bmi": rng.uniform(18, 40, 200)})
-    frame["target"] = (rng.uniform(size=200) < 0.5).astype(int)
-    features = ["age", "bmi"]
-    pipeline = fit(frame, features)
-    scaled = pipeline[:-1].transform(frame[features])
-    explainer = shap.LinearExplainer(pipeline["model"], shap.maskers.Independent(scaled, 200))
-
-    exported = export_model(pipeline, frame, features)["features"]
-    ours = [f["coefficient"] * (frame.loc[0, f["name"]] - f["mean"]) / f["scale"] for f in exported]
-
-    assert ours == pytest.approx(explainer.shap_values(scaled[:1])[0], abs=1e-6)

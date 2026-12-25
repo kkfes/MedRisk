@@ -1,0 +1,662 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "scikit_learn": "1.10.0",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "seed": 42
+  },
+  "targets": {
+    "cvd": {
+      "features": [
+        "age",
+        "sex_male",
+        "bmi",
+        "hdl_cholesterol",
+        "hypertension",
+        "smoking_current",
+        "smoking_former",
+        "family_history",
+        "active"
+      ],
+      "cv_roc_auc_mean": 0.8382,
+      "cv_roc_auc_std": 0.0087,
+      "test": {
+        "metrics": {
+          "n": 7325,
+          "events": 830,
+          "roc_auc": 0.8378,
+          "roc_auc_ci95": [
+            0.8249,
+            0.851
+          ],
+          "brier": 0.0825,
+          "brier_ci95": [
+            0.0804,
+            0.0845
+          ],
+          "brier_prevalence_reference": 0.1005,
+          "calibration_slope": 0.972,
+          "calibration_intercept": -0.003,
+          "threshold": 0.1103,
+          "sensitivity": 0.7928,
+          "sensitivity_ci95": [
+            0.7651,
+            0.8205
+          ],
+          "specificity": 0.7179,
+          "specificity_ci95": [
+            0.7073,
+            0.7287
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.8382,
+        "auc_difference_to_plain_logistic": -0.0004,
+        "auc_difference_ci95": [
+          -0.0018,
+          0.0012
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.8573,
+          "observed_share": 0.0883,
+          "predicted_share": 0.0918
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.8578,
+          "observed_share": 0.0883,
+          "predicted_share": 0.0939
+        },
+        "subgroups": {
+          "female": {
+            "n": 3740,
+            "events": 399,
+            "roc_auc": 0.8217
+          },
+          "male": {
+            "n": 3585,
+            "events": 431,
+            "roc_auc": 0.8552
+          },
+          "age 20-39": {
+            "n": 2363,
+            "events": 41,
+            "roc_auc": 0.8202
+          },
+          "age 40-59": {
+            "n": 2493,
+            "events": 193,
+            "roc_auc": 0.7654
+          },
+          "age 60+": {
+            "n": 2469,
+            "events": 596,
+            "roc_auc": 0.7285
+          }
+        }
+      },
+      "later_survey": {
+        "metrics": {
+          "n": 5995,
+          "events": 773,
+          "roc_auc": 0.8277,
+          "roc_auc_ci95": [
+            0.8138,
+            0.8412
+          ],
+          "brier": 0.0943,
+          "brier_ci95": [
+            0.0924,
+            0.0963
+          ],
+          "brier_prevalence_reference": 0.1125,
+          "calibration_slope": 1.039,
+          "calibration_intercept": 0.354,
+          "threshold": 0.1103,
+          "sensitivity": 0.7788,
+          "sensitivity_ci95": [
+            0.749,
+            0.806
+          ],
+          "specificity": 0.7218,
+          "specificity_ci95": [
+            0.7095,
+            0.735
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.8283,
+        "auc_difference_to_plain_logistic": -0.0006,
+        "auc_difference_ci95": [
+          -0.0023,
+          0.001
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.8548,
+          "observed_share": 0.0973,
+          "predicted_share": 0.0791
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.8544,
+          "observed_share": 0.0973,
+          "predicted_share": 0.0804
+        },
+        "dataset": "NHANES August 2021 to August 2023",
+        "subgroups": {
+          "female": {
+            "n": 3291,
+            "events": 344,
+            "roc_auc": 0.8246
+          },
+          "male": {
+            "n": 2704,
+            "events": 429,
+            "roc_auc": 0.821
+          },
+          "age 20-39": {
+            "n": 1517,
+            "events": 18,
+            "roc_auc": 0.7391
+          },
+          "age 40-59": {
+            "n": 1728,
+            "events": 141,
+            "roc_auc": 0.7949
+          },
+          "age 60+": {
+            "n": 2750,
+            "events": 614,
+            "roc_auc": 0.735
+          }
+        }
+      }
+    },
+    "t2d": {
+      "features": [
+        "age",
+        "sex_male",
+        "bmi",
+        "systolic_bp",
+        "hdl_cholesterol",
+        "hypertension",
+        "family_history",
+        "active"
+      ],
+      "cv_roc_auc_mean": 0.8235,
+      "cv_roc_auc_std": 0.0081,
+      "test": {
+        "metrics": {
+          "n": 7072,
+          "events": 1363,
+          "roc_auc": 0.8171,
+          "roc_auc_ci95": [
+            0.8063,
+            0.8279
+          ],
+          "brier": 0.1237,
+          "brier_ci95": [
+            0.1206,
+            0.1268
+          ],
+          "brier_prevalence_reference": 0.1556,
+          "calibration_slope": 0.924,
+          "calibration_intercept": 0.165,
+          "threshold": 0.1354,
+          "sensitivity": 0.7924,
+          "sensitivity_ci95": [
+            0.7718,
+            0.8122
+          ],
+          "specificity": 0.6838,
+          "specificity_ci95": [
+            0.6712,
+            0.6963
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.8128,
+        "auc_difference_to_plain_logistic": 0.0043,
+        "auc_difference_ci95": [
+          0.0019,
+          0.0065
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.8384,
+          "observed_share": 0.1519,
+          "predicted_share": 0.1477
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.8336,
+          "observed_share": 0.1519,
+          "predicted_share": 0.1761
+        },
+        "subgroups": {
+          "female": {
+            "n": 3585,
+            "events": 674,
+            "roc_auc": 0.8087
+          },
+          "male": {
+            "n": 3487,
+            "events": 689,
+            "roc_auc": 0.8274
+          },
+          "age 20-39": {
+            "n": 2182,
+            "events": 92,
+            "roc_auc": 0.7744
+          },
+          "age 40-59": {
+            "n": 2365,
+            "events": 473,
+            "roc_auc": 0.7758
+          },
+          "age 60+": {
+            "n": 2525,
+            "events": 798,
+            "roc_auc": 0.7396
+          }
+        }
+      },
+      "later_survey": {
+        "metrics": {
+          "n": 5779,
+          "events": 1091,
+          "roc_auc": 0.8017,
+          "roc_auc_ci95": [
+            0.7887,
+            0.815
+          ],
+          "brier": 0.1332,
+          "brier_ci95": [
+            0.1308,
+            0.1355
+          ],
+          "brier_prevalence_reference": 0.1532,
+          "calibration_slope": 1.017,
+          "calibration_intercept": 0.674,
+          "threshold": 0.1354,
+          "sensitivity": 0.6911,
+          "sensitivity_ci95": [
+            0.6618,
+            0.7177
+          ],
+          "specificity": 0.7594,
+          "specificity_ci95": [
+            0.7485,
+            0.772
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.7941,
+        "auc_difference_to_plain_logistic": 0.0077,
+        "auc_difference_ci95": [
+          0.0046,
+          0.0108
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.8242,
+          "observed_share": 0.1559,
+          "predicted_share": 0.0985
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.8187,
+          "observed_share": 0.1559,
+          "predicted_share": 0.1161
+        },
+        "dataset": "NHANES August 2021 to August 2023",
+        "subgroups": {
+          "female": {
+            "n": 3170,
+            "events": 556,
+            "roc_auc": 0.8103
+          },
+          "male": {
+            "n": 2609,
+            "events": 535,
+            "roc_auc": 0.7901
+          },
+          "age 20-39": {
+            "n": 1417,
+            "events": 64,
+            "roc_auc": 0.8226
+          },
+          "age 40-59": {
+            "n": 1680,
+            "events": 302,
+            "roc_auc": 0.7692
+          },
+          "age 60+": {
+            "n": 2682,
+            "events": 725,
+            "roc_auc": 0.7385
+          }
+        }
+      }
+    },
+    "ckd": {
+      "features": [
+        "age",
+        "bmi",
+        "systolic_bp",
+        "hdl_cholesterol",
+        "hypertension",
+        "active",
+        "diagnosed_diabetes"
+      ],
+      "cv_roc_auc_mean": 0.79,
+      "cv_roc_auc_std": 0.0054,
+      "test": {
+        "metrics": {
+          "n": 6901,
+          "events": 1307,
+          "roc_auc": 0.7848,
+          "roc_auc_ci95": [
+            0.7702,
+            0.8
+          ],
+          "brier": 0.1227,
+          "brier_ci95": [
+            0.119,
+            0.126
+          ],
+          "brier_prevalence_reference": 0.1535,
+          "calibration_slope": 0.958,
+          "calibration_intercept": 0.063,
+          "threshold": 0.1587,
+          "sensitivity": 0.6978,
+          "sensitivity_ci95": [
+            0.671,
+            0.723
+          ],
+          "specificity": 0.7521,
+          "specificity_ci95": [
+            0.7406,
+            0.7633
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.7754,
+        "auc_difference_to_plain_logistic": 0.0094,
+        "auc_difference_ci95": [
+          0.0045,
+          0.0142
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.7723,
+          "observed_share": 0.1447,
+          "predicted_share": 0.1495
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.7617,
+          "observed_share": 0.1447,
+          "predicted_share": 0.1641
+        },
+        "subgroups": {
+          "female": {
+            "n": 3555,
+            "events": 699,
+            "roc_auc": 0.7502
+          },
+          "male": {
+            "n": 3346,
+            "events": 608,
+            "roc_auc": 0.8251
+          },
+          "age 20-39": {
+            "n": 2217,
+            "events": 159,
+            "roc_auc": 0.5902
+          },
+          "age 40-59": {
+            "n": 2347,
+            "events": 323,
+            "roc_auc": 0.7103
+          },
+          "age 60+": {
+            "n": 2337,
+            "events": 825,
+            "roc_auc": 0.7389
+          }
+        }
+      },
+      "later_survey": {
+        "metrics": {
+          "n": 5437,
+          "events": 1053,
+          "roc_auc": 0.7992,
+          "roc_auc_ci95": [
+            0.7838,
+            0.8142
+          ],
+          "brier": 0.124,
+          "brier_ci95": [
+            0.1204,
+            0.1274
+          ],
+          "brier_prevalence_reference": 0.1562,
+          "calibration_slope": 1.054,
+          "calibration_intercept": 0.121,
+          "threshold": 0.1587,
+          "sensitivity": 0.7711,
+          "sensitivity_ci95": [
+            0.7455,
+            0.7958
+          ],
+          "specificity": 0.6994,
+          "specificity_ci95": [
+            0.6859,
+            0.7126
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.7891,
+        "auc_difference_to_plain_logistic": 0.0101,
+        "auc_difference_ci95": [
+          0.0052,
+          0.0155
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.8025,
+          "observed_share": 0.157,
+          "predicted_share": 0.1543
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.7932,
+          "observed_share": 0.157,
+          "predicted_share": 0.1694
+        },
+        "dataset": "NHANES August 2021 to August 2023",
+        "subgroups": {
+          "female": {
+            "n": 2969,
+            "events": 549,
+            "roc_auc": 0.7811
+          },
+          "male": {
+            "n": 2468,
+            "events": 504,
+            "roc_auc": 0.8195
+          },
+          "age 20-39": {
+            "n": 1328,
+            "events": 73,
+            "roc_auc": 0.6624
+          },
+          "age 40-59": {
+            "n": 1589,
+            "events": 215,
+            "roc_auc": 0.7162
+          },
+          "age 60+": {
+            "n": 2520,
+            "events": 765,
+            "roc_auc": 0.7631
+          }
+        }
+      }
+    },
+    "fld": {
+      "features": [
+        "age",
+        "sex_male",
+        "bmi",
+        "total_cholesterol",
+        "hdl_cholesterol",
+        "active",
+        "diagnosed_diabetes"
+      ],
+      "cv_roc_auc_mean": 0.8075,
+      "cv_roc_auc_std": 0.0096,
+      "test": {
+        "metrics": {
+          "n": 2219,
+          "events": 825,
+          "roc_auc": 0.8183,
+          "roc_auc_ci95": [
+            0.8008,
+            0.8346
+          ],
+          "brier": 0.1671,
+          "brier_ci95": [
+            0.1595,
+            0.1752
+          ],
+          "brier_prevalence_reference": 0.2336,
+          "calibration_slope": 0.93,
+          "calibration_intercept": -0.08,
+          "threshold": 0.3876,
+          "sensitivity": 0.7576,
+          "sensitivity_ci95": [
+            0.7285,
+            0.7855
+          ],
+          "specificity": 0.7209,
+          "specificity_ci95": [
+            0.698,
+            0.7432
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.8105,
+        "auc_difference_to_plain_logistic": 0.0079,
+        "auc_difference_ci95": [
+          0.0035,
+          0.0119
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.8385,
+          "observed_share": 0.3687,
+          "predicted_share": 0.3734
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.8292,
+          "observed_share": 0.3687,
+          "predicted_share": 0.3602
+        },
+        "subgroups": {
+          "female": {
+            "n": 1162,
+            "events": 387,
+            "roc_auc": 0.7981
+          },
+          "male": {
+            "n": 1057,
+            "events": 438,
+            "roc_auc": 0.8352
+          },
+          "age 20-39": {
+            "n": 682,
+            "events": 181,
+            "roc_auc": 0.8525
+          },
+          "age 40-59": {
+            "n": 746,
+            "events": 319,
+            "roc_auc": 0.8129
+          },
+          "age 60+": {
+            "n": 791,
+            "events": 325,
+            "roc_auc": 0.7798
+          }
+        }
+      },
+      "later_survey": {
+        "metrics": {
+          "n": 5276,
+          "events": 1828,
+          "roc_auc": 0.8268,
+          "roc_auc_ci95": [
+            0.8154,
+            0.8377
+          ],
+          "brier": 0.1592,
+          "brier_ci95": [
+            0.1544,
+            0.1643
+          ],
+          "brier_prevalence_reference": 0.2271,
+          "calibration_slope": 1.003,
+          "calibration_intercept": -0.154,
+          "threshold": 0.3876,
+          "sensitivity": 0.7686,
+          "sensitivity_ci95": [
+            0.7489,
+            0.7872
+          ],
+          "specificity": 0.7326,
+          "specificity_ci95": [
+            0.7193,
+            0.7468
+          ],
+          "bootstrap_repetitions": 1000
+        },
+        "plain_logistic_roc_auc": 0.8224,
+        "auc_difference_to_plain_logistic": 0.0044,
+        "auc_difference_ci95": [
+          0.0017,
+          0.0068
+        ],
+        "survey_weighted": {
+          "roc_auc": 0.8358,
+          "observed_share": 0.3474,
+          "predicted_share": 0.3618
+        },
+        "plain_logistic_survey_weighted": {
+          "roc_auc": 0.8328,
+          "observed_share": 0.3474,
+          "predicted_share": 0.3539
+        },
+        "dataset": "NHANES August 2021 to August 2023",
+        "subgroups": {
+          "female": {
+            "n": 2875,
+            "events": 905,
+            "roc_auc": 0.8273
+          },
+          "male": {
+            "n": 2401,
+            "events": 923,
+            "roc_auc": 0.8262
+          },
+          "age 20-39": {
+            "n": 1386,
+            "events": 363,
+            "roc_auc": 0.8804
+          },
+          "age 40-59": {
+            "n": 1538,
+            "events": 603,
+            "roc_auc": 0.8165
+          },
+          "age 60+": {
+            "n": 2352,
+            "events": 862,
+            "roc_auc": 0.7968
+          }
+        }
+      }
+    }
+  }
+}

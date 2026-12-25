@@ -51,7 +51,7 @@ SOURCES = {
 }
 
 # NHANES: file name -> first year of the cycle, which is part of the address.
-NHANES_YEARS = {"G": 2011, "H": 2013, "I": 2015, "P": 2017}
+NHANES_YEARS = {"G": 2011, "H": 2013, "I": 2015, "P": 2017, "L": 2021}
 NHANES_CHECKSUMS = json.loads((Path(__file__).parent / "nhanes_checksums.json").read_text())
 
 
@@ -68,7 +68,7 @@ def nhanes_source(filename: str) -> Source:
 
 
 def fetch_nhanes(directory: Path = RAW_DIR) -> Path:
-    """Download all survey files, about 100 MB, and return their directory."""
+    """Download all survey files, about 120 MB, and return their directory."""
     for filename in NHANES_CHECKSUMS:
         fetch(nhanes_source(filename), directory)
     return directory / "nhanes"
