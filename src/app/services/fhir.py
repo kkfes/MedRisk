@@ -8,7 +8,7 @@ result that was left out silently could be the important one.
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, WithJsonSchema
 
 from app.schemas import LabEntry, LabRange, LabReportInput
 from app.services.lab_reports import IncomingReport
@@ -50,6 +50,15 @@ TESTS = {
 }
 
 
+# FHIR writes a decimal as a JSON number. The schema is given here, because the one that
+# pydantic makes for Decimal differs between its versions.
+FhirDecimal = Annotated[
+    Decimal,
+    Field(ge=0, allow_inf_nan=False),
+    WithJsonSchema({"type": "number", "minimum": 0}),
+]
+
+
 class UnclearReportError(Exception):
     """The report is valid FHIR, but MedRisk cannot take it over as a whole."""
 
@@ -79,7 +88,7 @@ class CodeableConcept(Element):
 
 
 class Quantity(Element):
-    value: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)]
+    value: FhirDecimal
     # "<" or ">" in front of the number: not supported.
     comparator: None = None
     system: Literal["http://unitsofmeasure.org"]
@@ -87,7 +96,7 @@ class Quantity(Element):
 
 
 class RangeLimit(Element):
-    value: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)]
+    value: FhirDecimal
 
 
 class ReferenceRange(Element):

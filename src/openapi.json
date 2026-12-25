@@ -3026,16 +3026,8 @@
             "title": "Modifierextension"
           },
           "value": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0.0
-              },
-              {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
-              }
-            ],
+            "type": "number",
+            "minimum": 0.0,
             "title": "Value"
           },
           "comparator": {
@@ -3067,16 +3059,8 @@
             "title": "Modifierextension"
           },
           "value": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0.0
-              },
-              {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
-              }
-            ],
+            "type": "number",
+            "minimum": 0.0,
             "title": "Value"
           }
         },
