@@ -37,6 +37,18 @@ def test_a_report_is_kept_as_it_was_sent(client, sign_up):
     assert client.get(URL, headers=owner).json() == [body]
 
 
+def test_the_conditions_of_the_test_are_kept_and_can_change(client, sign_up):
+    owner = sign_up()
+    conditions = {"fasting": "no", "ill": None, "medicines": ["steroids", "iron"]}
+
+    created = client.post(URL, json={**REPORT, "conditions": conditions}, headers=owner).json()
+    assert created["conditions"] == conditions
+
+    path = f"{URL}/{created['id']}"
+    assert client.put(path, json=REPORT, headers=owner).json()["conditions"] is None
+    assert client.get(URL, headers=owner).json()[0]["conditions"] is None
+
+
 def test_reports_are_ordered_by_the_day_of_the_sample(client, sign_up):
     owner = sign_up()
     for day in ("2026-06-01", "2026-12-12", "2025-03-04"):
@@ -109,6 +121,8 @@ def test_reports_are_deleted_with_the_account(client, sign_up):
         {"taken_on": (datetime.now(UTC) + timedelta(days=3)).date().isoformat()},
         {"taken_on": "1890-01-01"},
         {"file": "report.pdf"},
+        {"conditions": {"fasting": "maybe"}},
+        {"conditions": {"medicines": ["aspirin"]}},
     ],
 )
 def test_an_unclear_report_is_refused(client, sign_up, change):
@@ -129,3 +143,12 @@ def test_the_site_and_the_service_know_the_same_tests(client):
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
 
     assert schemas["LabEntry"]["properties"]["test_id"]["enum"] == site
+
+
+def test_the_site_and_the_service_know_the_same_medicines(client):
+    source = (ROOT / "frontend" / "src" / "labs" / "conditions.ts").read_text(encoding="utf-8")
+    block = re.search(r"MEDICINES = \[(.*?)\]", source, re.DOTALL).group(1)
+    schemas = client.get("/openapi.json").json()["components"]["schemas"]
+
+    medicines = schemas["LabConditions"]["properties"]["medicines"]["items"]["enum"]
+    assert medicines == re.findall(r"'(\w+)'", block)

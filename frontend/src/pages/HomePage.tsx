@@ -24,6 +24,7 @@ import t2dPicture from '../assets/organs/t2d.webp'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary, ModelInfo, RiskTarget } from '../api/types'
 import { useSession } from '../auth/SessionContext'
+import { ScreeningsTeaser } from '../components/ScreeningLinks'
 import { RangeBar } from '../components/RangeBar'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
 import { useInView } from '../components/useInView'
@@ -101,6 +102,8 @@ export function HomePage() {
           <p className="sheet__note">{t('home.example_note')}</p>
         </div>
       </section>
+
+      <ScreeningsTeaser />
 
       <div className="columns">
         <section className="card" aria-labelledby="safety-title">

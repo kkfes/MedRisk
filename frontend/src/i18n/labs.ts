@@ -71,8 +71,10 @@ export const labs = {
   'labs.why': 'What it may mean',
   'labs.advice': 'What to do',
   'labs.your_value': 'Your value: {value} {unit}. Range: {range}.',
-  'labs.low_minor': 'A value below the range is rarely a problem for this test.',
-  'labs.high_minor': 'A value above the range is rarely a problem for this test.',
+  'labs.low_minor':
+    'MedRisk has no separate explanation for a value below the range of this test.',
+  'labs.high_minor':
+    'MedRisk has no separate explanation for a value above the range of this test.',
   'labs.minor_advice': 'Mention it at your next visit to the doctor.',
   'labs.diabetes_range':
     'Doctors use a value this high to diagnose diabetes, but only after a second test confirms ' +
@@ -82,8 +84,8 @@ export const labs = {
 
   'labs.others_title': 'Other values outside the range',
   'labs.others_text':
-    'MedRisk compares these values with the range printed in your report, but has no explanation ' +
-    'for them. Show them to a doctor.',
+    'MedRisk only compares these values with the normal range and has no explanation for them. ' +
+    'Show them to a doctor.',
   'labs.others_note':
     'Tests without an explanation keep the name from your report. Results in words, such as ' +
     '"not detected", are not shown.',
@@ -129,7 +131,7 @@ export const labs = {
 
   'labs.save_title': 'Keep these results',
   'labs.save_text':
-    'The values and the date are saved in your account, not the file. Save your next report too, ' +
+    'The values, the date and your answers about the test are saved in your account, not the file. Save your next report too, ' +
     'and you will see how every value changed. You can delete them at any time.',
   'labs.save_guest':
     'Sign in to save the values and see how they change from one report to the next. The values ' +
@@ -225,7 +227,7 @@ export const labs = {
     'or diabetes.',
   'labs.hba1c.high_advice':
     'Show the result to a family doctor and ask whether to repeat it. Regular activity, fewer ' +
-    'sweets and white flour, and a healthy weight help.',
+    'sweet and starchy foods, and a healthy weight help.',
   'labs.total_cholesterol': 'Total cholesterol',
   'labs.total_cholesterol.about':
     'All the cholesterol in the blood, the "good" and the "bad" together.',
@@ -279,7 +281,8 @@ export const labs = {
     'The share of the blood that is made of red cells.',
   'labs.hematocrit.low': 'A small share of red cells in the blood. It usually goes with anaemia.',
   'labs.hematocrit.low_advice': 'Look at haemoglobin as well, and discuss both with a doctor.',
-  'labs.hematocrit.high': 'Thick blood, most often from too little water or from smoking.',
+  'labs.hematocrit.high':
+    'Thick blood, most often from too little water, sometimes from smoking.',
   'labs.hematocrit.high_advice': 'Drink enough water and repeat the test. If it stays high, see a doctor.',
   'labs.erythrocytes': 'Red blood cells',
   'labs.erythrocytes.about':
@@ -313,7 +316,8 @@ export const labs = {
   'labs.mchc.low': 'The red cells hold less haemoglobin than usual, often because of a lack of iron.',
   'labs.mchc.low_advice': 'Look at haemoglobin and ferritin too, and discuss them with a doctor.',
   'labs.mchc.high':
-    'Often this comes from the blood sample itself. Some rare diseases of the red cells raise it too.',
+    'This can come from the blood sample itself. Some rare diseases of the red cells raise it ' +
+    'too.',
   'labs.mchc.high_advice': 'Repeat the test. If it stays high, show both results to a doctor.',
   'labs.rdw': 'Variation in red cell size (RDW)',
   'labs.rdw.about': 'Shows how much the red cells differ in size.',
@@ -336,8 +340,7 @@ export const labs = {
     'The body often reacts this way to an infection or inflammation. Stress, smoking and some ' +
     'medicines raise it too.',
   'labs.leukocytes.high_advice':
-    'With a fever or pain, see a doctor now. Without complaints, repeat the test in two to three ' +
-    'weeks.',
+    'With a fever or pain, see a doctor now. Without complaints, repeat the test.',
   'labs.platelets': 'Platelets',
   'labs.platelets.about':
     'The small cells that stop bleeding.',
@@ -355,13 +358,15 @@ export const labs = {
     'A general sign of inflammation. It also rises with age, during a period and with anaemia, ' +
     'and does not show the cause.',
   'labs.esr.high_advice':
-    'Without complaints, repeat it in a few weeks. With a fever, pain or weight loss, see a doctor.',
+    'Without complaints, repeat it in a few months. With a fever, pain or weight loss, see a ' +
+    'doctor.',
   'labs.crp': 'C-reactive protein (CRP)',
   'labs.crp.about':
     'A protein that rises quickly when there is inflammation.',
-  'labs.crp.high': 'Inflammation in the body, most often an infection.',
+  'labs.crp.high': 'Inflammation in the body, for example from an infection.',
   'labs.crp.high_advice':
-    'With a fever or if you feel ill, see a doctor now. Otherwise repeat the test in two weeks.',
+    'With a fever or if you feel ill, see a doctor now. Otherwise ask a doctor whether to ' +
+    'repeat the test.',
   'labs.alt': 'ALT (liver)',
   'labs.alt.about':
     'An enzyme of the liver. It shows how the liver cells are doing.',
@@ -369,8 +374,8 @@ export const labs = {
     'Liver cells are irritated. Fat in the liver, alcohol, medicines, hard training and viral ' +
     'hepatitis are common causes.',
   'labs.alt.high_advice':
-    'Avoid alcohol, make a list of your medicines and supplements for the doctor, and repeat the ' +
-    'test. Ask whether you need a hepatitis test.',
+    'Avoid alcohol, make a list of your medicines and supplements and show it to a doctor with ' +
+    'the result. Ask whether you need a hepatitis test.',
   'labs.ast': 'AST (liver and muscles)',
   'labs.ast.about':
     'An enzyme of the liver, the heart and the muscles.',
@@ -378,8 +383,8 @@ export const labs = {
     'It comes from the liver, the heart and the muscles. Hard training, alcohol and liver disease ' +
     'raise it.',
   'labs.ast.high_advice':
-    'Avoid alcohol and hard training for a few days, repeat the test together with ALT and show ' +
-    'both to a doctor. With chest pain call an emergency service.',
+    'Avoid alcohol, look at ALT too and show both to a doctor. Mention hard training if you ' +
+    'had any. With chest pain call an emergency service.',
   'labs.bilirubin': 'Total bilirubin',
   'labs.bilirubin.about':
     'A yellow substance from old red cells that the liver removes.',
@@ -394,7 +399,8 @@ export const labs = {
     'All proteins in the blood. They reflect nutrition and the work of the liver.',
   'labs.total_protein.low': 'Poor nutrition, liver, kidney or bowel diseases can lower it.',
   'labs.total_protein.low_advice': 'Discuss it with a doctor, and mention any swelling or weight loss.',
-  'labs.total_protein.high': 'Most often too little water, sometimes a long inflammation.',
+  'labs.total_protein.high':
+    'Too little water, an infection, inflammation or a blood disease can raise it.',
   'labs.total_protein.high_advice': 'Drink enough water and repeat the test. If it stays high, see a doctor.',
   'labs.creatinine': 'Creatinine (kidneys)',
   'labs.creatinine.about':
@@ -428,8 +434,8 @@ export const labs = {
     'Show the result to a doctor within a few days, and sooner with weakness, cramps or an uneven ' +
     'heartbeat.',
   'labs.potassium.high':
-    'Often the sample was damaged on the way. Kidney disease and some blood pressure medicines ' +
-    'raise it too.',
+    'The sample may have been damaged on the way, then the value is falsely high. Kidney ' +
+    'disease and some blood pressure medicines raise it too.',
   'labs.potassium.high_advice':
     'Repeat the test within a few days and speak to a doctor, sooner with weakness or an uneven ' +
     'heartbeat.',
@@ -438,7 +444,8 @@ export const labs = {
     'The iron in the blood on the day of the test.',
   'labs.iron.low': 'A possible lack of iron. The value changes much during the day.',
   'labs.iron.low_advice': 'Ask a doctor for a ferritin test, it shows the iron stores more reliably.',
-  'labs.iron.high': 'Iron tablets before the test often cause it, a liver disease less often.',
+  'labs.iron.high':
+    'Iron taken shortly before the test can raise it, and so can a liver disease.',
   'labs.iron.high_advice': 'Do not take more iron, and show the result to a doctor.',
   'labs.ferritin': 'Ferritin (iron stores)',
   'labs.ferritin.about':
@@ -447,7 +454,8 @@ export const labs = {
   'labs.ferritin.low_advice':
     'See a doctor about the cause and the treatment. Meat, fish, beans and greens contain iron.',
   'labs.ferritin.high':
-    'Inflammation, alcohol, extra weight and liver disease raise it, too much iron less often.',
+    'Inflammation, alcohol, extra weight, liver disease or too much iron in the body can raise ' +
+    'it.',
   'labs.ferritin.high_advice': 'Do not take iron, and show the result to a doctor.',
   'labs.vitamin_d': 'Vitamin D',
   'labs.vitamin_d.about':
@@ -455,7 +463,7 @@ export const labs = {
   'labs.vitamin_d.low': 'Low vitamin D is common, above all in winter and with little time in the sun.',
   'labs.vitamin_d.low_advice':
     'Ask a doctor whether you need vitamin D and how much. Oily fish and eggs contain some.',
-  'labs.vitamin_d.high': 'Most often from high doses of supplements.',
+  'labs.vitamin_d.high': 'High doses of supplements can cause it.',
   'labs.vitamin_d.high_advice': 'Ask a doctor whether to stop or reduce the supplement.',
   'labs.tsh': 'TSH (thyroid)',
   'labs.tsh.about':

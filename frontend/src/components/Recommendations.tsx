@@ -15,9 +15,11 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { AssessmentResult, RecommendationGroup, RecommendationId } from '../api/types'
-import { t, type TranslationKey } from '../i18n'
+import { t } from '../i18n'
 import { bodyMassIndex, raisedTargets } from '../risk/format'
+import { ADVICE_SOURCES, EMERGENCY_SOURCES } from '../sources'
 import { TARGET_ICONS } from './icons'
+import { Sources } from './Sources'
 
 const ICONS: Record<RecommendationId, LucideIcon> = {
   pressure_urgent: Gauge,
@@ -44,35 +46,6 @@ const ICONS: Record<RecommendationId, LucideIcon> = {
   raised_estimates: Stethoscope,
   routine_visit: Stethoscope,
 }
-
-const SOURCES: Array<[TranslationKey, string]> = [
-  [
-    'advice.source_who_activity',
-    'https://www.who.int/europe/news-room/fact-sheets/item/physical-activity',
-  ],
-  [
-    'advice.source_who_diet',
-    'https://www.who.int/europe/news-room/fact-sheets/item/nutrition---maintaining-a-healthy-lifestyle',
-  ],
-  [
-    'advice.source_who_tobacco',
-    'https://www.who.int/europe/news-room/fact-sheets/item/effects-of-tobacco-on-health',
-  ],
-  ['advice.source_cdc_weight', 'https://www.cdc.gov/healthy-weight-growth/losing-weight/'],
-  ['advice.source_cdc_cholesterol', 'https://www.cdc.gov/cholesterol/testing/index.html'],
-  ['advice.source_esc', 'https://academic.oup.com/eurheartj/article/45/44/4682/7823549'],
-  [
-    'advice.source_aha',
-    'https://www.heart.org/en/health-topics/high-blood-pressure/know-your-risk-factors-for-high-blood-pressure/what-are-the-symptoms-of-high-blood-pressure',
-  ],
-  ['advice.source_nhs', 'https://www.nhs.uk/conditions/low-blood-pressure-hypotension/'],
-  ['advice.source_ada', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183'],
-  [
-    'advice.source_kdigo',
-    'https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf',
-  ],
-  ['advice.source_easl', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11519095/'],
-]
 
 /**
  * What the person can do (FR-16): what should not wait, what to change, which tests to
@@ -117,23 +90,13 @@ export function Recommendations({ result }: { result: AssessmentResult }) {
         </div>
       </div>
 
-      <p className="note advice-emergency">
+      <div className="note advice-emergency">
         <PhoneCall aria-hidden="true" />
-        <span>{t('advice.emergency')}</span>
-      </p>
-
-      <details className="advice-sources">
-        <summary>{t('advice.sources')}</summary>
-        <ul>
-          {SOURCES.map(([key, url]) => (
-            <li key={key}>
-              <a href={url} target="_blank" rel="noreferrer">
-                {t(key)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
+        <div>
+          <p>{t('advice.emergency')}</p>
+          <Sources ids={EMERGENCY_SOURCES} />
+        </div>
+      </div>
     </section>
   )
 }
@@ -184,6 +147,7 @@ function AdviceList({
             <div>
               <h4>{t(`advice.${id}.title`)}</h4>
               <p>{t(`advice.${id}.text`, values)}</p>
+              <Sources ids={ADVICE_SOURCES[id]} />
             </div>
           </li>
         )

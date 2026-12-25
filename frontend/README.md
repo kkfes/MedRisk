@@ -153,15 +153,90 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/photo/` | Recognises the text of a photo, see below. |
 | `src/labs/parse.ts` | Finds the test, the value, the unit and the printed range in a line. What is not clear is reported as unread, never guessed. A test without its own rules is shown with the name and the range of the report, and without an explanation. |
 | `src/labs/tests.ts` | The 29 tests with their units, general ranges, urgent limits and sources. |
+| `src/labs/reference.ts` | 34 more tests with a general range and its source, but without an explanation. Used when the report prints no range and in the list of tests to type in. A test is recognised by name and unit; the file says which tests are left out and why. |
+| `src/labs/person.ts` | Sex and date of birth of the signed-in person: some ranges depend on the sex, the one of ESR also on the age. |
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
+| `src/labs/conditions.ts` | What food, an infection and medicines may have done to a result (FR-23), one rule with a source for each. A rule applies only to the results it can explain, and never to an urgent one. |
 | `src/labs/takenOn.ts` | Finds the date of the sample. A date that can be read in two ways, or two different dates, leave the field empty. |
-| `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. Unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
+| `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. A test of `reference.ts` keeps its series under another name, unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
+| `src/labs/variation.ts` | Tells a real change from normal fluctuation, see below. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
+| `src/sources.ts` | The sources under every explanation and recommendation (FR-24), Kazakhstan protocols first. Their names are in `src/i18n/sources*.ts`. After a change of a text, check that its sources still support it. |
 
-The page starts with an overall verdict and a ring with the number of normal values. Every value
+### Signs of a chronic disease
+
+With two or more saved reports `/history/labs` starts with "What the comparison of your results shows"
+(FR-20, `src/labs/signs.ts`, `src/components/LabSigns.tsx`, texts in `src/i18n/signs*.ts`). It looks for
+changes that one report cannot show, names the values they rest on, says what they may mean and which
+doctor to see, and links the source. It is a reason to see a doctor and never a diagnosis.
+
+| Sign | Rule | Source |
+|---|---|---|
+| Kidneys filter slowly | eGFR below 60 in every report of the last 3 months or longer | KDIGO 2024; protocol No. 195 (2023) of the Ministry of Health of Kazakhstan |
+| Kidneys filter slower than before | eGFR fell by more than 20 % since the report before and is now below 90 | KDIGO 2024, practice point 2.1.3 |
+| Check the kidneys again | eGFR below 60, but not yet for 3 months | KDIGO 2024, practice point 1.1.3.2 |
+| Diabetes range | two or more results: HbA1c from 6.5 %, glucose from 7.0 mmol/L | ADA 2026; protocol No. 158 (2022) of the Ministry of Health of Kazakhstan |
+| Prediabetes range | two or more results: HbA1c from 5.7 %, glucose from 5.6 mmol/L | ADA 2026 |
+| Very high LDL cholesterol | two or more results from 4.9 mmol/L | AHA/ACC 2018; NICE CG71 (two measurements) |
+| TSH high | above the range for 3 months or longer | NICE NG145 |
+| TSH very low | below 0.1 mIU/L for 3 months or longer | NICE NG145 |
+| Liver enzymes | ALT or AST above the range in two or more reports | British Society of Gastroenterology 2018 |
+| Low haemoglobin | below the range in two or more reports | British Society of Gastroenterology 2021 |
+
+What is our choice and not the wording of a guideline:
+
+- Only the newest results without a break count. A value that is normal again ends the sign.
+- Two results are asked for also where the guideline acts on one (liver, haemoglobin, LDL, prediabetes),
+  because the page of a single report already explains one value.
+- "Below 90" in the second rule: a fall within the normal range is not shown.
+- The Kazakh protocol for diabetes starts raised fasting glucose at 6.1 mmol/L, ADA at 5.6. The site
+  uses 5.6 here as in the rest of its texts.
+- The eGFR that the laboratory printed wins. Without it the site calculates it from creatinine, sex and
+  the date of birth of the account (CKD-EPI 2021). A printed and a calculated rate are not compared for
+  the fall of 20 %, because the formulas can differ.
+- Glucose measured after a meal (FR-23) counts only from 11.1 mmol/L, because the other limits are for an
+  empty stomach.
+- Reports with two different sexes are not compared. Two reports of one day count once.
+
+The rules are for adults who are not pregnant. No physician has reviewed the rules and texts yet, and
+they were tried on made-up reports only. Everything is calculated in the browser.
+
+The page of one report starts with an overall verdict and a ring with the number of normal values. Every value
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
-Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
+Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire. Glucose stays out
+when the person had eaten before the test.
+
+### Real change or chance (FR-22)
+
+Every card of `/history/labs` says whether the last change is larger than the test fluctuates in one
+healthy person. The limit is the reference change value with the log-normal formula, at 95 % in both
+directions:
+
+    sigma = sqrt(ln(1 + CVi² + CVa²)),  up = exp(1.96 · √2 · sigma) - 1,  down = 1 - exp(-1.96 · √2 · sigma)
+
+- `CVi`, the within-subject biological variation, comes from the EFLM Biological Variation Database, read
+  from the [table of Bio-Rad](https://www.bio-rad.com/sites/default/files/2025-02/biological-variation-Q-1680.pdf)
+  (state of the database on 9 December 2026). 28 of the 29 tests have a value; the sedimentation rate has none.
+- `CVa`, the error of the measurement, is not in a report. We assume half of `CVi`
+  ([Ricós 2015](https://www.degruyterbrill.com/document/doi/10.1515/cclm-2014-1142/html)), but at least 2 %. The 2 % is
+  our own choice.
+- The formula was checked against the limits for serum iron of
+  [EuBIVAS](https://www.degruyterbrill.com/document/doi/10.1515/cclm-2022-1091/html).
+
+Limits: the data come from healthy adults; two laboratories can differ more than one laboratory; the
+variation of iron is larger in women under 50 than the value used; with many tests in a report about one in
+twenty looks changed by chance. If the last step is small but the change since the first report is not, the
+card says so.
+
+### How the test was taken (FR-23)
+
+Below the verdict the page asks about food, an infection and medicines, but only about what can change one of
+the entered tests. The answers add a reason with its source to the cards, and list normal values that may
+look better than they are, for example ferritin during an infection. The two weeks in the question about an
+infection are our choice: the sources give no common period. Effects without an opened source are left out,
+also likely ones. No physician has reviewed the rules or the texts yet.
+
 ### Photos
 
 Two small open models of PaddleOCR ([`src/labs/photo/models`](src/labs/photo/models/README.md)) run in a
@@ -206,7 +281,7 @@ half of the values, mostly because of table lines and coloured cells.
   a colour alone) and its magnitude as a share of the largest contribution,
   sorted by the size of the contribution (FR-04);
 - the **recommendations** (FR-16, `src/components/Recommendations.tsx`): what should not wait, what
-  to change, which tests to ask about, which doctor to see, and the sources. The service chooses
+  to change, which tests to ask about, which doctor to see, each with its sources. The service chooses
   them (`src/app/services/recommendations.py`), the texts are in `src/i18n/advice.ts` and
   `advice.ru.ts`. The demo mode shows a fixed list;
 - the block **“What this tool cannot tell you”** — it does not diagnose and does not prescribe
@@ -214,6 +289,32 @@ half of the values, mostly because of table lines and coloured cells.
 
 The formatting rules live in `src/risk/format.ts` (symbols, badge classes,
 percentages, the sorting), the list of the answers in `src/risk/describeInput.ts`.
+
+## The free screenings in Kazakhstan (FR-21)
+
+`/screenings` shows by year of birth and sex what a polyclinic checks for free, this year and later.
+The report, the start page and the account page link to it. The rules are data in
+`src/screenings/rules.ts`, with the order they come from; the texts are in `src/i18n/screenings*.ts`.
+The rules change about once a year (the last time in July 2026): compare them with the
+[page of gov.kz](https://www.gov.kz/situations/331/858?lang=ru), then change the list and the dates in `RULES`.
+A saved date of birth is filled in; what a person enters on the page is not stored.
+
+## The sheet for the doctor (FR-25)
+
+`/doctor` puts the saved records of a signed-in user on one A4 page: the lab results outside their
+range or back within it, the risk factors, the estimates and questions to ask. The user chooses the
+questions, adds their own words and downloads the PDF. Links lead there from the report, the history
+of lab results and the account page.
+
+- `src/doctor/sheet.ts` chooses the content. The page and the PDF show the same object, so they
+  cannot differ. The change of a result comes from `src/labs/history.ts`.
+- `src/doctor/questions.ts` turns results and recommendations (FR-16) into questions, the most
+  important first; six are marked at the start. A test that is already saved is not asked for.
+- `src/doctor/pdf.ts` writes the file in the browser with pdfmake, which is loaded at the click. It
+  tries layouts from roomy to dense until the text fits on one page. The table has room for eight
+  results; the others outside their range follow in a line below it.
+- The name, the complaints and the own questions go into the file only.
+- `src/doctor/fonts/` holds the font of the PDF and says how it was cut.
 
 ## The history and the account page
 

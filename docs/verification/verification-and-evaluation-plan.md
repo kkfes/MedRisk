@@ -108,6 +108,12 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | FR-17 | Integration tests of the reminders with a test push service; UI tests of the installation page; a manual check on an iPhone and an Android phone at an https address (not done) | `tests/integration/test_push.py`, `frontend/src/test/app.test.tsx` |
 | FR-18 | Integration tests of the stored date of birth; UI tests of the filled-in questionnaire | `tests/integration/test_profile.py`, `frontend/src/test/prefill.test.tsx` |
 | FR-19 | The changed estimates equal those of a new assessment; limits of the controls; UI tests of the block | `tests/unit/test_risk.py`, `tests/integration/test_assessments_api.py`, `frontend/src/test/whatIf.test.tsx` |
+| FR-20 | Unit tests of every rule at its limit and UI tests of the block; review of the rules and texts by a physician (not done) | `frontend/src/test/labSigns.test.tsx` |
+| FR-21 | Every screening is due at the ages of the order and at no other; UI tests of the page and the block in the report; comparison with gov.kz after an amendment (last on 25 December 2026); review of the texts by a physician (not done) | `frontend/src/test/screenings.test.tsx` |
+| FR-22 | Unit tests of the reference change value against published limits and at the limits of single tests; UI tests of the verdicts; review of the texts by a physician (not done) | `frontend/src/test/variation.test.tsx` |
+| FR-23 | Unit tests of the rules and of the texts in three languages; UI tests of the questions; integration tests of the saved answers; review of the texts by a physician (not done) | `frontend/src/test/labConditions.test.tsx`, `tests/integration/test_lab_reports_api.py` |
+| FR-24 | Comparison of every text with its opened source (done on 25 December 2026); a test that no text is without a source; review by a physician (not done) | `frontend/src/sources.ts`, `frontend/src/test/sources.test.tsx` |
+| FR-25 | Tests of the choice of results and questions; the real PDF is made with everything on it and its pages are counted; UI tests of the page; an opinion of a doctor on the sheet (not done) | `frontend/src/test/doctorSheet.test.tsx` |
 | NFR-01 | Recorded load test on specified hardware | [load-test.md](load-test.md), PASS on 23 December 2026 on a cloud machine |
 | NFR-03 | Scan source/config for secrets; password hash checks | CI + test DB inspection |
 | NFR-04 | Account deletion and guest privacy integration tests | test report |

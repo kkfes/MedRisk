@@ -14,7 +14,6 @@ export const adviceRu: Record<keyof typeof advice, string> = {
   'advice.emergency':
     'Боль в груди, одышка, внезапная слабость или онемение с одной стороны, нарушение речи или ' +
     'зрения: сразу вызывайте скорую, в Казахстане это номер 103.',
-  'advice.sources': 'Откуда эти рекомендации',
 
   'advice.pressure_urgent.title': 'Верхнее давление 180 или выше',
   'advice.pressure_urgent.text':
@@ -36,8 +35,8 @@ export const adviceRu: Record<keyof typeof advice, string> = {
   'advice.move_more.title': 'Больше двигайтесь',
   'advice.move_more.text':
     'Цель: от 150 до 300 минут быстрой ходьбы, велосипеда или плавания в неделю, например по 30 ' +
-    'минут пять дней, и упражнения для мышц два дня в неделю. Начните с малого и добавляйте ' +
-    'постепенно.',
+    'минут пять дней, и упражнения для мышц два дня в неделю. Даже немного движения ' +
+    'лучше, чем ничего.',
   'advice.lose_weight.title': 'Немного снизьте вес',
   'advice.lose_weight.text':
     'Ваш индекс массы тела {bmi}, здоровый диапазон от 18,5 до 25. Уже минус 5 % веса, для вас это ' +
@@ -121,16 +120,4 @@ export const adviceRu: Record<keyof typeof advice, string> = {
   'advice.specialist_t2d': 'эндокринолог (сахар в крови)',
   'advice.specialist_ckd': 'нефролог (почки)',
   'advice.specialist_fld': 'гастроэнтеролог (печень)',
-
-  'advice.source_who_activity': 'Физическая активность: Всемирная организация здравоохранения',
-  'advice.source_who_diet': 'Питание, соль, алкоголь, индекс массы тела: Всемирная организация здравоохранения',
-  'advice.source_who_tobacco': 'Курение: Всемирная организация здравоохранения',
-  'advice.source_cdc_weight': 'Вес: CDC, США',
-  'advice.source_cdc_cholesterol': 'Как часто проверять холестерин: CDC, США',
-  'advice.source_esc': 'Давление: Европейское общество кардиологов, 2024',
-  'advice.source_aha': 'Очень высокое давление: Американская кардиологическая ассоциация',
-  'advice.source_nhs': 'Низкое давление: NHS, Великобритания',
-  'advice.source_ada': 'Сахар в крови: Американская диабетическая ассоциация, 2026',
-  'advice.source_kdigo': 'Почки: KDIGO, 2024',
-  'advice.source_easl': 'Печень: EASL, EASD и EASO, 2024',
 }

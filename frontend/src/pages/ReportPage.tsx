@@ -4,6 +4,7 @@ import {
   Info,
   PillBottle,
   Printer,
+  Stethoscope,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
@@ -13,6 +14,7 @@ import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, RiskEstimate } from '../api/types'
 import { useSession } from '../auth/SessionContext'
 import { Recommendations } from '../components/Recommendations'
+import { ReportScreenings } from '../components/ScreeningLinks'
 import { SendButton, SendStatus } from '../components/SendResult'
 import { useSendResult } from '../components/useSendResult'
 import { QUESTION_ICONS, factorIcon } from '../components/icons'
@@ -124,6 +126,8 @@ export function ReportPage() {
 
       <Recommendations result={result} />
 
+      <ReportScreenings result={result} />
+
       <WhatIf key={result.id} result={result} />
 
       <section className="section" aria-labelledby="factors-title">
@@ -187,6 +191,12 @@ export function ReportPage() {
           {t('report.print')}
         </button>
         {session ? <SendButton state={sending} /> : null}
+        {session ? (
+          <Link className="btn btn--secondary" to="/doctor">
+            <Stethoscope aria-hidden="true" />
+            {t('doctor.open')}
+          </Link>
+        ) : null}
       </p>
       {session ? <SendStatus state={sending} email={session.user.email} /> : null}
 

@@ -20,6 +20,7 @@
     "lucide-react": "^1.96.0",
     "onnxruntime-web": "^1.31.1",
     "pdfjs-dist": "^6.5.438",
+    "pdfmake": "^0.3.16",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4"
@@ -30,6 +31,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
     "@types/node": "^24.0.0",
+    "@types/pdfmake": "^0.3.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
