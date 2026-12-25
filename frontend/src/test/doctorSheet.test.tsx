@@ -136,10 +136,38 @@ describe('the content of the sheet', () => {
   })
 })
 
+describe('the comparison of several reports', () => {
+  const hemoglobin = (day: string, value: string) => report(day, [['hemoglobin', value, 'g/L', 120, 150]])
+
+  it('names a lasting change with its first and last value and asks about it first', () => {
+    const reports = [hemoglobin('2026-01-10', '110'), hemoglobin('2026-03-10', '112'), hemoglobin('2026-06-10', '108')]
+    const sheet = buildSheet(null, [], reports)
+    expect(sheet.signs).toEqual(['Haemoglobin stays low: Haemoglobin 110 g/L (2026-01-10) – 108 g/L (2026-06-10)'])
+    expect(sheet.questions[0].text).toContain('haemoglobin')
+  })
+
+  it('needs the date of birth for the filtration rate of the kidneys', () => {
+    const creatinine = (day: string) => report(day, [['creatinine', '120', 'µmol/L', 44, 80]])
+    const reports = [creatinine('2026-01-10'), creatinine('2026-06-10')]
+    expect(buildSheet(null, [], reports).signs).toEqual([])
+    expect(buildSheet(null, [], reports, { sex: 'female', birthDate: '1960-01-01' }).signs[0]).toContain('calculated')
+  })
+
+  it('asks whether a change is chance only where the data leave it open', () => {
+    const ldl = (day: string, value: string) => report(day, [['ldl', value, 'mmol/L', null, 3]])
+    const large = [ldl('2026-01-10', '2.9'), ldl('2026-06-10', '4.1')]
+    const small = [ldl('2026-01-10', '2.9'), ldl('2026-06-10', '3.1')]
+    expect(buildSheet(null, [], large).labs[0].comment).toContain('larger than normal fluctuation')
+    expect(questionIds(null, [], large)).not.toContain('moved')
+    expect(buildSheet(null, [], small).labs[0].comment).toContain('may be normal fluctuation')
+    expect(questionIds(null, [], small)).toContain('moved')
+  })
+})
+
 describe('the questions', () => {
   it('follow from the results and the recommendations', () => {
     expect(questionIds(withAdvice(['quit_smoking', 'check_kidneys', 'eat_well']), [], [DECEMBER, JUNE])).toEqual([
-      'outside', 'moved', 'kidneys', 'smoking', 'returned', 'checkups',
+      'outside', 'kidneys', 'smoking', 'returned', 'checkups',
     ])
   })
 
@@ -181,7 +209,8 @@ describe('the PDF', () => {
     const sheet = buildSheet(everything, [RECORD], [
       report('2026-01-01', values(1), others),
       report('2026-06-01', values(2), others),
-    ])
+    ], { sex: 'female', birthDate: '1960-01-01' })
+    expect(sheet.signs.length).toBeGreaterThan(4)
     const own = {
       name: 'Имя Фамилия '.repeat(6),
       note: 'Болит голова по утрам. '.repeat(17),

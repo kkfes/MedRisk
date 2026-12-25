@@ -1,5 +1,6 @@
 import type { AssessmentResult, RecommendationId } from '../api/types'
 import { t, type TranslationKey } from '../i18n'
+import type { LabSign } from '../labs/signs'
 import type { LabTestId } from '../labs/tests'
 import { raisedTargets } from '../risk/format'
 import type { LabRow } from './sheet'
@@ -46,7 +47,12 @@ const ANSWERED_BY: Partial<Record<RecommendationId, LabTestId[]>> = {
  * lie outside their range and from the recommendations of the report, never from the factor
  * contributions, and none of them names a diagnosis as a fact or a medicine.
  */
-export function buildQuestions(result: AssessmentResult | null, rows: LabRow[], known: Set<LabTestId>): DoctorQuestion[] {
+export function buildQuestions(
+  result: AssessmentResult | null,
+  rows: LabRow[],
+  known: Set<LabTestId>,
+  signs: LabSign[],
+): DoctorQuestion[] {
   const questions: DoctorQuestion[] = []
   const add = (key: TranslationKey, values?: Record<string, string>) =>
     questions.push({ id: key, text: t(key, values) })
@@ -58,8 +64,16 @@ export function buildQuestions(result: AssessmentResult | null, rows: LabRow[], 
   const advice = new Set((result?.recommendations ?? []).map(({ id }) => id))
 
   const outside = rows.filter((row) => row.outside)
-  const moved = outside.filter(({ change }) => change === 'left' || change === 'further')
+  // Where the published data already call the change real, the doctor need not be asked.
+  const moved = outside.filter(
+    ({ change, variation }) =>
+      (change === 'left' || change === 'further') && variation !== 'real' && variation !== 'drift',
+  )
   const returned = rows.filter(({ change }) => change === 'returned')
+  if (signs.length > 0) {
+    const topics = [...new Set(signs.map(({ topic }) => t(`signs.topic_${topic}`)))]
+    add('doctor.q_signs', { list: topics.join(', ') })
+  }
   if (outside.length > 0) add('doctor.q_outside', { list: names(outside) })
   if (moved.length > 0) add('doctor.q_moved', { list: names(moved) })
   if (

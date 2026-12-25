@@ -5,8 +5,10 @@ import { buildSeries, compareLast, type LabChange, type LabPoint, type LabSeries
 import { interpret } from '../labs/interpret'
 import { UNKNOWN_PERSON, type Person } from '../labs/person'
 import { trimesterOf } from '../labs/pregnancy'
+import { findSigns, type LabSign } from '../labs/signs'
 import { formatDay, rangeText, seriesName } from '../labs/text'
 import type { LabTestId } from '../labs/tests'
+import { variationOf } from '../labs/variation'
 import { RISK_CATEGORY_LABELS, RISK_TARGETS, formatProbability } from '../risk/format'
 import { MEASURES, formatDate, measurePoints, type MeasureId } from '../risk/trend'
 import { buildQuestions, type DoctorQuestion } from './questions'
@@ -28,6 +30,8 @@ export interface DoctorSheet {
   normal: string
   /** The names of the tests that cannot be judged. */
   unjudged: string
+  /** Changes over several reports that can be a sign of a chronic disease (FR-20), with their values. */
+  signs: string[]
   hasLabs: boolean
   /** The risk factors that the answers name. */
   factors: string[]
@@ -53,6 +57,8 @@ export interface LabRow {
   change: LabChange
   /** The change in words, for example "Above the range. Further from it than last time". */
   comment: string
+  /** Whether the last change is larger than normal fluctuation (FR-22), `null` without data. */
+  variation: 'real' | 'drift' | 'chance' | null
   outside: boolean
   urgent: boolean
   diabetesRange: boolean
@@ -92,6 +98,7 @@ function labRow(series: LabSeries, conditions: LabConditions | null): LabRow {
   const { urgent, diabetesRange } = series.testId
     ? interpret({ testId: series.testId, ...last.printed }, '', null, conditions?.fasting, conditions?.pregnancy)
     : { urgent: false, diabetesRange: false }
+  const variation = variationKind(series)
   return {
     key: series.key,
     name: short(seriesName(series)),
@@ -101,14 +108,47 @@ function labRow(series: LabSeries, conditions: LabConditions | null): LabRow {
     change,
     comment: [
       outside ? t(`labs.status_${last.status as 'low' | 'high'}`) : '',
-      change === 'unknown' ? '' : t(`labs.change_${change}`),
+      // "Above the range" beside the value before already says that it left the range.
+      change === 'unknown' || change === 'left' ? '' : t(`labs.change_${change}`),
+      variation ? t(`doctor.variation_${variation}`) : '',
     ]
       .filter(Boolean)
       .join('. '),
+    variation,
     outside,
     urgent,
     diabetesRange,
   }
+}
+
+function variationKind(series: LabSeries): LabRow['variation'] {
+  // The row shows the last two results; the verdict has to be about the same two.
+  if (series.points.slice(-2).some(({ value }) => value === null)) return null
+  const variation = variationOf(series)
+  if (!variation) return null
+  if (variation.drift) return 'drift'
+  return variation.real ? 'real' : variation.percent === 0 ? null : 'chance'
+}
+
+/** A sign with its first and last value of every test: from when and to where it goes. */
+function signText({ id, values }: LabSign): string {
+  const nameOf = ({ test, calculated }: LabSign['values'][number]) =>
+    test !== 'egfr'
+      ? t(`labs.${test}`)
+      : calculated
+        ? `${t('signs.egfr')}, ${t('signs.calculated')}`
+        : t('signs.egfr')
+  const tests = [...new Set(values.map(nameOf))].map((name) => {
+    const own = values.filter((value) => nameOf(value) === name)
+    const shown = own.length > 2 ? [own[0], own[own.length - 1]] : own
+    return `${name} ${shown
+      .map(
+        ({ value, unit, bound, takenOn }) =>
+          `${bound ?? ''}${formatNumber(value)} ${unitText(unit)} (${formatDay(takenOn)})`,
+      )
+      .join(' – ')}`
+  })
+  return `${t(`signs.${id}.title`)}: ${tests.join('; ')}`
 }
 
 const ORDER: LabChange[] = ['left', 'further', 'outside', 'unknown', 'closer', 'returned']
@@ -218,6 +258,7 @@ export function buildSheet(
   owner: Person = UNKNOWN_PERSON,
 ): DoctorSheet {
   const { important, known, ...labs } = labParts(reports, owner)
+  const { signs } = findSigns(reports, owner.birthDate)
   const input = result?.input
   const newest = [...reports].sort((a, b) => a.taken_on.localeCompare(b.taken_on)).pop()
   const trimester = trimesterOf(newest?.conditions?.pregnancy)
@@ -227,6 +268,7 @@ export function buildSheet(
   const today = (result?.recommendations ?? []).filter(({ group }) => group === 'today')
   return {
     ...labs,
+    signs: signs.map(signText),
     hasLabs: reports.length > 0,
     person: input
       ? [
@@ -255,7 +297,7 @@ export function buildSheet(
             t(RISK_CATEGORY_LABELS[risk.category]).toLowerCase()
         : []
     }),
-    questions: buildQuestions(result, important, known),
+    questions: buildQuestions(result, important, known, signs),
     urgent: [
       ...important.filter((row) => row.urgent).map(({ name, last }) => `${name} ${last.text} (${last.date})`),
       ...today.map(({ id }) => t(`advice.${id}.title`)),

@@ -379,7 +379,9 @@ questions, adds their own words and downloads the PDF. Links lead there from the
 of lab results and the account page.
 
 - `src/doctor/sheet.ts` chooses the content. The page and the PDF show the same object, so they
-  cannot differ. The change of a result comes from `src/labs/history.ts`.
+  cannot differ. The change of a result comes from `src/labs/history.ts`, the changes over several
+  reports from `src/labs/signs.ts` (FR-20), and whether a change is larger than normal fluctuation
+  from `src/labs/variation.ts` (FR-22).
 - `src/doctor/questions.ts` turns results and recommendations (FR-16) into questions, the most
   important first; six are marked at the start. A test that is already saved is not asked for.
 - `src/doctor/pdf.ts` writes the file in the browser with pdfmake, which is loaded at the click. It

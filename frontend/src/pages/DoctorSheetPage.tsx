@@ -88,17 +88,15 @@ function Sheet({ records, demo }: { records: Records; demo: boolean }) {
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
   const [ownQuestions, setOwnQuestions] = useState('')
-  const [chosen, setChosen] = useState(
-    () => new Set(sheet.questions.slice(0, SUGGESTED).map(({ id }) => id)),
+  // Only what the person changed: the questions can grow when the date of birth is loaded.
+  const [marks, setMarks] = useState<Record<string, boolean>>({})
+  const chosen = new Set(
+    sheet.questions.filter(({ id }, index) => marks[id] ?? index < SUGGESTED).map(({ id }) => id),
   )
   const [state, setState] = useState<'idle' | 'making' | 'ready' | 'error'>('idle')
 
   function toggle(id: string) {
-    setChosen((current) => {
-      const next = new Set(current)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
+    setMarks((current) => ({ ...current, [id]: !chosen.has(id) }))
   }
 
   async function download() {
@@ -298,6 +296,18 @@ function LabSection({ sheet }: { sheet: DoctorSheet }) {
           </tbody>
         </table>
       )}
+      {sheet.signs.length > 0 ? (
+        <>
+          <p>
+            <strong>{t('doctor.signs_title')}:</strong>
+          </p>
+          <ul>
+            {sheet.signs.map((sign) => (
+              <li key={sign}>{sign}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       <Line label={t('doctor.labs_more')} text={sheet.moreOutside} />
       <Line label={t('doctor.labs_normal')} text={sheet.normal} />
       <Line label={t('doctor.labs_unjudged')} text={sheet.unjudged} />
