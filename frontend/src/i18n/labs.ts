@@ -64,8 +64,9 @@ export const labs = {
   'labs.summary_some': '{count} of {total} values are outside their range.',
   'labs.urgent_title': 'Contact a doctor today',
   'labs.urgent_text':
-    'These values are far outside the range: {list}. Check that they match your report. If they ' +
-    'do, contact a doctor today. If you feel very unwell, call an emergency service.',
+    'These values are far outside the range. Check that they match your report. If they do, ' +
+    'contact a doctor today. If you feel very unwell, call an ambulance (103 in Kazakhstan). ' +
+    'Press a value to read why it should not wait and what to do.',
   'labs.urgent_advice':
     'Do not wait for a routine visit. Check the value against your report and contact a doctor today.',
   'labs.why': 'What it may mean',

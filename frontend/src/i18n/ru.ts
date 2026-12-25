@@ -7,6 +7,7 @@ import { installRu } from './install.ru'
 import { labsRu } from './labs.ru'
 import { linksRu } from './links.ru'
 import { signsRu } from './signs.ru'
+import { urgentRu } from './urgent.ru'
 import { variationRu } from './variation.ru'
 import { screeningsRu } from './screenings.ru'
 import { labsReferenceRu } from './labsReference.ru'
@@ -23,6 +24,7 @@ export const ru: Record<TranslationKey, string> = {
   ...linksRu,
   ...signsRu,
   ...whatIfRu,
+  ...urgentRu,
   ...variationRu,
   ...screeningsRu,
   ...sourcesRu,

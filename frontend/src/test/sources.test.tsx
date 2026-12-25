@@ -7,7 +7,7 @@ import { AppRoutes, AppShell } from '../App'
 import { t } from '../i18n'
 import { en } from '../i18n/en'
 import { LAB_TESTS } from '../labs/tests'
-import { ADVICE_SOURCES, LAB_SOURCES, SOURCES, type SourceId } from '../sources'
+import { ADVICE_SOURCES, LAB_SOURCES, SOURCES, URGENT_SOURCES, type SourceId } from '../sources'
 
 describe('the sources of the explanations (FR-24)', () => {
   it.each(LAB_TESTS.map(({ id }) => id))('has sources for every text of %s, and for no other', (id) => {
@@ -20,6 +20,19 @@ describe('the sources of the explanations (FR-24)', () => {
   it('has a source for every recommendation that makes a medical statement', () => {
     const without = Object.entries(ADVICE_SOURCES).filter(([, ids]) => ids.length === 0)
     expect(without.map(([id]) => id)).toEqual(['raised_estimates', 'routine_visit'])
+  })
+
+  it('has a text and sources for every urgent limit, and for no other (FR-27)', () => {
+    const limits = LAB_TESTS.flatMap(({ id, urgent }) =>
+      (['low', 'high'] as const).filter((side) => urgent?.[side] != null).map((side) => `${id}.${side}`),
+    ).sort()
+    const texts = Object.keys(en).filter((key) => /^urgent\..+\./.test(key))
+    expect(Object.keys(URGENT_SOURCES).sort()).toEqual(limits)
+    expect(texts.sort()).toEqual(
+      limits.flatMap((id) => ['why', 'do', 'call'].map((part) => `urgent.${id}.${part}`)).sort(),
+    )
+    // Besides the limit, the text itself needs a source.
+    expect(Object.values(URGENT_SOURCES).filter((ids) => ids.length < 2)).toEqual([])
   })
 
   it('links every page once and over https', () => {

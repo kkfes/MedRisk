@@ -9,6 +9,7 @@ import {
   Lightbulb,
   LockKeyhole,
   MessageCircleQuestionMark,
+  Phone,
   Printer,
   Siren,
   Trash2,
@@ -36,6 +37,7 @@ import {
   otherStatus,
   parseValue,
   questionnaireAnswers,
+  urgentId,
   type Interpretation,
   type LabEntry,
   type LabStatus,
@@ -48,22 +50,28 @@ import { readReport, releasePhotos } from '../labs/readReport'
 import { ageAt, usePerson } from '../labs/person'
 import { findReference, REFERENCE_TESTS, type ReferenceId } from '../labs/reference'
 import { EMPTY_LABS, useLabs } from '../labs/store'
-import { LAB_TESTS, labTest, type LabTestId, type Range } from '../labs/tests'
+import { LAB_TESTS, labTest, type LabTestId, type Range, type UrgentId } from '../labs/tests'
 import { otherName, rangeText } from '../labs/text'
 import { useDraft } from '../questionnaire/draft'
-import { DIABETES_RANGE_SOURCES, LAB_SOURCES, urgentSources } from '../sources'
+import { DIABETES_RANGE_SOURCES, LAB_SOURCES, URGENT_SOURCES } from '../sources'
 import { usePageTitle } from './usePageTitle'
 
 /** `effects`: how the conditions of the test may have changed the value. */
-type Row = LabEntry & Interpretation & { effects: Effect[] }
+type Row = LabEntry & Interpretation & { effects: Effect[]; urgentId: UrgentId | null }
+
+const sideOf = (id: UrgentId) => (id.endsWith('.low') ? 'low' : 'high')
 
 function toRow(entry: LabEntry, sex: Sex | '', age: number | null, conditions: Conditions): Row {
   const result = interpret(entry, sex, age, conditions.fasting)
   // A value in the diabetes range is no normal one, whatever the laboratory prints.
   const status = result.diabetesRange ? 'high' : result.status
+  const urgent = urgentId(entry)
   return {
     ...entry,
     ...result,
+    // Beyond an urgent limit a value is outside the range of either sex: do not wait for the answer.
+    status: result.status ?? (urgent ? sideOf(urgent) : null),
+    urgentId: urgent,
     effects: effectsOn(entry.testId, { status, urgent: result.urgent }, conditions),
   }
 }
@@ -675,7 +683,15 @@ function Findings({
           <Siren aria-hidden="true" />
           <div>
             <h3>{t('labs.urgent_title')}</h3>
-            <p>{t('labs.urgent_text', { list: names(urgent.map((row) => row.testId)) })}</p>
+            <p>{t('labs.urgent_text')}</p>
+            <ul>
+              {urgent.map((row) => (
+                <li key={row.testId}>
+                  <a href={`#finding-${row.testId}`}>{t(`labs.${row.testId}`)}</a>:{' '}
+                  {formatNumber(row.value)} {unitText(row.unit)}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       ) : null}
@@ -727,28 +743,33 @@ function Finding({ row }: { row: Row }) {
           range: rangeText(row.range),
         })}
       </p>
-      <div className="finding__text">
-        <MessageCircleQuestionMark aria-hidden="true" />
-        <div>
-          <h4>{t('labs.why')}</h4>
-          <p>{finding(row.testId, side, '')}</p>
-        </div>
-      </div>
-      <div className="finding__text">
-        {row.urgent ? <HeartHandshake aria-hidden="true" /> : <Lightbulb aria-hidden="true" />}
-        <div>
-          <h4>{t('labs.advice')}</h4>
-          {row.diabetesRange ? <p>{t('labs.diabetes_range')}</p> : null}
-          <p>{row.urgent ? t('labs.urgent_advice') : finding(row.testId, side, '_advice')}</p>
-        </div>
-      </div>
-      <Sources
-        ids={[
-          ...(row.urgent ? urgentSources(row.testId) : []),
-          ...(row.diabetesRange ? DIABETES_RANGE_SOURCES : []),
-          ...(LAB_SOURCES[row.testId][side] ?? []),
-        ]}
-      />
+      {row.urgentId ? (
+        <UrgentAdvice id={row.urgentId} />
+      ) : (
+        <>
+          <div className="finding__text">
+            <MessageCircleQuestionMark aria-hidden="true" />
+            <div>
+              <h4>{t('labs.why')}</h4>
+              <p>{finding(row.testId, side, '')}</p>
+            </div>
+          </div>
+          <div className="finding__text">
+            <Lightbulb aria-hidden="true" />
+            <div>
+              <h4>{t('labs.advice')}</h4>
+              {row.diabetesRange ? <p>{t('labs.diabetes_range')}</p> : null}
+              <p>{finding(row.testId, side, '_advice')}</p>
+            </div>
+          </div>
+          <Sources
+            ids={[
+              ...(row.diabetesRange ? DIABETES_RANGE_SOURCES : []),
+              ...(LAB_SOURCES[row.testId][side] ?? []),
+            ]}
+          />
+        </>
+      )}
       {row.effects.length > 0 ? (
         <div className="finding__text finding__effects">
           <ClipboardCheck aria-hidden="true" />
@@ -760,6 +781,39 @@ function Finding({ row }: { row: Row }) {
         </div>
       ) : null}
     </article>
+  )
+}
+
+/**
+ * The own text of an urgent value (FR-27). It replaces the usual one, which speaks of food,
+ * sport and a visit in the coming days.
+ */
+function UrgentAdvice({ id }: { id: UrgentId }) {
+  return (
+    <>
+      <div className="finding__text">
+        <MessageCircleQuestionMark aria-hidden="true" />
+        <div>
+          <h4>{t('urgent.why')}</h4>
+          <p>{t(`urgent.${id}.why`)}</p>
+        </div>
+      </div>
+      <div className="finding__text">
+        <HeartHandshake aria-hidden="true" />
+        <div>
+          <h4>{t('urgent.do')}</h4>
+          <p>{t(`urgent.${id}.do`)}</p>
+        </div>
+      </div>
+      <div className="finding__text finding__call">
+        <Phone aria-hidden="true" />
+        <div>
+          <h4>{t('urgent.call')}</h4>
+          <p>{t(`urgent.${id}.call`)}</p>
+        </div>
+      </div>
+      <Sources ids={URGENT_SOURCES[id]} />
+    </>
   )
 }
 
