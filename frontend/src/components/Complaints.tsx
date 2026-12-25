@@ -98,6 +98,30 @@ export function Complaints() {
   )
 }
 
+/** The numbers to call for the marked symptoms, for a place that has no room for the whole advice. */
+export function ComplaintCalls() {
+  const [complaints] = useComplaints()
+  const urgent = symptomsOf(complaints).marked.filter(({ level }) => level === 'call')
+  if (urgent.length === 0) return null
+  return (
+    <p className="complaints__calls">
+      <CallButton number="103" />
+      {urgent.some(({ id }) => id === 'self_harm') ? <CallButton number="111" /> : null}
+    </p>
+  )
+}
+
+/** Leads to the question, as long as it has no answer. */
+export function ComplaintsPrompt({ text }: { text: string }) {
+  const [{ answer }] = useComplaints()
+  if (answer !== null) return null
+  return (
+    <p className="brief__ask">
+      {text} <a href="#complaints-title">{t('brief.answer')}</a>
+    </p>
+  )
+}
+
 /**
  * How soon to get help. In the card above it stays in sight while the symptoms are marked.
  * `repeated`: a second one on the same page, which a screen reader does not announce again.

@@ -57,7 +57,7 @@ export const complaintsKk: Record<keyof typeof complaints, string> = {
   'complaints.verdict_today_text': 'Талдаулар не көрсетсе де, дәрігерге бүгін хабарласыңыз.',
   'complaints.verdict_unknown_text': 'Оларды дәрігерге көрсетіп, шағымыңызды айтыңыз.',
   'complaints.verdict_none_text':
-    'Талдаулар өзіңізді қалай сезінетініңізді көрсетпейді. Сізді бірдеңе мазаласа, жоғарыдағы сұраққа жауап беріңіз.',
+    'Талдаулар өзіңізді қалай сезінетініңізді көрсетпейді.',
   'complaints.estimates_text':
     'Бағалау шағымдарыңызды ескермейді. Алдымен солар туралы кеңесті орындаңыз.',
   'complaints.advice_title': 'Шағымыңызды дәрігерге айтыңыз',

@@ -21,6 +21,7 @@ import { ReportScreenings } from '../components/ScreeningLinks'
 import { SendButton, SendStatus } from '../components/SendResult'
 import { useSendResult } from '../components/useSendResult'
 import { QUESTION_ICONS, factorIcon } from '../components/icons'
+import { ReportSummary } from '../components/ReportSummary'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
 import { WhatIf } from '../components/WhatIf'
 import { useInView } from '../components/useInView'
@@ -30,7 +31,6 @@ import { describeInput, inputLabels } from '../risk/describeInput'
 import {
   RISK_TARGETS,
   largestContribution,
-  raisedTargets,
   riskTargetTitle,
   shareOfLargest,
   sortFactorsByContribution,
@@ -41,7 +41,7 @@ import { usePageTitle } from './usePageTitle'
 /**
  * The risk report (FR-03, FR-04, NFR-06).
  *
- * The screen shows, for **every** risk: the numeric value, the category with its
+ * It starts with a brief result over all risks (FR-30). Then the screen shows, for **every** risk: the numeric value, the category with its
  * symbol and text label, the plain-language summary of the API and the
  * disclaimer. Below that, the factors are listed with their direction and their
  * magnitude, sorted by the size of their contribution. Between them stand the
@@ -118,11 +118,13 @@ export function ReportPage() {
         <span>{serverText(result.disclaimer)}</span>
       </p>
 
+      <ReportSummary result={result} />
+
       <Complaints />
 
       <section className="section" aria-labelledby="risk-title">
-        <h2 className="visually-hidden" id="risk-title">{t('report.risk_title')}</h2>
-        <Overview risks={result.risks} />
+        <h2 id="risk-title">{t('report.risk_title')}</h2>
+        <p>{t('report.overview_note')}</p>
         <div className="risk-grid">
           {result.risks.map((risk) => (
             <RiskBlock key={risk.target} risk={risk} />
@@ -215,33 +217,6 @@ export function ReportPage() {
         {t('report.model_version')}: {result.model_version}
       </p>
     </>
-  )
-}
-
-/** The whole report in one sentence. It is not a total: the risks cannot be added up. */
-function Overview({ risks }: { risks: RiskEstimate[] }) {
-  const raised = raisedTargets(risks)
-  const total = risks.length
-  const [complaints] = useComplaints()
-  return (
-    <div className="card overview">
-      <h3>{t('report.overview_title')}</h3>
-      <p>
-        {raised.length > 0
-          ? t('report.overview_raised', {
-              count: raised.length,
-              total,
-              list: raised.map((target) => t(`risk_short.${target}`).toLowerCase()).join(', '),
-            })
-          : t('report.overview_none', { total })}
-      </p>
-      {urgencyOf(complaints) !== 'none' ? (
-        <p>
-          <strong>{t('complaints.estimates_text')}</strong>
-        </p>
-      ) : null}
-      <p className="sheet__note">{t('report.overview_note')}</p>
-    </div>
   )
 }
 

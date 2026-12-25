@@ -1,4 +1,5 @@
 import { advice } from './advice'
+import { briefEn } from './brief'
 import { complaints } from './complaints'
 import { conditions } from './conditions'
 import { known } from './known'
@@ -23,6 +24,7 @@ import { whatIf } from './whatIf'
  * grouped by the screen that uses them.
  */
 export const en = {
+  ...briefEn,
   ...labs,
   ...labsReference,
   ...complaints,
