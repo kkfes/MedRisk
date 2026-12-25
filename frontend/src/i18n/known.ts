@@ -100,6 +100,10 @@ export const known = {
   'pregnancy.range_not': 'ordinary, not for pregnancy',
   'pregnancy.range_none': 'no reliable range for pregnancy',
   'pregnancy.not_judged': 'Not judged',
+  'pregnancy.verdict_none': 'The values we could judge are within the range',
+  'pregnancy.verdict_none_text':
+    'The other values cannot be judged in a pregnancy. Read below ' +
+    'which ones, and show them to your doctor.',
   'pregnancy.unjudged_title': 'Not judged because of the pregnancy',
   'pregnancy.unjudged_text':
     'Pregnancy changes these values, and we found no reliable range for them. MedRisk therefore ' +

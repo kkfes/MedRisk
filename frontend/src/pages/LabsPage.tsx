@@ -657,11 +657,14 @@ function Verdict({
   outside,
   others,
   hasLinks,
+  hasUnjudged,
 }: {
   total: number
   outside: Row[]
   others: number
   hasLinks: boolean
+  /** A pregnancy leaves values without a verdict. */
+  hasUnjudged: boolean
 }) {
   const [complaints] = useComplaints()
   const urgency = urgencyOf(complaints)
@@ -683,7 +686,9 @@ function Verdict({
     ? 'complaints.verdict_call'
     : urgency === 'unknown' && (kind === 'none' || kind === 'some')
       ? 'complaints.verdict_unknown'
-      : `labs.verdict_${kind}`
+      : kind === 'none' && hasUnjudged
+        ? 'pregnancy.verdict_none'
+        : `labs.verdict_${kind}`
   return (
     <div className={`card verdict verdict--${comesFirst ? 'urgent' : kind}`}>
       <Ring share={normal / total} tone={kind === 'urgent' ? 'very_high' : 'brand'}>
@@ -717,13 +722,15 @@ function Verdict({
                     ? 'labs.others_text'
                     : hasLinks
                       ? 'links.verdict_none_text'
-                      : 'labs.verdict_none_text',
+                      : hasUnjudged
+                        ? 'pregnancy.verdict_none_text'
+                        : 'labs.verdict_none_text',
                 )}
           </p>
         )}
         {complaints.answer === null ? <p>{t('complaints.verdict_none_text')}</p> : null}
       </div>
-      {kind === 'none' && urgency === 'none' ? <CircleCheckBig className="verdict__icon" aria-hidden="true" /> : null}
+      {kind === 'none' && urgency === 'none' && !hasUnjudged ? <CircleCheckBig className="verdict__icon" aria-hidden="true" /> : null}
     </div>
   )
 }
@@ -748,6 +755,7 @@ function Findings({
   const judged = rows.filter((row) => row.status !== null)
   const judgedOthers = others.filter(({ status }) => status !== null)
   const total = judged.length + judgedOthers.length
+  const hasUnjudged = trimester !== null && total < rows.length + others.length
   const unjudged = trimester ? (
     <PregnancyUnjudged
       rows={rows.filter((row) => row.pregnancy === 'none' && row.status === null && row.usualStatus)}
@@ -794,7 +802,7 @@ function Findings({
           </div>
         </div>
       ) : null}
-      <Verdict total={total} outside={outside} others={outsideOthers.length} hasLinks={links.length > 0} />
+      <Verdict total={total} outside={outside} others={outsideOthers.length} hasLinks={links.length > 0} hasUnjudged={hasUnjudged} />
       {children}
       <LabLinks links={links} />
       {count > 0 ? <h2 className="findings__title">{t('labs.summary_title')}</h2> : null}

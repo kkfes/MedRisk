@@ -259,6 +259,9 @@ describe('the questions on the lab page (FR-29)', () => {
     expect(screen.queryByRole('article', { name: 'Total cholesterol' })).toBeNull()
     expect(screen.getByLabelText(t('pregnancy.second'))).toBeChecked()
 
+    await add('Potassium', '4.2')
+    expect(screen.getByRole('heading', { name: t('pregnancy.verdict_none') })).toBeInTheDocument()
+
     await add('Creatinine (kidneys)', '85')
     const card = screen.getByRole('article', { name: 'Creatinine (kidneys)' })
     expect(card).toHaveTextContent(t('pregnancy.creatinine'))

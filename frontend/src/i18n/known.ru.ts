@@ -94,6 +94,10 @@ export const knownRu: Record<keyof typeof known, string> = {
   'pregnancy.range_not': 'обычная, не для беременных',
   'pregnancy.range_none': 'нет надёжной нормы для беременных',
   'pregnancy.not_judged': 'Не оценено',
+  'pregnancy.verdict_none': 'Показатели, которые можно оценить, в норме',
+  'pregnancy.verdict_none_text':
+    'Остальные показатели при беременности оценить нельзя. Ниже написано ' +
+    'какие, покажите их врачу.',
   'pregnancy.unjudged_title': 'Не оценено из-за беременности',
   'pregnancy.unjudged_text':
     'Беременность меняет эти показатели, а надёжных норм для них мы не нашли. Поэтому MedRisk не ' +

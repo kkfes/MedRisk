@@ -99,6 +99,10 @@ export const knownKk: Record<keyof typeof known, string> = {
   'pregnancy.range_not': 'әдеттегі, жүктілерге арналмаған',
   'pregnancy.range_none': 'жүктілерге арналған сенімді норма жоқ',
   'pregnancy.not_judged': 'Бағаланбады',
+  'pregnancy.verdict_none': 'Бағалауға болатын көрсеткіштер қалыпты',
+  'pregnancy.verdict_none_text':
+    'Қалған көрсеткіштерді жүктілік кезінде бағалау мүмкін емес. Олардың ' +
+    'қайсысы екені төменде жазылған, дәрігерге көрсетіңіз.',
   'pregnancy.unjudged_title': 'Жүктілікке байланысты бағаланбады',
   'pregnancy.unjudged_text':
     'Жүктілік бұл көрсеткіштерді өзгертеді, ал олар үшін сенімді норма таппадық. Сондықтан ' +
