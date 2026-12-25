@@ -55,9 +55,6 @@ export const labsRu: Record<keyof typeof labs, string> = {
   'labs.verdict_none_text':
     'Ни один показатель, который удалось сравнить, не выходит за границы нормы. Сохраните бланк ' +
     'и сравните его со следующим.',
-  'labs.verdict_some_text':
-    'Ниже простыми словами написано, что может значить каждый из этих показателей и что делать ' +
-    'дальше: {list}.',
   'labs.count_normal': 'в норме',
   'labs.summary_title': 'На что обратить внимание',
   'labs.summary_none': 'Все показатели в пределах нормы: {total}.',

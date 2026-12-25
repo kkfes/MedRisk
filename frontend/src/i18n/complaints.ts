@@ -58,7 +58,7 @@ export const complaints = {
   'complaints.verdict_today_text': 'Contact a doctor today, whatever the lab results show.',
   'complaints.verdict_unknown_text': 'Show them to a doctor together with your complaint.',
   'complaints.verdict_none_text':
-    'Lab results do not show how you feel. If something bothers you, answer the question above.',
+    'Lab results do not show how you feel.',
   'complaints.estimates_text':
     'The estimates do not take your complaints into account. Follow the advice about them first.',
   'complaints.advice_title': 'Tell a doctor about your complaint',

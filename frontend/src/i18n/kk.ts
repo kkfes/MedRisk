@@ -1,4 +1,5 @@
 import { adviceKk } from './advice.kk'
+import { briefKk } from './brief.kk'
 import { complaintsKk } from './complaints.kk'
 import { conditionsKk } from './conditions.kk'
 import { knownKk } from './known.kk'
@@ -23,6 +24,7 @@ import { whatIfKk } from './whatIf.kk'
  * takes the same endings, because it is read as "пайыз".
  */
 export const kk: Record<TranslationKey, string> = {
+  ...briefKk,
   ...labsKk,
   ...labsReferenceKk,
   ...complaintsKk,

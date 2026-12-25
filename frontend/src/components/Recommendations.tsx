@@ -18,6 +18,7 @@ import type { AssessmentResult, RecommendationGroup, RecommendationId } from '..
 import { t } from '../i18n'
 import { useComplaints } from '../complaints/store'
 import { urgencyOf } from '../complaints/symptoms'
+import { knownRecommendations } from '../risk/firstSteps'
 import { bodyMassIndex, raisedTargets } from '../risk/format'
 import { ADVICE_SOURCES, EMERGENCY_SOURCES } from '../sources'
 import { ComplaintsAlert } from './Complaints'
@@ -56,7 +57,7 @@ const ICONS: Record<RecommendationId, LucideIcon> = {
  * answers; an identifier this version of the site does not know is left out.
  */
 export function Recommendations({ result }: { result: AssessmentResult }) {
-  const known = (result.recommendations ?? []).filter(({ id }) => id in ICONS)
+  const known = knownRecommendations(result)
   const idsOf = (group: RecommendationGroup) =>
     known.filter((item) => item.group === group).map(({ id }) => id)
   const today = idsOf('today')
@@ -164,7 +165,7 @@ function AdviceList({
       {ids.map((id) => {
         const Icon = ICONS[id]
         return (
-          <li key={id}>
+          <li key={id} id={`advice-${id}`}>
             <Icon aria-hidden="true" />
             <div>
               <h4>{t(`advice.${id}.title`)}</h4>
