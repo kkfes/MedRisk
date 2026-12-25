@@ -7,7 +7,7 @@ import type { LabTestId, UrgentId } from './labs/tests'
  *
  * Every page was opened and compared with the text it stands under, on 25 December 2026.
  * After a change of a text in `i18n/labs*.ts`, `i18n/urgent*.ts` or `i18n/advice*.ts`, check that its sources
- * still support it. A Kazakhstan protocol comes first where one covers the text. The
+ * still support it, also after a change in `complaints/symptoms.ts`. A Kazakhstan protocol comes first where one covers the text. The
  * Kazakhstan protocol on hypertension (2019) is no longer in force, so the blood pressure
  * follows the European guideline of 2024.
  */
@@ -578,6 +578,51 @@ const SOURCE_LIST = {
     label: 'source.norwich_high_platelets',
     language: 'en',
     url: 'https://www.nnuh.nhs.uk/publication/download/thrombocytosis-advice-leaflet-h-a005-v9',
+  },
+  kz_ambulance: {
+    label: 'source.kz_ambulance',
+    language: 'ru',
+    url: 'https://zakon.uchet.kz/rus/docs/V2000021713',
+  },
+  kz_111: {
+    label: 'source.kz_111',
+    language: 'ru',
+    url: 'https://www.gov.kz/situations/677/1457?lang=ru',
+  },
+  medline_emergency: {
+    label: 'source.medline',
+    language: 'en',
+    url: 'https://medlineplus.gov/ency/patientinstructions/000593.htm',
+  },
+  nhs_chest_pain: {
+    label: 'source.nhs_chest_pain',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/chest-pain/',
+  },
+  nhs_stroke: {
+    label: 'source.nhs_stroke',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/stroke/symptoms/',
+  },
+  nhs_dvt: {
+    label: 'source.nhs_dvt',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/',
+  },
+  nhs_jaundice: {
+    label: 'source.nhs_jaundice',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/jaundice/',
+  },
+  nhs_blood_urine: {
+    label: 'source.nhs_blood_urine',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/blood-in-urine/',
+  },
+  nhs_suicidal: {
+    label: 'source.nhs_suicidal',
+    language: 'en',
+    url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/',
   },
   bsg_iron: {
     label: 'source.bsg_iron',

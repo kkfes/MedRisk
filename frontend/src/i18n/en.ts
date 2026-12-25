@@ -1,4 +1,5 @@
 import { advice } from './advice'
+import { complaints } from './complaints'
 import { conditions } from './conditions'
 import { known } from './known'
 import { doctorSheet } from './doctorSheet'
@@ -23,6 +24,7 @@ import { whatIf } from './whatIf'
 export const en = {
   ...labs,
   ...labsReference,
+  ...complaints,
   ...conditions,
   ...known,
   ...advice,

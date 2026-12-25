@@ -1,4 +1,5 @@
 import { adviceKk } from './advice.kk'
+import { complaintsKk } from './complaints.kk'
 import { conditionsKk } from './conditions.kk'
 import { knownKk } from './known.kk'
 import { doctorSheetKk } from './doctorSheet.kk'
@@ -24,6 +25,7 @@ import { whatIfKk } from './whatIf.kk'
 export const kk: Record<TranslationKey, string> = {
   ...labsKk,
   ...labsReferenceKk,
+  ...complaintsKk,
   ...conditionsKk,
   ...knownKk,
   ...adviceKk,

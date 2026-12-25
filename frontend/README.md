@@ -364,6 +364,30 @@ half of the values, mostly because of table lines and coloured cells.
 The formatting rules live in `src/risk/format.ts` (symbols, badge classes,
 percentages, the sorting), the list of the answers in `src/risk/describeInput.ts`.
 
+## The complaints (FR-26)
+
+The lab page and the report ask "Does anything bother you now?" (`src/components/Complaints.tsx`). The
+person marks symptoms or describes them in words. An urgent symptom gives the advice to call 103 or to
+contact a doctor the same day, whatever the lab results and the estimates say, and the pages no longer
+sound as if all is well. The sheet for the doctor takes the complaints over.
+
+- `src/complaints/symptoms.ts` holds the 13 symptoms with their urgency and sources: the Kazakh order
+  on emergency care, MedlinePlus and the NHS. The texts are in `src/i18n/complaints*.ts`.
+- `src/complaints/words.ts` looks for word stems in Russian, Kazakh and English. It understands no
+  sentences: "no chest pain" is found too, and the person can take the mark away. We prefer a false
+  alarm to a missed symptom.
+- **A complaint that is not recognised is never called harmless.** The page says that it cannot judge it
+  and when to get help. The list of words cannot be complete; `src/test/complaints.test.tsx` holds the
+  phrases it was tried with, all of them made up by us.
+- The complaints stay in the memory of the tab. They are neither sent nor stored, and signing out
+  removes them, so the rules are in the browser and not on the server like those of FR-16. The letter
+  with the result does not contain them, and the page says so.
+
+What is our choice and not the wording of a source: chest pain asks for an ambulance also when it comes
+and goes, where the NHS sends to a family doctor; the rule of 24 hours for symptoms that have passed is
+given by the NHS for a stroke, and we use it for all of them. No physician has reviewed the list, the
+rules or the texts.
+
 ## The free screenings in Kazakhstan (FR-21)
 
 `/screenings` shows by year of birth and sex what a polyclinic checks for free, this year and later.
