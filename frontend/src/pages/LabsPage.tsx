@@ -14,7 +14,7 @@ import {
   Stethoscope,
   Trash2,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { LabConditions as Conditions, Sex } from '../api/types'
 import { Complaints } from '../components/Complaints'
@@ -209,8 +209,9 @@ export function LabsPage() {
       others.some(({ isKnown, range }) => isKnown && range === null))
 
   // The result stands below the form, often outside the screen: without this step a
-  // person sees no change after the upload and chooses the file again.
-  useEffect(() => {
+  // person sees no change after the upload and chooses the file again. A layout effect moves
+  // the focus together with the result; after `useEffect` it could be lost for a moment.
+  useLayoutEffect(() => {
     if (resultsRead > 0) showResult()
   }, [resultsRead])
 

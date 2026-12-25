@@ -353,6 +353,25 @@ describe('the lab results page', () => {
     )
   })
 
+  it('moves the focus together with the result, not a moment later', async () => {
+    const { user } = renderPage()
+    // The file is read in the background, so React can delay everything that is not a layout effect.
+    const seen = new Promise<[Element | null, Element | null]>((resolve) => {
+      new MutationObserver((_changes, observer) => {
+        const result = screen.queryByText(/^Tests found: 20\./)
+        if (result) {
+          observer.disconnect()
+          resolve([result.closest('p'), document.activeElement])
+        }
+      }).observe(document.body, { childList: true, subtree: true })
+    })
+
+    await user.upload(screen.getByLabelText('PDF or photo of your results'), pdfFile())
+
+    const [result, focused] = await seen
+    expect(focused).toBe(result)
+  })
+
   it('moves to the result after every upload and says beside the file that it is read', async () => {
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
     const { user } = renderPage()
