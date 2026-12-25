@@ -61,4 +61,12 @@ export const sourcesKk: Record<keyof typeof sources, string> = {
   'source.mayo_neutropenia': 'Mayo Clinic, АҚШ: лейкоциттердің төмендеуі',
   'source.mayo_protein': 'Mayo Clinic, АҚШ: қандағы ақуыздың жоғарылауы',
   'source.medline': 'MedlinePlus, АҚШ Ұлттық медицина кітапханасы',
+  'source.kz_ambulance': 'ҚР: жедел медициналық көмек көрсету қағидалары, ҚР ДСМ-225/2020 бұйрығы',
+  'source.kz_111': 'gov.kz: 111 байланыс орталығы',
+  'source.nhs_chest_pain': 'NHS, Ұлыбритания: кеуденің ауыруы',
+  'source.nhs_stroke': 'NHS, Ұлыбритания: инсульт белгілері',
+  'source.nhs_dvt': 'NHS, Ұлыбритания: аяқ көктамырындағы тромб',
+  'source.nhs_jaundice': 'NHS, Ұлыбритания: сарғаю',
+  'source.nhs_blood_urine': 'NHS, Ұлыбритания: зәрдегі қан',
+  'source.nhs_suicidal': 'NHS, Ұлыбритания: өз-өзіне қол жұмсау ойлары кезіндегі көмек',
 }

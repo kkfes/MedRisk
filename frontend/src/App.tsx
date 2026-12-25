@@ -32,6 +32,8 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { QuestionnairePage } from './pages/QuestionnairePage'
 import { ReportPage } from './pages/ReportPage'
 import { ScreeningsPage } from './pages/ScreeningsPage'
+import { ComplaintsContext, useComplaints } from './complaints/store'
+import { NO_COMPLAINTS } from './complaints/symptoms'
 import { DraftContext, EMPTY_DRAFT, useDraft } from './questionnaire/draft'
 
 /**
@@ -51,33 +53,36 @@ export function AppShell({
   const [store] = useState(() => session ?? new SessionStore())
   const draft = useState(EMPTY_DRAFT)
   const labs = useState(EMPTY_LABS)
+  const complaints = useState(NO_COMPLAINTS)
   const locale = useLocale()
 
   return (
     <ApiContext.Provider value={api}>
       <SessionContext.Provider value={store}>
         <DraftContext.Provider value={draft}>
-          <LabContext.Provider value={labs}>
-            <div className="backdrop" aria-hidden="true" />
-            <a className="skip-link" href="#main-content">
-              {t('app.skip_to_content')}
-            </a>
+          <ComplaintsContext.Provider value={complaints}>
+            <LabContext.Provider value={labs}>
+              <div className="backdrop" aria-hidden="true" />
+              <a className="skip-link" href="#main-content">
+                {t('app.skip_to_content')}
+              </a>
 
-            <SiteHeader />
+              <SiteHeader />
 
-            {api.mode === 'mock' ? <p className="demo-notice">{t('app.mock_notice')}</p> : null}
+              {api.mode === 'mock' ? <p className="demo-notice">{t('app.mock_notice')}</p> : null}
 
-            <MainContent>
-              {/* A new language builds the page again. What the person entered is kept above. */}
-              <Fragment key={locale}>{children}</Fragment>
-            </MainContent>
+              <MainContent>
+                {/* A new language builds the page again. What the person entered is kept above. */}
+                <Fragment key={locale}>{children}</Fragment>
+              </MainContent>
 
-            <footer className="site-footer">
-              <p>
-                {t('app.footer_note')} <Link to="/app">{t('app.install_link')}</Link>
-              </p>
-            </footer>
-          </LabContext.Provider>
+              <footer className="site-footer">
+                <p>
+                  {t('app.footer_note')} <Link to="/app">{t('app.install_link')}</Link>
+                </p>
+              </footer>
+            </LabContext.Provider>
+          </ComplaintsContext.Provider>
         </DraftContext.Provider>
       </SessionContext.Provider>
     </ApiContext.Provider>
@@ -89,11 +94,13 @@ function SiteHeader() {
   const store = useSessionStore()
   const [, setDraft] = useDraft()
   const [, setLabs] = useLabs()
+  const [, setComplaints] = useComplaints()
 
   function signOut() {
     // The answers belong to the person who signs out.
     setDraft(EMPTY_DRAFT)
     setLabs(EMPTY_LABS)
+    setComplaints(NO_COMPLAINTS)
     store.end('signed_out')
   }
 

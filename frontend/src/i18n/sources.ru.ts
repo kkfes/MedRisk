@@ -61,4 +61,12 @@ export const sourcesRu: Record<keyof typeof sources, string> = {
   'source.mayo_neutropenia': 'Mayo Clinic, США: низкие лейкоциты',
   'source.mayo_protein': 'Mayo Clinic, США: повышенный белок в крови',
   'source.medline': 'MedlinePlus, Национальная медицинская библиотека США',
+  'source.kz_ambulance': 'РК: правила скорой медицинской помощи, приказ ҚР ДСМ-225/2020',
+  'source.kz_111': 'gov.kz: контакт-центр 111',
+  'source.nhs_chest_pain': 'NHS, Великобритания: боль в груди',
+  'source.nhs_stroke': 'NHS, Великобритания: признаки инсульта',
+  'source.nhs_dvt': 'NHS, Великобритания: тромб в вене ноги',
+  'source.nhs_jaundice': 'NHS, Великобритания: желтуха',
+  'source.nhs_blood_urine': 'NHS, Великобритания: кровь в моче',
+  'source.nhs_suicidal': 'NHS, Великобритания: помощь при мыслях о самоубийстве',
 }

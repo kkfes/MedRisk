@@ -13,6 +13,9 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, RiskEstimate } from '../api/types'
 import { useSession } from '../auth/SessionContext'
+import { Complaints } from '../components/Complaints'
+import { useComplaints } from '../complaints/store'
+import { urgencyOf } from '../complaints/symptoms'
 import { Recommendations } from '../components/Recommendations'
 import { ReportScreenings } from '../components/ScreeningLinks'
 import { SendButton, SendStatus } from '../components/SendResult'
@@ -47,6 +50,7 @@ import { usePageTitle } from './usePageTitle'
 export function ReportPage() {
   const api = useApi()
   const { session } = useSession()
+  const [complaints] = useComplaints()
   const { id } = useParams<{ id: string }>()
   const location = useLocation()
   const passed = (location.state as { result?: AssessmentResult } | null)?.result
@@ -114,7 +118,9 @@ export function ReportPage() {
         <span>{serverText(result.disclaimer)}</span>
       </p>
 
-      <section aria-labelledby="risk-title">
+      <Complaints />
+
+      <section className="section" aria-labelledby="risk-title">
         <h2 className="visually-hidden" id="risk-title">{t('report.risk_title')}</h2>
         <Overview risks={result.risks} />
         <div className="risk-grid">
@@ -199,6 +205,9 @@ export function ReportPage() {
         ) : null}
       </p>
       {session ? <SendStatus state={sending} email={session.user.email} /> : null}
+      {session && sending.step === 'sent' && urgencyOf(complaints) !== 'none' ? (
+        <p className="notice">{t('complaints.not_in_letter')}</p>
+      ) : null}
 
       {session ? null : <p className="notice">{t('report.guest_note')}</p>}
 
@@ -213,6 +222,7 @@ export function ReportPage() {
 function Overview({ risks }: { risks: RiskEstimate[] }) {
   const raised = raisedTargets(risks)
   const total = risks.length
+  const [complaints] = useComplaints()
   return (
     <div className="card overview">
       <h3>{t('report.overview_title')}</h3>
@@ -225,6 +235,11 @@ function Overview({ risks }: { risks: RiskEstimate[] }) {
             })
           : t('report.overview_none', { total })}
       </p>
+      {urgencyOf(complaints) !== 'none' ? (
+        <p>
+          <strong>{t('complaints.estimates_text')}</strong>
+        </p>
+      ) : null}
       <p className="sheet__note">{t('report.overview_note')}</p>
     </div>
   )

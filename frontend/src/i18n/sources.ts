@@ -60,4 +60,12 @@ export const sources = {
   'source.mayo_neutropenia': 'Mayo Clinic, USA: low white cells',
   'source.mayo_protein': 'Mayo Clinic, USA: high blood protein',
   'source.medline': 'MedlinePlus, US National Library of Medicine',
+  'source.kz_ambulance': 'Kazakhstan: rules of emergency medical care, order ҚР ДСМ-225/2020',
+  'source.kz_111': 'gov.kz: contact centre 111',
+  'source.nhs_chest_pain': 'NHS, UK: chest pain',
+  'source.nhs_stroke': 'NHS, UK: signs of a stroke',
+  'source.nhs_dvt': 'NHS, UK: blood clot in a leg',
+  'source.nhs_jaundice': 'NHS, UK: jaundice',
+  'source.nhs_blood_urine': 'NHS, UK: blood in urine',
+  'source.nhs_suicidal': 'NHS, UK: help with thoughts of suicide',
 } as const

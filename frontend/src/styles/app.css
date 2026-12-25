@@ -979,6 +979,35 @@ body {
   border-radius: var(--radius-md);
 }
 
+.complaints .choice { border-radius: var(--radius-md); }
+.complaints__alerts { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+.complaints__alerts .urgent { margin: 0; }
+.complaints__alerts .btn { margin-top: var(--space-3); }
+.complaints__privacy { margin-top: var(--space-3); }
+.complaints__self-harm { margin-bottom: var(--space-4); }
+.complaints__self-harm .btn { margin-top: var(--space-3); }
+.verdict .verdict__complaint { margin-bottom: var(--space-3); }
+.complaints__calls { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+.complaints__unknown h3 { margin: 0 0 var(--space-1); color: inherit; }
+.complaints__unknown p { max-width: none; margin: 0; }
+
+/* The answer stays in sight while the person marks symptoms further up. */
+.complaints .complaints__alerts {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 1;
+}
+
+@media (max-width: 960px) {
+  .complaints .complaints__alerts {
+    bottom: calc(var(--layout-tab-bar-height) + var(--space-2) + env(safe-area-inset-bottom));
+  }
+
+  .complaints__alerts .urgent { gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+  .complaints__alerts h3 { margin: 0; }
+  .complaints__alerts .btn { margin-top: var(--space-2); }
+}
+
 @media print {
   .labs-photo { display: none; }
 }
