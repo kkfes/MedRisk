@@ -1,4 +1,5 @@
-import type { LabReport, LabReportInput, Sex } from '../api/types'
+import type { LabConditions, LabReport, LabReportInput, Sex } from '../api/types'
+import { NO_CONDITIONS } from './conditions'
 import {
   convertLimit,
   factorOf,
@@ -18,7 +19,11 @@ import { LAB_TESTS, type LabTestId, type Range } from './tests'
 const isKnownTest = (id: string): id is LabTestId => LAB_TESTS.some((test) => test.id === id)
 
 /** The values in the form of the API. A value that is no number is left out. */
-export function toReportInput({ entries, others, sex, takenOn }: LabState, knownSex: Sex | ''): LabReportInput {
+export function toReportInput(
+  { entries, others, sex, takenOn, conditions }: LabState,
+  knownSex: Sex | '',
+): LabReportInput {
+  const { fasting, ill, medicines } = conditions
   return {
     taken_on: takenOn,
     sex: sex || knownSex || null,
@@ -40,6 +45,7 @@ export function toReportInput({ entries, others, sex, takenOn }: LabState, known
         printed_range: printedRange ?? null,
         sample,
       })),
+    conditions: fasting || ill || medicines.length > 0 ? { fasting, ill, medicines } : null,
   }
 }
 
@@ -48,6 +54,7 @@ export function toLabState(report: LabReport): LabState {
   const state: LabState = {
     sex: report.sex ?? '',
     takenOn: report.taken_on,
+    conditions: report.conditions ?? NO_CONDITIONS,
     file: null,
     unread: [],
     saved: null,
@@ -99,8 +106,13 @@ export function hasMixedSex(reports: LabReport[]): boolean {
   return new Set(reports.flatMap(({ sex }) => sex ?? [])).size > 1
 }
 
-export function entryStatus(entry: LabEntry, sex: Sex | '', age: number | null = null): LabStatus | null {
-  const { status, diabetesRange } = interpret(entry, sex, age)
+export function entryStatus(
+  entry: LabEntry,
+  sex: Sex | '',
+  age: number | null = null,
+  fasting: LabConditions['fasting'] = null,
+): LabStatus | null {
+  const { status, diabetesRange } = interpret(entry, sex, age, fasting)
   // A value in the diabetes range counts even if the laboratory calls it normal.
   return status === 'normal' && diabetesRange ? 'high' : status
 }
@@ -182,7 +194,7 @@ export function buildSeries(reports: LabReport[], person: Person = UNKNOWN_PERSO
               low: convertLimit(range.low, factor),
               high: convertLimit(range.high, factor),
             },
-            status: entryStatus(entry, sex, age),
+            status: entryStatus(entry, sex, age, report.conditions?.fasting ?? null),
           }
         }),
       },

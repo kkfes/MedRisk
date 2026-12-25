@@ -156,6 +156,7 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/reference.ts` | 34 more tests with a general range and its source, but without an explanation. Used when the report prints no range and in the list of tests to type in. A test is recognised by name and unit; the file says which tests are left out and why. |
 | `src/labs/person.ts` | Sex and date of birth of the signed-in person: some ranges depend on the sex, the one of ESR also on the age. |
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
+| `src/labs/conditions.ts` | What food, an infection and medicines may have done to a result (FR-23), one rule with a source for each. A rule applies only to the results it can explain, and never to an urgent one. |
 | `src/labs/takenOn.ts` | Finds the date of the sample. A date that can be read in two ways, or two different dates, leave the field empty. |
 | `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. A test of `reference.ts` keeps its series under another name, unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
 | `src/labs/variation.ts` | Tells a real change from normal fluctuation, see below. |
@@ -192,6 +193,8 @@ What is our choice and not the wording of a guideline:
 - The eGFR that the laboratory printed wins. Without it the site calculates it from creatinine, sex and
   the date of birth of the account (CKD-EPI 2021). A printed and a calculated rate are not compared for
   the fall of 20 %, because the formulas can differ.
+- Glucose measured after a meal (FR-23) counts only from 11.1 mmol/L, because the other limits are for an
+  empty stomach.
 - Reports with two different sexes are not compared. Two reports of one day count once.
 
 The rules are for adults who are not pregnant. No physician has reviewed the rules and texts yet, and
@@ -200,7 +203,8 @@ they were tried on made-up reports only. Everything is calculated in the browser
 The page of one report starts with an overall verdict and a ring with the number of normal values. Every value
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
-Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
+Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire. Glucose stays out
+when the person had eaten before the test.
 
 ### Real change or chance (FR-22)
 
@@ -223,6 +227,14 @@ Limits: the data come from healthy adults; two laboratories can differ more than
 variation of iron is larger in women under 50 than the value used; with many tests in a report about one in
 twenty looks changed by chance. If the last step is small but the change since the first report is not, the
 card says so.
+
+### How the test was taken (FR-23)
+
+Below the verdict the page asks about food, an infection and medicines, but only about what can change one of
+the entered tests. The answers add a reason with its source to the cards, and list normal values that may
+look better than they are, for example ferritin during an infection. The two weeks in the question about an
+infection are our choice: the sources give no common period. Effects without an opened source are left out,
+also likely ones. No physician has reviewed the rules or the texts yet.
 
 ### Photos
 

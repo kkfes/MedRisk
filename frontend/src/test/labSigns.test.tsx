@@ -48,6 +48,31 @@ describe('the calculations', () => {
   })
 })
 
+describe('blood sugar after a meal', () => {
+  const eaten = (values: Array<[string, string]>) =>
+    course('glucose', values).map((item) => ({
+      ...item,
+      conditions: { fasting: 'no' as const, ill: null, medicines: [] },
+    }))
+
+  it('is not judged by the limits for an empty stomach', () => {
+    const values: Array<[string, string]> = [['2026-01-10', '7.6'], ['2026-04-10', '7.4']]
+    expect(ids(course('glucose', values))).toEqual(['diabetes'])
+    expect(ids(eaten(values))).toEqual([])
+    // Such a value neither counts nor ends a run of fasting values.
+    expect(
+      ids([
+        ...course('glucose', [['2026-01-10', '7.6'], ['2026-06-10', '7.4']]),
+        ...eaten([['2026-04-10', '6.8']]),
+      ]),
+    ).toEqual(['diabetes'])
+  })
+
+  it('counts from 11.1 mmol/L', () => {
+    expect(ids(eaten([['2026-01-10', '11.1'], ['2026-04-10', '12']]))).toEqual(['diabetes'])
+  })
+})
+
 describe('the kidneys', () => {
   it.each<[string, Array<[string, string]>, string[]]>([
     ['below 60 for 3 months', [['2026-01-10', '55'], ['2026-04-10', '54']], ['kidneys_lasting']],

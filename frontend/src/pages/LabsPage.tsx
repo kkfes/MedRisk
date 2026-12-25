@@ -2,6 +2,7 @@ import {
   ArrowDown,
   CircleCheckBig,
   FileUp,
+  ClipboardCheck,
   HeartHandshake,
   History,
   Info,
@@ -12,9 +13,10 @@ import {
   Siren,
   Trash2,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import type { Sex } from '../api/types'
+import type { LabConditions as Conditions, Sex } from '../api/types'
+import { EffectList, HiddenResults, LabConditions } from '../components/LabConditions'
 import { LabSave } from '../components/LabSave'
 import { LabStatusBadge } from '../components/LabStatusBadge'
 import { RangeBar } from '../components/RangeBar'
@@ -22,6 +24,7 @@ import { Ring } from '../components/Ring'
 import { formatNumber, t, type TranslationKey } from '../i18n'
 import { en } from '../i18n/en'
 import { unitText } from '../i18n/serverText'
+import { effectsOn, NO_CONDITIONS, type Effect } from '../labs/conditions'
 import {
   interpret,
   otherRange,
@@ -44,7 +47,19 @@ import { otherName, rangeText } from '../labs/text'
 import { useDraft } from '../questionnaire/draft'
 import { usePageTitle } from './usePageTitle'
 
-type Row = LabEntry & Interpretation
+/** `effects`: how the conditions of the test may have changed the value. */
+type Row = LabEntry & Interpretation & { effects: Effect[] }
+
+function toRow(entry: LabEntry, sex: Sex | '', age: number | null, conditions: Conditions): Row {
+  const result = interpret(entry, sex, age, conditions.fasting)
+  // A value in the diabetes range is no normal one, whatever the laboratory prints.
+  const status = result.diabetesRange ? 'high' : result.status
+  return {
+    ...entry,
+    ...result,
+    effects: effectsOn(entry.testId, { status, urgent: result.urgent }, conditions),
+  }
+}
 
 const SOURCES: Array<[TranslationKey, string]> = [
   ['labs.source_abim', 'https://www.abim.org/Media/bfijryql/laboratory-reference-ranges.pdf'],
@@ -86,7 +101,7 @@ export function LabsPage() {
   // A guest may have answered the questionnaire; its age is of the person with its sex.
   const draftAge = draft.values.sex === sex ? parseValue(draft.values.age) : null
   const age = person.birthDate ? ageAt(person, sex, labs.takenOn) : draftAge
-  const rows: Row[] = labs.entries.map((entry) => ({ ...entry, ...interpret(entry, sex, age) }))
+  const rows: Row[] = labs.entries.map((entry) => toRow(entry, sex, age, labs.conditions))
   const others: OtherRowData[] = labs.others.map((result) => ({
     result,
     isKnown: findReference(result) !== null,
@@ -94,7 +109,9 @@ export function LabsPage() {
     status: otherStatus(result, sex),
   }))
   const hasValues = rows.length + labs.others.length > 0
-  const answers = questionnaireAnswers(labs.entries)
+  const { fasting } = labs.conditions
+  const answers = questionnaireAnswers(labs.entries, fasting)
+  const affected = rows.filter(({ effects }) => effects.length > 0)
   const answered = Object.keys(answers)
   const photos = labs.file?.photos ?? []
   const hasFileResult = labs.file !== null && labs.file.found > 0
@@ -130,6 +147,7 @@ export function LabsPage() {
         ...report,
         file: { name: files.map(({ name }) => name).join(', '), found, photos },
         sex: report.sex || current.sex,
+        conditions: NO_CONDITIONS,
         saved: null,
       }))
       if (found > 0) setResultsRead((count) => count + 1)
@@ -145,6 +163,10 @@ export function LabsPage() {
       // The same file can be chosen again.
       input.value = ''
     }
+  }
+
+  function changeConditions(change: Partial<Conditions>) {
+    setLabs((current) => ({ ...current, conditions: { ...current.conditions, ...change } }))
   }
 
   function changeEntry(testId: LabTestId, change: Partial<LabEntry>) {
@@ -199,10 +221,13 @@ export function LabsPage() {
   }
 
   function useInAssessment() {
-    setDraft((current) => ({
-      ...current,
-      values: { ...current.values, ...answers, sex: current.values.sex || sex },
-    }))
+    const glucose = questionnaireAnswers(labs.entries).fasting_glucose
+    setDraft((current) => {
+      const values = { ...current.values, ...answers, sex: current.values.sex || sex }
+      // Taken over before the person said that they had eaten.
+      if (fasting === 'no' && values.fasting_glucose === glucose) values.fasting_glucose = ''
+      return { ...current, values }
+    })
     navigate('/assessment')
   }
 
@@ -341,7 +366,15 @@ export function LabsPage() {
         <span>{t('labs.disclaimer')}</span>
       </p>
 
-      <Findings rows={rows} others={others} />
+      <Findings rows={rows} others={others}>
+        <LabConditions
+          entries={labs.entries}
+          conditions={labs.conditions}
+          affected={affected.map((row) => inSentence(t(`labs.${row.testId}`)))}
+          hasUrgent={rows.some((row) => row.urgent)}
+          onChange={changeConditions}
+        />
+      </Findings>
 
       <section className="card section" aria-labelledby="labs-table-title">
         <h2 id="labs-table-title">{t('labs.table_title')}</h2>
@@ -452,7 +485,12 @@ export function LabsPage() {
                 .join(', '),
             })}
           </p>
-          {answers.fasting_glucose ? <p className="notice">{t('labs.use_glucose')}</p> : null}
+          {answers.fasting_glucose && fasting !== 'yes' ? (
+            <p className="notice">{t('labs.use_glucose')}</p>
+          ) : null}
+          {fasting === 'no' && labs.entries.some(({ testId }) => testId === 'glucose') ? (
+            <p className="notice">{t('conditions.use_not_fasting')}</p>
+          ) : null}
           <button className="btn" type="button" onClick={useInAssessment}>
             {t('labs.use_button')}
           </button>
@@ -550,8 +588,19 @@ function Verdict({ total, outside, others }: { total: number; outside: Row[]; ot
   )
 }
 
-/** The verdict and the values outside their range, the urgent ones first, with what to do. */
-function Findings({ rows, others }: { rows: Row[]; others: OtherRowData[] }) {
+/**
+ * The verdict and the values outside their range, the urgent ones first, with what to do.
+ * The questions about the test stand between them as `children`.
+ */
+function Findings({
+  rows,
+  others,
+  children,
+}: {
+  rows: Row[]
+  others: OtherRowData[]
+  children: ReactNode
+}) {
   const judged = rows.filter((row) => row.status !== null)
   const judgedOthers = others.filter(({ status }) => status !== null)
   const total = judged.length + judgedOthers.length
@@ -562,6 +611,7 @@ function Findings({ rows, others }: { rows: Row[]; others: OtherRowData[] }) {
     .filter((row) => row.status !== 'normal' || row.diabetesRange || row.urgent)
     .sort((a, b) => Number(b.urgent) - Number(a.urgent))
   const urgent = outside.filter((row) => row.urgent)
+  const hidden = judged.filter((row) => !outside.includes(row) && row.effects.length > 0)
   const count = outside.length + outsideOthers.length
 
   return (
@@ -576,6 +626,7 @@ function Findings({ rows, others }: { rows: Row[]; others: OtherRowData[] }) {
         </div>
       ) : null}
       <Verdict total={total} outside={outside} others={outsideOthers.length} />
+      {children}
       {count > 0 ? <h2 className="findings__title">{t('labs.summary_title')}</h2> : null}
       <div className="risk-grid">
         {outside.map((row) => (
@@ -593,6 +644,9 @@ function Findings({ rows, others }: { rows: Row[]; others: OtherRowData[] }) {
           </article>
         ) : null}
       </div>
+      <HiddenResults
+        results={hidden.map(({ testId, effects }) => ({ name: t(`labs.${testId}`), effects }))}
+      />
     </section>
   )
 }
@@ -633,6 +687,16 @@ function Finding({ row }: { row: Row }) {
           <p>{row.urgent ? t('labs.urgent_advice') : finding(row.testId, side, '_advice')}</p>
         </div>
       </div>
+      {row.effects.length > 0 ? (
+        <div className="finding__text finding__effects">
+          <ClipboardCheck aria-hidden="true" />
+          <div>
+            <h4>{t('conditions.may_explain')}</h4>
+            <EffectList effects={row.effects} />
+            <p>{t('conditions.may_explain_note')}</p>
+          </div>
+        </div>
+      ) : null}
     </article>
   )
 }

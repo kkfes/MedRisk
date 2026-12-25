@@ -1,4 +1,4 @@
-import type { Sex } from '../api/types'
+import type { LabConditions, Sex } from '../api/types'
 import type { QuestionId, QuestionnaireValues } from '../questionnaire/questions'
 import { QUESTIONS } from '../questionnaire/questions'
 import { findReference } from './reference'
@@ -93,9 +93,16 @@ export function otherStatus(result: OtherResult, sex: Sex | '' = ''): LabStatus 
 }
 
 const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c: 6.5 }
+/** After a meal the limit of the ADA for glucose is higher. */
+export const GLUCOSE_AFTER_FOOD = 11.1
 
 /** `age` in full years on the day of the sample, `null` when it is not known. */
-export function interpret(entry: LabEntry, sex: Sex | '', age: number | null = null): Interpretation {
+export function interpret(
+  entry: LabEntry,
+  sex: Sex | '',
+  age: number | null = null,
+  fasting: LabConditions['fasting'] = null,
+): Interpretation {
   const test = labTest(entry.testId)
   const range = rangeFor(entry, sex, age)
   const value = parseValue(entry.value)
@@ -108,7 +115,11 @@ export function interpret(entry: LabEntry, sex: Sex | '', age: number | null = n
     test.urgent !== undefined &&
     ((test.urgent.low !== null && standard <= test.urgent.low) ||
       (test.urgent.high !== null && standard >= test.urgent.high))
-  const diabetesRange = standard >= (DIABETES_LIMITS[entry.testId] ?? Infinity)
+  const diabetesLimit =
+    entry.testId === 'glucose' && fasting === 'no'
+      ? GLUCOSE_AFTER_FOOD
+      : (DIABETES_LIMITS[entry.testId] ?? Infinity)
+  const diabetesRange = standard >= diabetesLimit
   return { status: statusOf(entry.value, range), range, urgent, diabetesRange }
 }
 
@@ -119,12 +130,19 @@ const QUESTION_OF: Partial<Record<LabTestId, QuestionId>> = {
   glucose: 'fasting_glucose',
 }
 
-/** The results in the form of questionnaire answers; what the form would reject is left out. */
-export function questionnaireAnswers(entries: LabEntry[]): Partial<QuestionnaireValues> {
+/**
+ * The results in the form of questionnaire answers; what the form would reject is left out,
+ * and so is glucose after a meal, because the form asks for it on an empty stomach.
+ */
+export function questionnaireAnswers(
+  entries: LabEntry[],
+  fasting: LabConditions['fasting'] = null,
+): Partial<QuestionnaireValues> {
   const answers: Partial<QuestionnaireValues> = {}
   for (const entry of entries) {
     const question = QUESTIONS.find(({ id }) => id === QUESTION_OF[entry.testId])
     const value = parseValue(entry.value)
+    if (entry.testId === 'glucose' && fasting === 'no') continue
     if (question?.kind !== 'number' || value === null) continue
     const rounded = Math.round(value * factorOf(entry) * 100) / 100
     if (rounded >= question.min && rounded <= question.max) {

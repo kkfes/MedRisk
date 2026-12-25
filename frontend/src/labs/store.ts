@@ -1,5 +1,6 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from 'react'
-import type { Sex } from '../api/types'
+import type { LabConditions, Sex } from '../api/types'
+import { NO_CONDITIONS } from './conditions'
 import type { LabEntry, OtherResult } from './interpret'
 import type { LabTestId } from './tests'
 
@@ -17,6 +18,8 @@ export interface LabState {
   unread: LabTestId[]
   /** The day the sample was taken as `YYYY-MM-DD`, empty while it is unknown. */
   takenOn: string
+  /** How the test was taken, for the warnings about distorted results. */
+  conditions: LabConditions
   /** The saved report that these values belong to, with its content at that moment. */
   saved: { id: string; content: string } | null
 }
@@ -28,6 +31,7 @@ export const EMPTY_LABS: LabState = {
   others: [],
   unread: [],
   takenOn: '',
+  conditions: NO_CONDITIONS,
   saved: null,
 }
 

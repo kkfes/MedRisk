@@ -1,7 +1,7 @@
 import type { LabReport, Sex } from '../api/types'
 import { ageOn } from '../questionnaire/prefill'
 import { buildSeries, exactPoints, hasMixedSex, toLabState } from './history'
-import { factorOf, interpret, parseValue } from './interpret'
+import { factorOf, GLUCOSE_AFTER_FOOD, interpret, parseValue } from './interpret'
 import { labTest, type LabTestId } from './tests'
 
 /**
@@ -260,7 +260,16 @@ export function findSigns(reports: LabReport[], birthDate: string | null): LabSi
   }
 
   /* Sugar: two results, of one test on two days or of two tests. */
-  const sugar = { hba1c: valuesOf('hba1c'), glucose: valuesOf('glucose') }
+  const eaten = new Set(
+    ordered.filter(({ conditions }) => conditions?.fasting === 'no').map(({ taken_on }) => taken_on),
+  )
+  const sugar = {
+    hba1c: valuesOf('hba1c'),
+    // After a meal the limits below do not apply: only a value above the higher limit counts.
+    glucose: valuesOf('glucose').filter(
+      ({ shown, standard }) => !eaten.has(shown.takenOn) || standard >= GLUCOSE_AFTER_FOOD,
+    ),
+  }
   const sugarRun = (limits: typeof DIABETES) =>
     (['hba1c', 'glucose'] as const)
       .flatMap((id) => latestRun(sugar[id], ({ standard }) => standard >= limits[id]))
