@@ -5,23 +5,23 @@ Writes the reports to ml/reports/ and the served models to models/risk_model.jso
 
 from datetime import UTC, datetime
 
-from ml.pipeline.datasets import DATASETS
-from ml.train import baseline, candidate
+from ml.train import baseline, candidate, curves
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 BUNDLE_PATH = baseline.ROOT / "models" / "risk_model.json"
 
 if __name__ == "__main__":
-    served = [name for name, dataset in DATASETS.items() if dataset.served]
-    logistic, preferred = baseline.run_all(), candidate.run_all()
+    baseline.run_all()
+    preferred = candidate.run_all()
+    served = curves.run_all()
     if any(preferred[name] != "logistic_regression" for name in served):
-        raise SystemExit("LightGBM is preferred now, but the service can only run logistic models")
+        raise SystemExit("LightGBM is preferred now, but the service cannot run it")
     baseline.write_json(
         BUNDLE_PATH,
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "version": VERSION,
             "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "models": {name: logistic[name] for name in served},
+            "models": served,
         },
     )

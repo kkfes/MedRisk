@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from app.ml.bundle import LogisticModel, ModelBundle
+from app.ml.bundle import ModelBundle, RiskModel
 from app.schemas import (
     AssessmentInput,
     AssessmentResult,
@@ -80,7 +80,7 @@ SUMMARY = (
     "what will happen in the future."
 )
 OLDEST_RECORDED_AGE = 80  # the survey stores every higher age as 80
-# Test AUC of the kidney model below this age: 0.56, hardly better than chance.
+# Test AUC of the kidney model below this age: 0.59, hardly better than chance.
 KIDNEY_MODEL_AGE = 40
 
 
@@ -110,7 +110,7 @@ def percent_text(probability: float) -> str:
 
 
 def warnings_for(
-    target: Target, model: LogisticModel, answers: AssessmentInput, values: dict[str, float | None]
+    target: Target, model: RiskModel, answers: AssessmentInput, values: dict[str, float | None]
 ) -> list[str]:
     warnings = []
     for feature in model.features:
@@ -143,7 +143,7 @@ def warnings_for(
 
 def factors_for(
     target: Target,
-    model: LogisticModel,
+    model: RiskModel,
     values: dict[str, float | None],
     contributions: dict[str, float],
 ) -> list[FactorContribution]:
@@ -155,7 +155,11 @@ def factors_for(
         if value is None:
             continue
         totals[name] += contributions[feature.name]
-        if feature.name in UNITS:
+        # The slope can change, so a value slightly above the average may still lower the estimate.
+        # A comparison with the average would contradict that direction, so it is left out.
+        raises = max(feature.slopes) > 0
+        agrees = ((value > feature.mean) == raises) == (contributions[feature.name] > 0)
+        if feature.name in UNITS and agrees:
             unit, digits = UNITS[feature.name]
             details[name] = (
                 f"Your value is {value:.{digits}f} {unit}, "
@@ -178,7 +182,7 @@ def factors_for(
 
 
 def estimate(
-    target: Target, model: LogisticModel, contributions: dict[str, float]
+    target: Target, model: RiskModel, contributions: dict[str, float]
 ) -> tuple[RiskSummary, int]:
     """The rounded probability with its category, and the number of the category."""
     probability = 1 / (1 + math.exp(-(model.intercept + sum(contributions.values()))))

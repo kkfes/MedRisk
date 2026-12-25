@@ -123,13 +123,13 @@ def test_models_show_the_served_and_the_older_versions(client, sign_up, admin, s
     rows = client.get(f"{ADMIN}/models", headers=admin).json()
 
     assert [(row["version"], row["target"], row["is_current"], row["results"]) for row in rows] == [
-        ("0.3.0", "cvd", True, 1),
-        ("0.3.0", "t2d", True, 1),
-        ("0.3.0", "ckd", True, 1),
-        ("0.3.0", "fld", True, 1),
+        ("0.4.0", "cvd", True, 1),
+        ("0.4.0", "t2d", True, 1),
+        ("0.4.0", "ckd", True, 1),
+        ("0.4.0", "fld", True, 1),
         ("0.1.0", "cvd", False, 0),
     ]
-    assert rows[0]["metrics"]["roc_auc"] == 0.842
+    assert rows[0]["metrics"]["roc_auc"] == 0.8378
 
 
 def test_the_role_can_be_taken_back(client, admin, settings):

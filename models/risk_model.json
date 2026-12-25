@@ -1,372 +1,540 @@
 {
-  "schema_version": 1,
-  "version": "0.3.0",
-  "trained_at": "2026-12-23T17:02:39+00:00",
+  "schema_version": 2,
+  "version": "0.4.0",
+  "trained_at": "2026-12-25T17:02:49+00:00",
   "models": {
     "cvd": {
-      "algorithm": "logistic_regression",
+      "algorithm": "curved_logistic_regression",
       "dataset": "NHANES 2011 to March 2020",
       "outcome": "ever diagnosed heart failure, coronary disease, angina, heart attack or stroke",
       "horizon_years": null,
       "category_thresholds": [
-        0.014879437221999614,
-        0.05330816744924673,
-        0.172557618863597
+        0.012672236995481544,
+        0.04876154171754236,
+        0.1659635237108063
       ],
       "metrics": {
-        "roc_auc": 0.842,
+        "roc_auc": 0.8378,
         "roc_auc_ci95": [
-          0.8302,
-          0.853
+          0.8249,
+          0.851
         ],
-        "brier": 0.083
+        "brier": 0.0825
       },
-      "intercept": -2.876304134007004,
+      "intercept": -2.9776847685369687,
       "features": [
         {
           "name": "age",
           "median": 50.0,
-          "mean": 50.04774257644332,
-          "scale": 17.66953534900662,
-          "coefficient": 1.18422209913868,
+          "mean": 49.9606692616046,
           "min": 20.0,
-          "max": 80.0
+          "max": 80.0,
+          "knots": [
+            40.0,
+            60.0
+          ],
+          "slopes": [
+            0.06753565737397622,
+            0.0784708845848843,
+            0.07292907609574426
+          ],
+          "average_effect": 3.50138594926605
         },
         {
           "name": "sex_male",
           "median": 0.0,
-          "mean": 0.48896125400154544,
-          "scale": 0.4998781312347857,
-          "coefficient": 0.1758040085889639,
+          "mean": 0.4883518271074188,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.3289716321213479
+          ],
+          "average_effect": 0.1606538976129699
         },
         {
           "name": "bmi",
           "median": 28.2,
-          "mean": 29.380991279390663,
-          "scale": 7.028140625135789,
-          "coefficient": 0.06440535846863768,
+          "mean": 29.4430837157962,
           "min": 13.4,
-          "max": 92.3
+          "max": 92.3,
+          "knots": [
+            25.8,
+            31.1
+          ],
+          "slopes": [
+            0.0,
+            0.0,
+            0.023417265125664846
+          ],
+          "average_effect": 0.04885301606245783
         },
         {
           "name": "hdl_cholesterol",
           "median": 1.32,
-          "mean": 1.3690755050226295,
-          "scale": 0.3914060951953378,
-          "coefficient": -0.18380455325294456,
+          "mean": 1.371655725323883,
           "min": 0.13,
-          "max": 5.84
+          "max": 5.84,
+          "knots": [
+            1.16,
+            1.45
+          ],
+          "slopes": [
+            -0.6838219930129811,
+            -1.1185423502833145,
+            -0.2711077508662272
+          ],
+          "average_effect": -0.952116440544348
         },
         {
           "name": "hypertension",
           "median": 0.0,
-          "mean": 0.3728888398277956,
-          "scale": 0.48357290345890575,
-          "coefficient": 0.4817459390597469,
+          "mean": 0.3739615406959856,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.8681706676599652
+          ],
+          "average_effect": 0.32466244046518306
         },
         {
           "name": "smoking_current",
           "median": 0.0,
-          "mean": 0.1947234794127387,
-          "scale": 0.3959876841243114,
-          "coefficient": 0.3090180443864851,
+          "mean": 0.19450415383721606,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.8847685087465694
+          ],
+          "average_effect": 0.17209115013556697
         },
         {
           "name": "smoking_former",
           "median": 0.0,
-          "mean": 0.23236560326746883,
-          "scale": 0.422340892746149,
-          "coefficient": 0.1474492584281491,
+          "mean": 0.23261488409922731,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.3468647109247011
+          ],
+          "average_effect": 0.08068589452986134
         },
         {
           "name": "family_history",
           "median": 0.0,
-          "mean": 0.4768186334032454,
-          "scale": 0.49946233515922583,
-          "coefficient": 0.2503524594720087,
+          "mean": 0.4795212920467089,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.4986692127736631
+          ],
+          "average_effect": 0.2391225052131421
         },
         {
           "name": "active",
           "median": 1.0,
-          "mean": 0.6056959929352026,
-          "scale": 0.48870068250150994,
-          "coefficient": -0.10552491156219276,
+          "mean": 0.607447859176204,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            -0.1494258142106817
+          ],
+          "average_effect": -0.0907683909479398
         }
       ]
     },
     "t2d": {
-      "algorithm": "logistic_regression",
+      "algorithm": "curved_logistic_regression",
       "dataset": "NHANES 2011 to March 2020",
       "outcome": "diagnosed diabetes, HbA1c of at least 6.5 % or fasting glucose of at least 7.0",
       "horizon_years": null,
       "category_thresholds": [
-        0.044804166303962924,
-        0.1311627273033132,
-        0.30317998365832227
+        0.02711905770518593,
+        0.09539039989670124,
+        0.24559560646959694
       ],
       "metrics": {
-        "roc_auc": 0.8149,
+        "roc_auc": 0.8171,
         "roc_auc_ci95": [
-          0.804,
-          0.8271
+          0.8063,
+          0.8279
         ],
-        "brier": 0.1258
+        "brier": 0.1237
       },
-      "intercept": -1.9445329394462534,
+      "intercept": -2.3900193069995597,
       "features": [
         {
           "name": "age",
           "median": 50.0,
-          "mean": 50.06109808166456,
-          "scale": 17.551717219056517,
-          "coefficient": 0.8618597488551938,
+          "mean": 49.94814949421528,
           "min": 20.0,
-          "max": 80.0
+          "max": 80.0,
+          "knots": [
+            40.0,
+            60.0
+          ],
+          "slopes": [
+            0.0936106495108518,
+            0.052738250390420384,
+            0.025771351247806103
+          ],
+          "average_effect": 4.040708090850468
         },
         {
           "name": "sex_male",
           "median": 0.0,
-          "mean": 0.4857778579589873,
-          "scale": 0.4997976897463265,
-          "coefficient": 0.11874537069083398,
+          "mean": 0.48579562662789993,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.1655957642838123
+          ],
+          "average_effect": 0.08044569807718062
         },
         {
           "name": "bmi",
           "median": 28.3,
-          "mean": 29.462541343436165,
-          "scale": 7.0860203377157704,
-          "coefficient": 0.35428127937193576,
+          "mean": 29.47099158035011,
           "min": 13.4,
-          "max": 92.3
+          "max": 92.3,
+          "knots": [
+            25.8,
+            31.2
+          ],
+          "slopes": [
+            0.033325914849162065,
+            0.09654469873203905,
+            0.045002458840050046
+          ],
+          "average_effect": 1.1739460142658071
         },
         {
           "name": "systolic_bp",
           "median": 122.0,
-          "mean": 124.2900555254876,
-          "scale": 17.91406187037479,
-          "coefficient": 0.061908736522632964,
+          "mean": 124.30670139519857,
           "min": 70.66666666666667,
-          "max": 234.66666666666666
+          "max": 234.66666666666666,
+          "knots": [
+            115.66666666666667,
+            128.66666666666666
+          ],
+          "slopes": [
+            0.0,
+            0.0018780638139399167,
+            0.008714481710961553
+          ],
+          "average_effect": 0.056983673496823754
         },
         {
           "name": "hdl_cholesterol",
           "median": 1.32,
-          "mean": 1.3731168440675927,
-          "scale": 0.4083829727999288,
-          "coefficient": -0.44922459952992033,
+          "mean": 1.3735029377915078,
           "min": 0.13,
-          "max": 4.89
+          "max": 4.89,
+          "knots": [
+            1.16,
+            1.47
+          ],
+          "slopes": [
+            -1.2882273643068711,
+            -1.9151916132608526,
+            -0.9548427845614275
+          ],
+          "average_effect": -1.8260848519740127
         },
         {
           "name": "hypertension",
           "median": 0.0,
-          "mean": 0.3813217872391605,
-          "scale": 0.48571131530559675,
-          "coefficient": 0.3290599184202899,
+          "mean": 0.3791265370404022,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.7494380673692169
+          ],
+          "average_effect": 0.28413185920794287
         },
         {
           "name": "family_history",
           "median": 0.0,
-          "mean": 0.484154188465933,
-          "scale": 0.4997488471790873,
-          "coefficient": 0.5262550279959415,
+          "mean": 0.4829486946514023,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.941626704541468
+          ],
+          "average_effect": 0.4547573878072036
         },
         {
           "name": "active",
           "median": 1.0,
-          "mean": 0.6065908954236575,
-          "scale": 0.4885062753054283,
-          "coefficient": -0.14139068988404985,
+          "mean": 0.6081531285965232,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            -0.2947673129343764
+          ],
+          "average_effect": -0.1792636635690314
         }
       ]
     },
     "ckd": {
-      "algorithm": "logistic_regression",
+      "algorithm": "curved_logistic_regression",
       "dataset": "NHANES 2011 to March 2020",
       "outcome": "eGFR below 60 ml/min/1.73 m2 or urine albumin of at least 30 mg/g, measured once",
       "horizon_years": null,
       "category_thresholds": [
-        0.05675577303736526,
-        0.12642993520119722,
-        0.28045534028384767
+        0.05669481314938604,
+        0.09191705313426721,
+        0.23032526752933177
       ],
       "metrics": {
-        "roc_auc": 0.7754,
+        "roc_auc": 0.7848,
         "roc_auc_ci95": [
-          0.7609,
-          0.7913
+          0.7702,
+          0.8
         ],
-        "brier": 0.1256
+        "brier": 0.1227
       },
-      "intercept": -1.8321375462401648,
+      "intercept": -1.9096877061248851,
       "features": [
         {
           "name": "age",
           "median": 50.0,
           "mean": 50.045894919885725,
-          "scale": 17.531133623055872,
-          "coefficient": 0.6699483743187999,
           "min": 20.0,
-          "max": 80.0
+          "max": 80.0,
+          "knots": [
+            40.0,
+            60.0
+          ],
+          "slopes": [
+            0.0,
+            0.011103445486010473,
+            0.0896222001673568
+          ],
+          "average_effect": 0.41415707776126043
         },
         {
           "name": "bmi",
           "median": 28.3,
           "mean": 29.411414731089305,
-          "scale": 7.125111517245018,
-          "coefficient": 0.02856908630041336,
           "min": 13.4,
-          "max": 86.2
+          "max": 86.2,
+          "knots": [
+            25.7,
+            31.2
+          ],
+          "slopes": [
+            0.0,
+            0.0,
+            0.02322818614346298
+          ],
+          "average_effect": 0.04693992016888403
         },
         {
           "name": "systolic_bp",
           "median": 122.0,
           "mean": 124.3963896824411,
-          "scale": 17.99097621693402,
-          "coefficient": 0.23766669975866792,
           "min": 64.66666666666667,
-          "max": 234.66666666666666
+          "max": 234.66666666666666,
+          "knots": [
+            115.33333333333333,
+            128.66666666666666
+          ],
+          "slopes": [
+            0.0,
+            0.0,
+            0.02381481744427384
+          ],
+          "average_effect": 0.12430135731952757
         },
         {
           "name": "hdl_cholesterol",
           "median": 1.32,
           "mean": 1.377300335362067,
-          "scale": 0.4173578212532488,
-          "coefficient": -0.09382600297422897,
           "min": 0.13,
-          "max": 5.84
+          "max": 5.84,
+          "knots": [
+            1.16,
+            1.5
+          ],
+          "slopes": [
+            -0.7358914838455504,
+            -0.129126038020229,
+            0.0
+          ],
+          "average_effect": -0.8300533587108592
         },
         {
           "name": "hypertension",
           "median": 0.0,
           "mean": 0.37597813936157,
-          "scale": 0.48437441931194297,
-          "coefficient": 0.3067267863903269,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.5997809924015306
+          ],
+          "average_effect": 0.22550454154756341
         },
         {
           "name": "active",
           "median": 1.0,
           "mean": 0.6109800024841635,
-          "scale": 0.4875278854061736,
-          "coefficient": -0.11837696771489985,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            -0.24192664525141683
+          ],
+          "average_effect": -0.14781234231669604
         },
         {
           "name": "diagnosed_diabetes",
           "median": 0.0,
           "mean": 0.14209414979505652,
-          "scale": 0.34914667747105455,
-          "coefficient": 0.31181761309283923,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            1.036928837527829
+          ],
+          "average_effect": 0.14734152156649316
         }
       ]
     },
     "fld": {
-      "algorithm": "logistic_regression",
+      "algorithm": "curved_logistic_regression",
       "dataset": "NHANES 2017 to March 2020",
       "outcome": "liver fat at elastography, controlled attenuation parameter of at least 285 dB/m",
       "horizon_years": null,
       "category_thresholds": [
-        0.1639397511701573,
-        0.3284317776266872,
-        0.5467498590447702
+        0.1404963270192,
+        0.3541581917916358,
+        0.6035238437557281
       ],
       "metrics": {
-        "roc_auc": 0.8105,
+        "roc_auc": 0.8183,
         "roc_auc_ci95": [
-          0.792,
-          0.827
+          0.8008,
+          0.8346
         ],
-        "brier": 0.1712
+        "brier": 0.1671
       },
-      "intercept": -0.6965433200611827,
+      "intercept": -0.7610671525864801,
       "features": [
         {
           "name": "age",
           "median": 52.0,
           "mean": 50.61727202472952,
-          "scale": 17.27140841573875,
-          "coefficient": 0.2615282979991666,
           "min": 20.0,
-          "max": 80.0
+          "max": 80.0,
+          "knots": [
+            41.0,
+            61.0
+          ],
+          "slopes": [
+            0.02398804835987576,
+            0.02186289723610433,
+            0.0
+          ],
+          "average_effect": 1.1206215522163818
         },
         {
           "name": "sex_male",
           "median": 1.0,
           "mean": 0.5021251931993818,
-          "scale": 0.49999548353346684,
-          "coefficient": 0.27295554114481363,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.5757056739376671
+          ],
+          "average_effect": 0.2890763227519314
         },
         {
           "name": "bmi",
           "median": 28.7,
           "mean": 29.712982998454404,
-          "scale": 7.113484858764927,
-          "coefficient": 1.0717592051648026,
           "min": 14.6,
-          "max": 82.0
+          "max": 82.0,
+          "knots": [
+            26.1,
+            31.6
+          ],
+          "slopes": [
+            0.3418453059544816,
+            0.19232921612412401,
+            0.12142539692636077
+          ],
+          "average_effect": 9.315167269512433
         },
         {
           "name": "total_cholesterol",
           "median": 4.73,
           "mean": 4.794615533230294,
-          "scale": 1.0184856924193346,
-          "coefficient": 0.262467836233971,
           "min": 1.84,
-          "max": 11.15
+          "max": 11.15,
+          "knots": [
+            4.34,
+            5.09
+          ],
+          "slopes": [
+            0.08546826777630594,
+            0.43671263495867757,
+            0.1559111347270909
+          ],
+          "average_effect": 0.5609752938231332
         },
         {
           "name": "hdl_cholesterol",
           "median": 1.32,
           "mean": 1.3818817619783619,
-          "scale": 0.3970608963584656,
-          "coefficient": -0.45677937450895084,
           "min": 0.28,
-          "max": 4.84
+          "max": 4.84,
+          "knots": [
+            1.19,
+            1.47
+          ],
+          "slopes": [
+            -2.0723857703783692,
+            -1.447919556209449,
+            -0.537196827025386
+          ],
+          "average_effect": -2.5996332524261154
         },
         {
           "name": "active",
           "median": 1.0,
           "mean": 0.6371715610510046,
-          "scale": 0.48081593446851423,
-          "coefficient": -0.059620836680831124,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            -0.2060898071787894
+          ],
+          "average_effect": -0.13131456415680978
         },
         {
           "name": "diagnosed_diabetes",
           "median": 0.0,
           "mean": 0.1489567233384853,
-          "scale": 0.3560458087251516,
-          "coefficient": 0.21284804474514896,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "knots": [],
+          "slopes": [
+            0.7386896371002734
+          ],
+          "average_effect": 0.11003278790655154
         }
       ]
     }

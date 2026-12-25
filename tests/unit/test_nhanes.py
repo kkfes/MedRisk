@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ml.pipeline.nhanes import filtration_rate, prepare
+from ml.pipeline.nhanes import active_in_leisure, filtration_rate, prepare
 
 NOBODY = {
     "RIDAGEYR": 50, "RIAGENDR": 2, "RIDEXPRG": np.nan, "survey_weight": 1.0, "BMXBMI": 25.0,
@@ -91,6 +91,18 @@ def test_family_history_is_heart_disease_or_diabetes():
 def test_vigorous_minutes_count_twice():
     assert person(PAQ650=1, PAQ655=3, PAD660=25)["active"] == 1
     assert person(PAQ665=1, PAQ670=3, PAD675=25)["active"] == 0
+
+
+def test_leisure_of_the_later_survey_is_counted_per_week():
+    raw = pd.DataFrame(
+        [
+            {"PAD790Q": 5, "PAD790U": b"W", "PAD800": 30, "PAD810Q": 5e-79, "PAD810U": b""},
+            {"PAD790Q": 5e-79, "PAD790U": b"", "PAD810Q": 13, "PAD810U": b"M", "PAD820": 24},
+            {"PAD790Q": 5e-79, "PAD790U": b"", "PAD810Q": 9999, "PAD810U": b"", "PAD820": 60},
+        ]
+    )
+
+    assert np.array_equal(active_in_leisure(raw), [1, 0, np.nan], equal_nan=True)
 
 
 def test_children_pregnant_women_and_unexamined_people_are_excluded():

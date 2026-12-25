@@ -17,7 +17,7 @@ export const whatIf = {
     'You did not enter your blood pressure. Enter it in a new assessment to try other values here.',
   'what_if.results': 'Estimates with these answers',
   'what_if.unmoved':
-    'If an estimate does not move, the model does not use this answer or gives it little weight. ' +
+    'If an estimate does not move, the model does not use this answer or hardly counts it for such values. ' +
     'It does not mean that the answer is unimportant for your health.',
   'what_if.doctor': 'Do not change your treatment because of these numbers. Ask your doctor first.',
   'what_if.reset': 'Back to my answers',
