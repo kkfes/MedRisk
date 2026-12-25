@@ -4,6 +4,7 @@ import { doctorSheet } from './doctorSheet'
 import { install } from './install'
 import { labs } from './labs'
 import { signs } from './signs'
+import { urgent } from './urgent'
 import { variation } from './variation'
 import { screenings } from './screenings'
 import { labsReference } from './labsReference'
@@ -25,6 +26,7 @@ export const en = {
   ...install,
   ...signs,
   ...whatIf,
+  ...urgent,
   ...variation,
   ...screenings,
   ...sources,

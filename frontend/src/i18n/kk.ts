@@ -5,6 +5,7 @@ import type { TranslationKey } from './en'
 import { installKk } from './install.kk'
 import { labsKk } from './labs.kk'
 import { signsKk } from './signs.kk'
+import { urgentKk } from './urgent.kk'
 import { variationKk } from './variation.kk'
 import { screeningsKk } from './screenings.kk'
 import { labsReferenceKk } from './labsReference.kk'
@@ -26,6 +27,7 @@ export const kk: Record<TranslationKey, string> = {
   ...installKk,
   ...signsKk,
   ...whatIfKk,
+  ...urgentKk,
   ...variationKk,
   ...screeningsKk,
   ...sourcesKk,

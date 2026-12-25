@@ -1032,6 +1032,8 @@ body {
 .urgent svg { flex: none; width: 30px; height: 30px; }
 .urgent h3 { color: inherit; }
 .urgent p { max-width: none; margin: 0; }
+.urgent ul { margin: var(--space-2) 0 0; padding-left: var(--space-5); }
+.urgent a { color: inherit; font-weight: var(--font-weight-semibold); }
 
 .verdict {
   display: flex;
@@ -1107,6 +1109,18 @@ body {
 }
 
 .finding__effects p:last-child { margin-bottom: 0; }
+
+.finding__call {
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-subtle);
+}
+
+.finding__call svg { color: inherit; }
+.finding__call p:last-child { margin-bottom: 0; }
+
+/* The alert above links here; the fixed header must not cover the name of the test. */
+.finding h3 { scroll-margin-top: calc(var(--layout-header-height) + var(--space-8)); }
 
 .lab-conditions .choice { border-radius: var(--radius-md); }
 .lab-hidden h3 { margin: var(--space-5) 0 var(--space-1); }

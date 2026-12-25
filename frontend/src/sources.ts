@@ -1,12 +1,12 @@
 import type { RecommendationId } from './api/types'
 import type { TranslationKey } from './i18n'
-import type { LabTestId } from './labs/tests'
+import type { LabTestId, UrgentId } from './labs/tests'
 
 /**
  * Where the explanations and the recommendations come from (FR-24).
  *
  * Every page was opened and compared with the text it stands under, on 25 December 2026.
- * After a change of a text in `i18n/labs*.ts` or `i18n/advice*.ts`, check that its sources
+ * After a change of a text in `i18n/labs*.ts`, `i18n/urgent*.ts` or `i18n/advice*.ts`, check that its sources
  * still support it. A Kazakhstan protocol comes first where one covers the text. The
  * Kazakhstan protocol on hypertension (2019) is no longer in force, so the blood pressure
  * follows the European guideline of 2024.
@@ -439,6 +439,76 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://medlineplus.gov/ency/article/003488.htm',
   },
+  diabetes_uk_hhs: {
+    label: 'source.diabetes_uk_hhs',
+    language: 'en',
+    url: 'https://www.diabetes.org.uk/about-diabetes/complications/hyperosmolar-hyperglycaemic-state',
+  },
+  msd_anaemia: {
+    label: 'source.msd_anaemia',
+    language: 'en',
+    url: 'https://www.msdmanuals.com/home/blood-disorders/anemia/overview-of-anemia',
+  },
+  msd_low_potassium: {
+    label: 'source.msd_low_potassium',
+    language: 'en',
+    url: 'https://www.msdmanuals.com/home/kidney-disorders/electrolyte-balance/hypokalemia-low-level-of-potassium-in-the-blood',
+  },
+  msd_high_potassium: {
+    label: 'source.msd_high_potassium',
+    language: 'ru',
+    url: 'https://www.msdmanuals.com/ru/home/%D0%B7%D0%B0%D0%B1%D0%BE%D0%BB%D0%B5%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D0%BF%D0%BE%D1%87%D0%B5%D0%BA/%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BB%D0%B8%D1%82%D0%BD%D1%8B%D0%B9-%D0%B1%D0%B0%D0%BB%D0%B0%D0%BD%D1%81/%D0%B3%D0%B8%D0%BF%D0%B5%D1%80%D0%BA%D0%B0%D0%BB%D0%B8%D0%B5%D0%BC%D0%B8%D1%8F-%D0%B2%D1%8B%D1%81%D0%BE%D0%BA%D0%B8%D0%B9-%D1%83%D1%80%D0%BE%D0%B2%D0%B5%D0%BD%D1%8C-%D0%BA%D0%B0%D0%BB%D0%B8%D1%8F-%D0%B2-%D0%BA%D1%80%D0%BE%D0%B2%D0%B8',
+  },
+  msd_kidney_injury: {
+    label: 'source.msd_kidney_injury',
+    language: 'ru',
+    url: 'https://www.msdmanuals.com/ru/home/%D0%B7%D0%B0%D0%B1%D0%BE%D0%BB%D0%B5%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F-%D0%BF%D0%BE%D1%87%D0%B5%D0%BA/%D0%BF%D0%BE%D1%87%D0%B5%D1%87%D0%BD%D0%B0%D1%8F-%D0%BD%D0%B5%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D1%82%D0%BE%D1%87%D0%BD%D0%BE%D1%81%D1%82%D1%8C/%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5-%D0%BF%D0%BE%D0%B2%D1%80%D0%B5%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5-%D0%BF%D0%BE%D1%87%D0%B5%D0%BA',
+  },
+  nhs_kidney_injury: {
+    label: 'source.nhs_kidney_injury',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/acute-kidney-injury/',
+  },
+  ni_kidney_injury: {
+    label: 'source.ni_kidney_injury',
+    language: 'en',
+    url: 'https://www.nidirect.gov.uk/conditions/acute-kidney-injury-aki',
+  },
+  urea_causes: {
+    label: 'source.urea_causes',
+    language: 'en',
+    url: 'https://acutecaretesting.org/en/articles/urea-and-creatinine-concentration-the-urea-creatinine-ratio',
+  },
+  nhs_sepsis: {
+    label: 'source.nhs_sepsis',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/sepsis/',
+  },
+  crp_causes: {
+    label: 'source.crp_causes',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5471098',
+  },
+  hse_liver: {
+    label: 'source.hse_liver',
+    language: 'en',
+    url: 'https://hse.ie/eng/about/who/cspd/lsr/resources/the-abnormal-liver-chemistry-profile.pdf',
+  },
+  mayo_liver_failure: {
+    label: 'source.mayo_liver_failure',
+    language: 'en',
+    url: 'https://www.mayoclinic.org/diseases-conditions/acute-liver-failure/symptoms-causes/syc-20352863',
+  },
+  norwich_low_platelets: {
+    label: 'source.norwich_low_platelets',
+    language: 'en',
+    url: 'https://www.nnuh.nhs.uk/departments/haematology-department/non-malignant-haematology/immune-thrombocytopenia/',
+  },
+  norwich_high_platelets: {
+    label: 'source.norwich_high_platelets',
+    language: 'en',
+    url: 'https://www.nnuh.nhs.uk/publication/download/thrombocytosis-advice-leaflet-h-a005-v9',
+  },
 } satisfies Record<string, Source>
 
 export type SourceId = keyof typeof SOURCE_LIST
@@ -520,9 +590,24 @@ export const LAB_SOURCES: Record<LabTestId, { low?: SourceId[]; high?: SourceId[
 /** The text for glucose and HbA1c in the range of diabetes. */
 export const DIABETES_RANGE_SOURCES: SourceId[] = ['kz_t2d', 'ada']
 
-/** The limits at which a doctor should see a result the same day. */
-export function urgentSources(testId: LabTestId): SourceId[] {
-  return testId === 'hemoglobin' ? ['who_haemoglobin', 'rcpath'] : ['rcpath']
+/**
+ * The limits at which a doctor should see a result the same day, and the texts in
+ * `i18n/urgent*.ts` (FR-27). The source of the limit comes first.
+ */
+export const URGENT_SOURCES: Record<UrgentId, SourceId[]> = {
+  'glucose.low': ['rcpath', 'nhs_low_sugar'],
+  'glucose.high': ['rcpath', 'nhs_high_sugar', 'diabetes_uk_hhs'],
+  'hemoglobin.low': ['who_haemoglobin', 'rcpath', 'msd_anaemia', 'nhs_anaemia'],
+  'hemoglobin.high': ['rcpath', 'nhs_red_cells', 'highland_red_cells', 'aha_pressure'],
+  'platelets.low': ['rcpath', 'aafp_low_platelets', 'norwich_low_platelets'],
+  'platelets.high': ['rcpath', 'cleveland_platelets', 'norwich_high_platelets', 'aha_pressure'],
+  'crp.high': ['rcpath', 'crp_causes', 'nhs_sepsis'],
+  'alt.high': ['rcpath', 'hse_liver', 'mayo_liver_failure'],
+  'ast.high': ['rcpath', 'hse_liver', 'mayo_liver_failure', 'aha_pressure'],
+  'creatinine.high': ['rcpath', 'msd_kidney_injury', 'nhs_kidney_injury', 'ni_kidney_injury'],
+  'urea.high': ['rcpath', 'urea_causes', 'nhs_kidney_injury', 'ni_kidney_injury'],
+  'potassium.low': ['rcpath', 'aafp_potassium', 'msd_low_potassium'],
+  'potassium.high': ['rcpath', 'msd_high_potassium', 'aafp_potassium', 'bristol_potassium'],
 }
 
 /**
