@@ -74,6 +74,22 @@ from a bootstrap over the 24 patients (10,000 draws, seed 42).
   not in a new one each, with the model GPT-6 Luna. Measure 5 is therefore not reported for ChatGPT.
 - ChatGPT gave no percentages, so the spread of the probabilities in measure 5 cannot be compared.
 
+## Second measurement, after the improvements
+
+The first results showed gaps, and the site was improved. The first answers and marks stay as they
+are. Fixed on 25 December 2026, before the improved site answered any patient:
+
+- **The same 24 patients again**, "before" and "after". These patients guided the improvements, so
+  this shows that the gaps are closed, and not how good the site is for others.
+- **24 new patients** ([cases_new.py](cases_new.py)) with the same groups and rules. The site is
+  changed only for gaps of the first 24, and it answers the new ones once, at the end. What it
+  misses there is reported and not repaired within this comparison.
+- The site has new questions now. [forms.py](forms.py) says what every patient enters: only what the
+  question to ChatGPT says too.
+- ChatGPT did not get the new patients, so they give no comparison with it.
+- Known in advance: the author of the new patients (Claude) had read the code of the site, and the
+  marks are set by the same reader.
+
 Results: [results.md](results.md)
 
 ## Run the MedRisk side again
