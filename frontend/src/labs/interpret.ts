@@ -3,7 +3,7 @@ import type { QuestionId, QuestionnaireValues } from '../questionnaire/questions
 import { QUESTIONS } from '../questionnaire/questions'
 import { pregnancyRange, trimesterOf, UNCHANGED_REFERENCES } from './pregnancy'
 import { findReference } from './reference'
-import { labTest, type LabTestId, type Range } from './tests'
+import { labTest, type LabTestId, type Range, type UrgentId } from './tests'
 
 /** One result, from a PDF or typed in. */
 export interface LabEntry {
@@ -107,6 +107,18 @@ export function otherStatus(
   return range.high === null ? (status === 'normal' ? 'normal' : null) : status === 'high' ? 'high' : null
 }
 
+/** The urgent limit that a value has reached, whatever the printed range says. */
+export function urgentId(entry: LabEntry): UrgentId | null {
+  const { urgent } = labTest(entry.testId)
+  const value = parseValue(entry.value)
+  if (!urgent || value === null) return null
+  const standard = value * factorOf(entry)
+  // A test in `sources.test.tsx` compares the type with the limits.
+  if (urgent.low !== null && standard <= urgent.low) return `${entry.testId}.low` as UrgentId
+  if (urgent.high !== null && standard >= urgent.high) return `${entry.testId}.high` as UrgentId
+  return null
+}
+
 const DIABETES_LIMITS: Partial<Record<LabTestId, number>> = { glucose: 7, hba1c: 6.5 }
 /** After a meal the limit of the ADA for glucose is higher. */
 export const GLUCOSE_AFTER_FOOD = 11.1
@@ -119,7 +131,6 @@ export function interpret(
   fasting: LabConditions['fasting'] = null,
   pregnancy: LabConditions['pregnancy'] = null,
 ): Interpretation {
-  const test = labTest(entry.testId)
   const factor = factorOf(entry)
   const usualRange = rangeFor(entry, sex, age)
   const trimester = trimesterOf(pregnancy)
@@ -133,10 +144,7 @@ export function interpret(
   }
 
   const standard = value * factor
-  const urgent =
-    test.urgent !== undefined &&
-    ((test.urgent.low !== null && standard <= test.urgent.low) ||
-      (test.urgent.high !== null && standard >= test.urgent.high))
+  const urgent = urgentId(entry) !== null
   const diabetesLimit =
     entry.testId === 'glucose' && fasting === 'no'
       ? GLUCOSE_AFTER_FOOD

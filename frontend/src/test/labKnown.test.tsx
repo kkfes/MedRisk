@@ -275,6 +275,18 @@ describe('the questions on the lab page (FR-29)', () => {
     expect(JSON.stringify(saved)).not.toContain('kidneys')
   })
 
+  it('keeps the advice of an urgent value, and adds the warning signs of the pregnancy', async () => {
+    const { user, add } = await renderLabs([])
+    await add('ALT (liver)', '700')
+    await user.click(screen.getByLabelText('Female'))
+    const card = () => screen.getByRole('article', { name: 'ALT (liver)' })
+    expect(card()).not.toHaveTextContent(t('pregnancy.warning'))
+    await user.click(screen.getByLabelText(t('pregnancy.third')))
+    expect(card()).toHaveTextContent(t('urgent.alt.high.do'))
+    expect(card()).toHaveTextContent(t('pregnancy.warning'))
+    expect(card()).not.toHaveTextContent(t('pregnancy.liver_advice'))
+  })
+
   it('warns about medicines that are not recommended in a pregnancy', async () => {
     const { user, add } = await renderLabs([])
     await add('LDL cholesterol', '2.5')

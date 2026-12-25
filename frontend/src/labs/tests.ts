@@ -44,6 +44,11 @@ export type LabTestId =
   | 'vitamin_d'
   | 'tsh'
 
+/** The urgent limits, by test and side; each has its own text in `i18n/urgent.ts`. */
+export type UrgentId =
+  | `${'glucose' | 'hemoglobin' | 'platelets' | 'potassium'}.${'low' | 'high'}`
+  | `${'crp' | 'alt' | 'ast' | 'creatinine' | 'urea'}.high`
+
 /** A limit is inclusive; `null` means that the side has no limit. */
 export interface Range {
   low: number | null
