@@ -1141,6 +1141,24 @@ body {
   cursor: pointer;
 }
 
+.lab-variation {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-sugar-subtle);
+  font-size: var(--font-size-md);
+}
+
+.lab-variation svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--color-sugar); }
+.lab-variation p { margin: 0 0 var(--space-1); }
+.lab-variation p:last-child { margin-bottom: 0; }
+.lab-variation--real { background: var(--color-note-subtle); }
+.lab-variation--real svg { color: var(--color-note); }
+.lab-variation__numbers { color: var(--color-text-muted); }
+.lab-variation--none { background: none; padding: 0; color: var(--color-text-muted); }
+
 .labs-history__values summary {
   color: var(--color-primary);
   font-weight: var(--font-weight-semibold);

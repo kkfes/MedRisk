@@ -156,12 +156,36 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
 | `src/labs/takenOn.ts` | Finds the date of the sample. A date that can be read in two ways, or two different dates, leave the field empty. |
 | `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. Unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
+| `src/labs/variation.ts` | Tells a real change from normal fluctuation, see below. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
 
 The page starts with an overall verdict and a ring with the number of normal values. Every value
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
 Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
+
+### Real change or chance (FR-22)
+
+Every card of `/history/labs` says whether the last change is larger than the test fluctuates in one
+healthy person. The limit is the reference change value with the log-normal formula, at 95 % in both
+directions:
+
+    sigma = sqrt(ln(1 + CVi² + CVa²)),  up = exp(1.96 · √2 · sigma) - 1,  down = 1 - exp(-1.96 · √2 · sigma)
+
+- `CVi`, the within-subject biological variation, comes from the EFLM Biological Variation Database, read
+  from the [table of Bio-Rad](https://www.bio-rad.com/sites/default/files/2025-02/biological-variation-Q-1680.pdf)
+  (state of the database on 9 December 2026). 28 of the 29 tests have a value; the sedimentation rate has none.
+- `CVa`, the error of the measurement, is not in a report. We assume half of `CVi`
+  ([Ricós 2015](https://www.degruyterbrill.com/document/doi/10.1515/cclm-2014-1142/html)), but at least 2 %. The 2 % is
+  our own choice.
+- The formula was checked against the limits for serum iron of
+  [EuBIVAS](https://www.degruyterbrill.com/document/doi/10.1515/cclm-2022-1091/html).
+
+Limits: the data come from healthy adults; two laboratories can differ more than one laboratory; the
+variation of iron is larger in women under 50 than the value used; with many tests in a report about one in
+twenty looks changed by chance. If the last step is small but the change since the first report is not, the
+card says so.
+
 ### Photos
 
 Two small open models of PaddleOCR ([`src/labs/photo/models`](src/labs/photo/models/README.md)) run in a
