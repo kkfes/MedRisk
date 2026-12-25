@@ -63,6 +63,7 @@ export const sources = {
   'source.ada_pregnancy': 'American Diabetes Association: pregnancy, 2026',
   'source.ada_goals': 'American Diabetes Association: goals for blood sugar, 2026',
   'source.esc_lipids': 'European Society of Cardiology: goals for LDL',
+  'source.hee_inherited_cholesterol': 'NHS England, Genomics Education: inherited high cholesterol',
   'source.pregnancy_creatinine': 'Kidney International Reports: creatinine in pregnancy, 2019',
   'source.pregnancy_liver': 'Review: the liver in pregnancy, 2022',
   'source.pregnancy_white_cells': 'EBioMedicine: white cells in pregnancy, 2021',

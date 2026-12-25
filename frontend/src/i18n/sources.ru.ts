@@ -64,6 +64,7 @@ export const sourcesRu: Record<keyof typeof sources, string> = {
   'source.ada_pregnancy': 'Американская диабетическая ассоциация: беременность, 2026',
   'source.ada_goals': 'Американская диабетическая ассоциация: цели по сахару, 2026',
   'source.esc_lipids': 'Европейское общество кардиологов: цели по ЛПНП',
+  'source.hee_inherited_cholesterol': 'NHS England, Великобритания: наследственный высокий холестерин',
   'source.pregnancy_creatinine': 'Kidney International Reports: креатинин при беременности, 2019',
   'source.pregnancy_liver': 'Обзор: печень при беременности, 2022',
   'source.pregnancy_white_cells': 'EBioMedicine: лейкоциты при беременности, 2021',

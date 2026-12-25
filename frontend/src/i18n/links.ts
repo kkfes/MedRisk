@@ -63,6 +63,14 @@ export const links = {
     'Do not take iron because of this result. Ask a doctor whether you need a haemoglobin test ' +
     '(electrophoresis), and say if relatives have the same values.',
 
+  'links.small_cells_alone.title': 'Small red cells without anaemia',
+  'links.small_cells_alone.text':
+    'Haemoglobin is normal, so there is no anaemia now, and ferritin does not point to a lack of ' +
+    'iron. An inherited trait of haemoglobin, such as thalassaemia, can look like this.',
+  'links.small_cells_alone.advice':
+    'Do not take iron because of this result. Show it to a doctor at a planned visit, ask whether ' +
+    'you need a haemoglobin test (electrophoresis), and say if relatives have the same values.',
+
   'links.large_cells.title': 'Large red cells together with a low blood value',
   'links.large_cells.text':
     'Large red cells with low haemoglobin or low vitamin B12 often mean that the cells lack ' +

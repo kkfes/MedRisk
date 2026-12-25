@@ -459,6 +459,11 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://www.escardio.org/communities/councils/cardiology-practice/education/cardiopractice/lipidology-update-targets-and-timing-of-well-established-therapies/',
   },
+  hee_inherited_cholesterol: {
+    label: 'source.hee_inherited_cholesterol',
+    language: 'en',
+    url: 'https://www.genomicseducation.hee.nhs.uk/?p=9692',
+  },
   pregnancy_creatinine: {
     label: 'source.pregnancy_creatinine',
     language: 'en',
@@ -759,6 +764,9 @@ export const LAB_SOURCES: Record<LabTestId, { low?: SourceId[]; high?: SourceId[
 
 /** The text for glucose and HbA1c in the range of diabetes. */
 export const DIABETES_RANGE_SOURCES: SourceId[] = ['kz_t2d', 'ada']
+
+/** The text for LDL at which doctors think of an inherited cause. */
+export const INHERITED_LDL_SOURCES: SourceId[] = ['hee_inherited_cholesterol']
 
 /**
  * The limits at which a doctor should see a result the same day, and the texts in

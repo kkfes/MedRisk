@@ -41,7 +41,7 @@ describe('the sources of the explanations (FR-24)', () => {
     expect(urls.filter((url) => !url.startsWith('https://'))).toEqual([])
   })
 
-  async function addValue(test: 'glucose' | 'creatinine', value: string) {
+  async function addValue(test: 'glucose' | 'creatinine' | 'ldl', value: string) {
     render(
       <MemoryRouter initialEntries={['/labs']}>
         <AppShell api={new MockMedRiskApi()}>
@@ -62,6 +62,12 @@ describe('the sources of the explanations (FR-24)', () => {
     expect(hrefs(await addValue('glucose', '8'))).toEqual(
       urlsOf(['kz_t2d', 'ada', 'kz_prediabetes', 'nhs_high_sugar']),
     )
+  })
+
+  it('names the source of the sentence on an inherited cause', async () => {
+    const card = await addValue('ldl', '5.3')
+    expect(card.getByText(t('labs.ldl.very_high'))).toBeInTheDocument()
+    expect(hrefs(card)[0]).toBe(SOURCES.hee_inherited_cholesterol.url)
   })
 
   it('names the source of the urgent limit', async () => {

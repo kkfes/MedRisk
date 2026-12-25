@@ -9,7 +9,7 @@ import { choose, next, skipToLast, typeAnswer } from './answers'
 import { MockMedRiskApi } from '../api/mock'
 import { t } from '../i18n'
 import { en } from '../i18n/en'
-import { interpret, otherStatus, questionnaireAnswers, type LabEntry , urgentId } from '../labs/interpret'
+import { interpret, isInheritedLdlPossible, otherStatus, questionnaireAnswers, type LabEntry, urgentId } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
 import { FileError, readPdfLines, toLines } from '../labs/readPdf'
 import { LAB_TESTS } from '../labs/tests'
@@ -226,6 +226,13 @@ describe('the comparison with the range', () => {
     expect(interpret(entry('potassium', '6.4', 'mmol/L'), '').urgent).toBe(false)
     expect(interpret({ ...entry('hba1c', '6.5', '%'), printedRange }, '').diabetesRange).toBe(true)
     expect(interpret(entry('glucose', '126.2', 'mg/dL'), '').diabetesRange).toBe(true)
+  })
+
+  it('thinks of an inherited cause only above the limit for LDL, in every unit', () => {
+    expect(isInheritedLdlPossible(entry('ldl', '4.9', 'mmol/L'))).toBe(false)
+    expect(isInheritedLdlPossible(entry('ldl', '5', 'mmol/L'))).toBe(true)
+    expect(isInheritedLdlPossible(entry('ldl', '190', 'mg/dL'))).toBe(true)
+    expect(isInheritedLdlPossible(entry('total_cholesterol', '8', 'mmol/L'))).toBe(false)
   })
 
   it('judges an unknown test only by its printed range', () => {

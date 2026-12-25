@@ -8,7 +8,8 @@ import type { EffectKey } from '../labs/conditions'
 const effects = {
   'conditions.food.glucose':
     'You had eaten before the test, and food raises blood sugar. The normal range is meant for an ' +
-    'empty stomach. Repeat the test after at least 8 hours without food.',
+    'empty stomach. After a meal doctors speak of diabetes only from 11.1 mmol/L (200 mg/dL). ' +
+    'Repeat the test after at least 8 hours without food.',
   'conditions.food.triglycerides':
     'You had eaten before the test. Usual meals raise triglycerides by about 0.3 mmol/L ' +
     '(26 mg/dL) on average. Food may explain a value just above the range, but hardly a very ' +

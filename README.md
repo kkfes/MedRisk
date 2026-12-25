@@ -125,7 +125,7 @@ NHANES data, the kidney model is just below it, see the [evaluation report](docs
 | Architecture & diagrams | [docs/architecture/architecture-description.md](docs/architecture/architecture-description.md) |
 | Verification & evaluation plan | [docs/verification/verification-and-evaluation-plan.md](docs/verification/verification-and-evaluation-plan.md) |
 | Load test | [docs/verification/load-test.md](docs/verification/load-test.md) |
-| Data quality · model card · evaluation | [data](docs/ml/data-quality-report.md) · [model card](docs/ml/model-card.md) · [evaluation](docs/evaluation/evaluation-report.md) |
+| Data quality · model card · evaluation | [data](docs/ml/data-quality-report.md) · [model card](docs/ml/model-card.md) · [evaluation](docs/evaluation/evaluation-report.md) · [comparison with ChatGPT](docs/evaluation/chatgpt-comparison/results.md) |
 | Project management, risks | [docs/management/project-management.md](docs/management/project-management.md) |
 | YouTrack task backlog | [docs/management/youtrack-backlog.md](docs/management/youtrack-backlog.md) |
 | Supervisor feedback log | [docs/supervisor/feedback-log.md](docs/supervisor/feedback-log.md) |
