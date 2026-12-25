@@ -208,6 +208,37 @@ outside its range gets a card with a bar that shows where it lies (`src/componen
 Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire. Glucose stays out
 when the person had eaten before the test.
 
+### What several values say together (FR-28)
+
+`/labs` explains every value alone and then, in "What your values say together", what values of the same
+report mean in combination (`src/labs/links.ts`, `src/components/LabLinks.tsx`, texts in
+`src/i18n/links*.ts`). The block needs one report; the comparison of reports is the section above. It says
+what a combination looks like and never that somebody has a disease. "High" and "low" mean outside the
+range of the report, or outside the general one when the report prints none.
+
+| Topic | Combinations | Sources |
+|---|---|---|
+| Blood | two or more of haemoglobin, white cells and platelets low; low haemoglobin with low ferritin, with small cells and no ferritin, with raised CRP and ferritin that is not low; low ferritin with normal haemoglobin; small cells with ferritin that is not low; large cells with low haemoglobin or vitamin B12 | protocol of Kazakhstan on iron deficiency anaemia (2017), BSG 2021, AAFP 2009, a review and Leicester 2026 for several kinds of cells |
+| Kidneys | high creatinine or eGFR below 60 with high potassium, low haemoglobin or high urea; normal creatinine with eGFR below 60; high urea with normal creatinine, with and without low haemoglobin | protocol of Kazakhstan on chronic kidney disease (2023), KDIGO 2024, AAFP 2023, Acute Care Testing, NHS |
+| Liver | ALT or AST with bilirubin; ALP with GGT; ALT with triglycerides, glucose or HbA1c; ALP, AST or bilirubin alone; bilirubin with low haemoglobin | BSG 2018, AAFP 2024, protocol of Kazakhstan on fatty liver disease (2015), NHS |
+| Sugar and fats | glucose and HbA1c both in the range of diabetes, or only one of them; HbA1c with low haemoglobin; two or more of high triglycerides, low HDL, high glucose | ADA 2026, protocol of Kazakhstan on type 2 diabetes (2022), MSD Manual |
+| Thyroid | TSH with free T4 and free T3; high TSH with high cholesterol | protocols of Kazakhstan on hypothyroidism and thyrotoxicosis (2017), NICE NG145 |
+| Inflammation | CRP with white cells; high ESR with normal CRP | AAFP 2015, StatPearls, Australian Prescriber 2015 |
+| Calcium | high calcium with parathyroid hormone that is not low; low calcium with low albumin | NICE NG132, StatPearls |
+
+The exact links are in `LINK_SOURCES`; every page was opened on 25 December 2026. Our choices:
+
+- One card for the blood and one for the kidneys, the most telling combination, so that the page does not
+  explain one low haemoglobin three times.
+- The eGFR of the laboratory wins. Without it the page calculates it (CKD-EPI 2021) when sex and age are known.
+- After a meal, triglycerides are left out and glucose counts only in the range of diabetes. With biotin
+  the thyroid values are left out, because biotin imitates an overactive thyroid in the test.
+- With low haemoglobin HbA1c is not used to speak of diabetes.
+- When one value of a card is urgent, its advice is replaced by the request to contact a doctor today.
+- Nothing is shown for a person under 18 when the age is known.
+
+No physician has reviewed the rules and texts yet.
+
 ### Real change or chance (FR-22)
 
 Every card of `/history/labs` says whether the last change is larger than the test fluctuates in one

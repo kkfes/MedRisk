@@ -18,6 +18,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'r
 import { Link, useNavigate } from 'react-router-dom'
 import type { LabConditions as Conditions, Sex } from '../api/types'
 import { EffectList, HiddenResults, LabConditions } from '../components/LabConditions'
+import { LabLinks } from '../components/LabLinks'
 import { LabSave } from '../components/LabSave'
 import { LabStatusBadge } from '../components/LabStatusBadge'
 import { RangeBar } from '../components/RangeBar'
@@ -39,6 +40,7 @@ import {
   type LabStatus,
   type OtherResult,
 } from '../labs/interpret'
+import { findLinks, type LabLink } from '../labs/links'
 import { parseReport } from '../labs/parse'
 import { FileError } from '../labs/readPdf'
 import { readReport, releasePhotos } from '../labs/readReport'
@@ -118,6 +120,7 @@ export function LabsPage() {
     range: otherRange(result, sex),
     status: otherStatus(result, sex),
   }))
+  const links = findLinks(rows, others, { sex, age }, labs.conditions)
   const hasValues = rows.length + labs.others.length > 0
   const { fasting } = labs.conditions
   const answers = questionnaireAnswers(labs.entries, fasting)
@@ -376,7 +379,7 @@ export function LabsPage() {
         <span>{t('labs.disclaimer')}</span>
       </p>
 
-      <Findings rows={rows} others={others}>
+      <Findings rows={rows} others={others} links={links}>
         <LabConditions
           entries={labs.entries}
           conditions={labs.conditions}
@@ -559,7 +562,17 @@ function finding(testId: LabTestId, status: 'low' | 'high', part: '' | '_advice'
 }
 
 /** The overall result in one sentence: how much is fine and what to read next. */
-function Verdict({ total, outside, others }: { total: number; outside: Row[]; others: number }) {
+function Verdict({
+  total,
+  outside,
+  others,
+  hasLinks,
+}: {
+  total: number
+  outside: Row[]
+  others: number
+  hasLinks: boolean
+}) {
   const count = outside.length + others
   const urgent = outside.some((row) => row.urgent)
   const normal = total - count
@@ -590,7 +603,13 @@ function Verdict({ total, outside, others }: { total: number; outside: Row[]; ot
             ? t('labs.verdict_some_text', {
                 list: outside.map((row) => inSentence(t(`labs.${row.testId}`))).join(', '),
               })
-            : t(others > 0 ? 'labs.others_text' : 'labs.verdict_none_text')}
+            : t(
+                others > 0
+                  ? 'labs.others_text'
+                  : hasLinks
+                    ? 'links.verdict_none_text'
+                    : 'labs.verdict_none_text',
+              )}
         </p>
       </div>
       {kind === 'none' ? <CircleCheckBig className="verdict__icon" aria-hidden="true" /> : null}
@@ -605,10 +624,12 @@ function Verdict({ total, outside, others }: { total: number; outside: Row[]; ot
 function Findings({
   rows,
   others,
+  links,
   children,
 }: {
   rows: Row[]
   others: OtherRowData[]
+  links: LabLink[]
   children: ReactNode
 }) {
   const judged = rows.filter((row) => row.status !== null)
@@ -643,8 +664,9 @@ function Findings({
           </div>
         </div>
       ) : null}
-      <Verdict total={total} outside={outside} others={outsideOthers.length} />
+      <Verdict total={total} outside={outside} others={outsideOthers.length} hasLinks={links.length > 0} />
       {children}
+      <LabLinks links={links} />
       {count > 0 ? <h2 className="findings__title">{t('labs.summary_title')}</h2> : null}
       <div className="risk-grid">
         {outside.map((row) => (

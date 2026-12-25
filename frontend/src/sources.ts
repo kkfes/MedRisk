@@ -474,11 +474,6 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://www.nidirect.gov.uk/conditions/acute-kidney-injury-aki',
   },
-  urea_causes: {
-    label: 'source.urea_causes',
-    language: 'en',
-    url: 'https://acutecaretesting.org/en/articles/urea-and-creatinine-concentration-the-urea-creatinine-ratio',
-  },
   nhs_sepsis: {
     label: 'source.nhs_sepsis',
     language: 'en',
@@ -508,6 +503,61 @@ const SOURCE_LIST = {
     label: 'source.norwich_high_platelets',
     language: 'en',
     url: 'https://www.nnuh.nhs.uk/publication/download/thrombocytosis-advice-leaflet-h-a005-v9',
+  },
+  bsg_iron: {
+    label: 'source.bsg_iron',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8515119',
+  },
+  bsg_liver: {
+    label: 'source.bsg_liver',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5754852',
+  },
+  nice_thyroid: {
+    label: 'source.nice_thyroid',
+    language: 'en',
+    url: 'https://www.nice.org.uk/guidance/NG145/chapter/Recommendations',
+  },
+  nice_parathyroid: {
+    label: 'source.nice_parathyroid',
+    language: 'en',
+    url: 'https://www.nice.org.uk/guidance/ng132/chapter/Recommendations',
+  },
+  nhs_ulcer: {
+    label: 'source.nhs_ulcer',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/stomach-ulcer/',
+  },
+  pancytopenia_review: {
+    label: 'source.pancytopenia_review',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4764024',
+  },
+  leicester_pancytopenia: {
+    label: 'source.leicester_pancytopenia',
+    language: 'en',
+    url: 'https://www.uhleicester.nhs.uk/wp-content/uploads/2026/07/Pancytopenia.pdf',
+  },
+  urea_creatinine: {
+    label: 'source.urea_creatinine',
+    language: 'en',
+    url: 'https://acutecaretesting.org/en/articles/urea-and-creatinine-concentration-the-urea-creatinine-ratio',
+  },
+  msd_metabolic: {
+    label: 'source.msd_metabolic',
+    language: 'en',
+    url: 'https://www.msdmanuals.com/professional/multimedia/table/criteria-often-used-for-diagnosis-of-metabolic-syndrome',
+  },
+  esr_crp: {
+    label: 'source.esr_crp',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4653962',
+  },
+  statpearls_calcium: {
+    label: 'source.statpearls_calcium',
+    language: 'en',
+    url: 'https://www.ncbi.nlm.nih.gov/books/NBK430912/',
   },
 } satisfies Record<string, Source>
 
@@ -605,7 +655,7 @@ export const URGENT_SOURCES: Record<UrgentId, SourceId[]> = {
   'alt.high': ['rcpath', 'hse_liver', 'mayo_liver_failure'],
   'ast.high': ['rcpath', 'hse_liver', 'mayo_liver_failure', 'aha_pressure'],
   'creatinine.high': ['rcpath', 'msd_kidney_injury', 'nhs_kidney_injury', 'ni_kidney_injury'],
-  'urea.high': ['rcpath', 'urea_causes', 'nhs_kidney_injury', 'ni_kidney_injury'],
+  'urea.high': ['rcpath', 'urea_creatinine', 'nhs_kidney_injury', 'ni_kidney_injury'],
   'potassium.low': ['rcpath', 'aafp_potassium', 'msd_low_potassium'],
   'potassium.high': ['rcpath', 'msd_high_potassium', 'aafp_potassium', 'bristol_potassium'],
 }

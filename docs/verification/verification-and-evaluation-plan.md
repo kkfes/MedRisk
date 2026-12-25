@@ -115,6 +115,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | FR-24 | Comparison of every text with its opened source (done on 25 December 2026); a test that no text is without a source; review by a physician (not done) | `frontend/src/sources.ts`, `frontend/src/test/sources.test.tsx` |
 | FR-25 | Tests of the choice of results and questions; the real PDF is made with everything on it and its pages are counted; UI tests of the page; an opinion of a doctor on the sheet (not done) | `frontend/src/test/doctorSheet.test.tsx` |
 | FR-27 | Tests that every urgent limit has its texts and sources and that the usual advice is not shown beside them; review by a physician (not done) | `frontend/src/test/labs.test.tsx`, `frontend/src/test/sources.test.tsx` |
+| FR-28 | Unit tests of every combination at its limit and beside it; UI tests of the block; review of the rules and texts by a physician (not done) | `frontend/src/test/labLinks.test.tsx` |
 | NFR-01 | Recorded load test on specified hardware | [load-test.md](load-test.md), PASS on 23 December 2026 on a cloud machine |
 | NFR-03 | Scan source/config for secrets; password hash checks | CI + test DB inspection |
 | NFR-04 | Account deletion and guest privacy integration tests | test report |
