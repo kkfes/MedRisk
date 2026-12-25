@@ -92,7 +92,7 @@ function definition(
     content.push({
       table: {
         headerRows: 1,
-        widths: ['26%', '16%', '16%', '14%', '28%'],
+        widths: size < 9 ? ['24%', '15%', '15%', '11%', '35%'] : ['26%', '16%', '16%', '14%', '28%'],
         body: [
           (['test', 'before', 'last', 'range', 'change'] as const).map((column) =>
             text(t(`doctor.column_${column}`), { bold: true, color: MUTED, fontSize: size - 1 }),
