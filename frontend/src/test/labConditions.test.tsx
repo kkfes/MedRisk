@@ -132,7 +132,7 @@ describe('the conditions of a lab test (FR-23)', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await screen.findByText('The results are saved in your account.')
     expect((await api.listLabReports())[0].conditions).toEqual({
-      fasting: null, ill: null, medicines: ['steroids'],
+      fasting: null, ill: null, medicines: ['steroids'], pregnancy: null,
     })
 
     await user.click(screen.getByRole('button', { name: 'Remove all values' }))

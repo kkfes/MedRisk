@@ -117,6 +117,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | FR-26 | Tests with made-up phrases for every symptom in three languages and with complaints that are not on the list; UI tests of the lab page, the report and the sheet; phrases of real people and a review of the list and texts by a physician (not done) | `frontend/src/test/complaints.test.tsx` |
 | FR-27 | Tests that every urgent limit has its texts and sources and that the usual advice is not shown beside them; review by a physician (not done) | `frontend/src/test/labs.test.tsx`, `frontend/src/test/sources.test.tsx` |
 | FR-28 | Unit tests of every combination at its limit and beside it; UI tests of the block; review of the rules and texts by a physician (not done) | `frontend/src/test/labLinks.test.tsx` |
+| FR-29 | Unit tests of the ranges for each trimester, of every urgent limit in a pregnancy and of the rules for known diseases; UI tests of the questions; integration tests of the saved answer; review of the ranges and texts by a physician (not done) | `frontend/src/test/labKnown.test.tsx`, `tests/integration/test_lab_reports_api.py` |
 | NFR-01 | Recorded load test on specified hardware | [load-test.md](load-test.md), PASS on 23 December 2026 on a cloud machine |
 | NFR-03 | Scan source/config for secrets; password hash checks | CI + test DB inspection |
 | NFR-04 | Account deletion and guest privacy integration tests | test report |

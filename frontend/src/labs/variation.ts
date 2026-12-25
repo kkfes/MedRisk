@@ -93,10 +93,17 @@ export interface Variation {
   drift: { since: LabPoint; percent: number } | null
 }
 
+/** One of the two compared results was taken during a pregnancy. */
+export function lastInPregnancy(series: LabSeries): boolean {
+  return exactPoints(series).slice(-2).some(({ pregnant }) => pregnant)
+}
+
 /** `null` without published data for the test or without two values above zero. */
 export function variationOf(series: LabSeries): Variation | null {
   const limits = limitsOf(series.testId)
-  const points = exactPoints(series)
+  // A pregnancy moves many values more than chance does (FR-29).
+  if (lastInPregnancy(series)) return null
+  const points = exactPoints(series).filter(({ pregnant }) => !pregnant)
   const [before, last] = points.slice(-2)
   if (!limits || !last || before.value <= 0 || last.value <= 0) return null
 

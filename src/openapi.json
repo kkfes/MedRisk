@@ -1831,6 +1831,24 @@
             "maxItems": 7,
             "title": "Medicines",
             "default": []
+          },
+          "pregnancy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no",
+                  "first",
+                  "second",
+                  "third"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregnancy",
+            "description": "The trimester on the day of the sample (FR-29)."
           }
         },
         "additionalProperties": false,

@@ -5,7 +5,7 @@ import { useApi } from '../api/ApiContext'
 import type { LabReport } from '../api/types'
 import { formatNumber, t } from '../i18n'
 import { unitText } from '../i18n/serverText'
-import { hasMixedSex } from '../labs/history'
+import { hasMixedSex, isPregnant } from '../labs/history'
 import {
   findSigns,
   SIGN_SOURCES,
@@ -101,6 +101,7 @@ export function LabSigns({ reports }: { reports: LabReport[] }) {
               ) : null}
             </p>
           ) : null}
+          {reports.some(isPregnant) ? <p className="notice signs__note">{t('pregnancy.signs')}</p> : null}
           {topics ? <p className="field__hint">{t('signs.compared', { list: topics })}</p> : null}
         </>
       )}

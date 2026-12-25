@@ -12,6 +12,7 @@ import {
   type OtherResult,
 } from './interpret'
 import { ageAt, UNKNOWN_PERSON, type Person } from './person'
+import { trimesterOf } from './pregnancy'
 import { findReference } from './reference'
 import type { LabState } from './store'
 import { LAB_TESTS, type LabTestId, type Range } from './tests'
@@ -24,6 +25,8 @@ export function toReportInput(
   knownSex: Sex | '',
 ): LabReportInput {
   const { fasting, ill, medicines } = conditions
+  // The answer may stay from before the person chose the other sex.
+  const pregnancy = (sex || knownSex) === 'male' ? null : (conditions.pregnancy ?? null)
   return {
     taken_on: takenOn,
     sex: sex || knownSex || null,
@@ -45,7 +48,10 @@ export function toReportInput(
         printed_range: printedRange ?? null,
         sample,
       })),
-    conditions: fasting || ill || medicines.length > 0 ? { fasting, ill, medicines } : null,
+    conditions:
+      fasting || ill || medicines.length > 0 || pregnancy
+        ? { fasting, ill, medicines, pregnancy }
+        : null,
   }
 }
 
@@ -54,7 +60,8 @@ export function toLabState(report: LabReport): LabState {
   const state: LabState = {
     sex: report.sex ?? '',
     takenOn: report.taken_on,
-    conditions: report.conditions ?? NO_CONDITIONS,
+    conditions: { ...NO_CONDITIONS, ...report.conditions },
+    diseases: null,
     file: null,
     unread: [],
     saved: null,
@@ -82,6 +89,8 @@ export interface LabPoint {
   /** The range that this report was judged by; laboratories differ. */
   range: Range | null
   status: LabStatus | null
+  /** Taken during a pregnancy, which changes many values by itself (FR-29). */
+  pregnant: boolean
 }
 
 export interface LabSeries {
@@ -111,11 +120,17 @@ export function entryStatus(
   sex: Sex | '',
   age: number | null = null,
   fasting: LabConditions['fasting'] = null,
+  pregnancy: LabConditions['pregnancy'] = null,
 ): LabStatus | null {
-  const { status, diabetesRange } = interpret(entry, sex, age, fasting)
+  const { status, diabetesRange } = interpret(entry, sex, age, fasting, pregnancy)
   // A value in the diabetes range counts even if the laboratory calls it normal.
   return status === 'normal' && diabetesRange ? 'high' : status
 }
+
+const pregnancyOf = (report: LabReport) => report.conditions?.pregnancy ?? null
+
+/** The sample was taken during a pregnancy. */
+export const isPregnant = (report: LabReport): boolean => trimesterOf(pregnancyOf(report)) !== null
 
 /** Spelling, spaces and signs differ between two reports of one laboratory. */
 function normalName(name: string): string {
@@ -162,8 +177,9 @@ export function buildSeries(reports: LabReport[], person: Person = UNKNOWN_PERSO
         takenOn: report.taken_on,
         value: parseValue(other.value),
         printed: { value: other.value, unit: other.unit },
-        range: otherRange(other, sex),
-        status: otherStatus(other, sex),
+        range: otherRange(other, sex, pregnancyOf(report)),
+        status: otherStatus(other, sex, pregnancyOf(report)),
+        pregnant: isPregnant(report),
       })
       others.set(key, { key, name: other.name, sample: other.sample, unit: other.unit, points })
     }
@@ -184,7 +200,9 @@ export function buildSeries(reports: LabReport[], person: Person = UNKNOWN_PERSO
         points: rows.map(({ report, entry, sex }) => {
           const factor = target / factorOf(entry)
           const age = ageAt(person, sex, report.taken_on)
-          const { range } = interpret(entry, sex, age)
+          const fasting = report.conditions?.fasting ?? null
+          const pregnancy = pregnancyOf(report)
+          const { range } = interpret(entry, sex, age, fasting, pregnancy)
           return {
             reportId: report.id,
             takenOn: report.taken_on,
@@ -194,7 +212,8 @@ export function buildSeries(reports: LabReport[], person: Person = UNKNOWN_PERSO
               low: convertLimit(range.low, factor),
               high: convertLimit(range.high, factor),
             },
-            status: entryStatus(entry, sex, age, report.conditions?.fasting ?? null),
+            status: entryStatus(entry, sex, age, fasting, pregnancy),
+            pregnant: isPregnant(report),
           }
         }),
       },

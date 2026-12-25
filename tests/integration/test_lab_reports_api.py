@@ -39,7 +39,9 @@ def test_a_report_is_kept_as_it_was_sent(client, sign_up):
 
 def test_the_conditions_of_the_test_are_kept_and_can_change(client, sign_up):
     owner = sign_up()
-    conditions = {"fasting": "no", "ill": None, "medicines": ["steroids", "iron"]}
+    conditions = {
+        "fasting": "no", "ill": None, "medicines": ["steroids", "iron"], "pregnancy": "second",
+    }  # fmt: skip
 
     created = client.post(URL, json={**REPORT, "conditions": conditions}, headers=owner).json()
     assert created["conditions"] == conditions
@@ -123,6 +125,8 @@ def test_reports_are_deleted_with_the_account(client, sign_up):
         {"file": "report.pdf"},
         {"conditions": {"fasting": "maybe"}},
         {"conditions": {"medicines": ["aspirin"]}},
+        {"conditions": {"pregnancy": "yes"}},
+        {"conditions": {"diseases": ["diabetes"]}},
     ],
 )
 def test_an_unclear_report_is_refused(client, sign_up, change):

@@ -2,7 +2,7 @@ import { Activity, Waves } from 'lucide-react'
 import { t, type TranslationKey } from '../i18n'
 import { exactPoints, type LabSeries } from '../labs/history'
 import { formatDay } from '../labs/text'
-import { variationOf } from '../labs/variation'
+import { lastInPregnancy, variationOf } from '../labs/variation'
 
 const percentText = (value: number) => Number(Math.abs(value).toFixed(1))
 
@@ -13,7 +13,8 @@ const percentText = (value: number) => Number(Math.abs(value).toFixed(1))
 export function LabVariation({ series }: { series: LabSeries }) {
   const variation = variationOf(series)
   if (!variation) {
-    return <p className="lab-variation lab-variation--none">{t('variation.no_data')}</p>
+    const text = lastInPregnancy(series) ? 'pregnancy.variation' : 'variation.no_data'
+    return <p className="lab-variation lab-variation--none">{t(text)}</p>
   }
   const { limits, real, drift } = variation
   const percent = drift ? drift.percent : variation.percent

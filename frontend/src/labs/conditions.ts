@@ -21,7 +21,12 @@ export const MEDICINES = [
 export type Medicine = (typeof MEDICINES)[number]
 export type Answer = NonNullable<LabConditions['fasting']>
 
-export const NO_CONDITIONS: LabConditions = { fasting: null, ill: null, medicines: [] }
+export const NO_CONDITIONS: LabConditions = {
+  fasting: null,
+  ill: null,
+  medicines: [],
+  pregnancy: null,
+}
 
 export type Cause = 'food' | 'illness' | Medicine
 

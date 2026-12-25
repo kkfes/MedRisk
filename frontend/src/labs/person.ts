@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import { useApi } from '../api/ApiContext'
 import type { Sex } from '../api/types'
 import { useSession } from '../auth/SessionContext'
-import { ageOn, knownAnswers } from '../questionnaire/prefill'
+import { ageOn, knownAnswers, lastOwnAssessment } from '../questionnaire/prefill'
+import { ASKED_BEFORE, type Disease } from './diseases'
 
 /** What the account knows about its owner and a normal range can depend on. */
 export interface Person {
   sex: Sex | ''
   birthDate: string | null
+  /** Diagnoses from the last risk questionnaire. */
+  diseases?: Disease[]
 }
 
 export const UNKNOWN_PERSON: Person = { sex: '', birthDate: null }
@@ -35,7 +38,9 @@ export function usePerson(): Person {
     Promise.all([api.getProfile(), api.listAssessments()])
       .then(([{ birth_date }, assessments]) => {
         const sex = (knownAnswers(birth_date, assessments).sex ?? '') as Sex | ''
-        if (active) setLoaded({ userId, person: { sex, birthDate: birth_date } })
+        const input = lastOwnAssessment(birth_date, assessments)?.input
+        const diseases = ASKED_BEFORE.filter((id) => input?.[`diagnosed_${id}`] === 'yes')
+        if (active) setLoaded({ userId, person: { sex, birthDate: birth_date, diseases } })
       })
       // Without an answer of the service the page asks for the sex, as it does for a guest.
       .catch(() => undefined)

@@ -6,10 +6,10 @@ import type { LabTestId, UrgentId } from './labs/tests'
  * Where the explanations and the recommendations come from (FR-24).
  *
  * Every page was opened and compared with the text it stands under, on 25 December 2026.
- * After a change of a text in `i18n/labs*.ts`, `i18n/urgent*.ts` or `i18n/advice*.ts`, or in
- * `complaints/symptoms.ts`, check that its sources still support it. A Kazakhstan protocol
- * comes first where one covers the text. The Kazakhstan protocol on hypertension (2019) is no
- * longer in force, so the blood pressure follows the European guideline of 2024.
+ * After a change of a text in `i18n/labs*.ts`, `i18n/urgent*.ts` or `i18n/advice*.ts`, check that its sources
+ * still support it, also after a change in `complaints/symptoms.ts`. A Kazakhstan protocol comes first where one covers the text. The
+ * Kazakhstan protocol on hypertension (2019) is no longer in force, so the blood pressure
+ * follows the European guideline of 2024.
  */
 export interface Source {
   label: TranslationKey
@@ -439,50 +439,80 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://medlineplus.gov/ency/article/003488.htm',
   },
-  kz_ambulance: {
-    label: 'source.kz_ambulance',
+  kz_pregnancy_diabetes: {
+    label: 'source.kz_pregnancy_diabetes',
     language: 'ru',
-    url: 'https://zakon.uchet.kz/rus/docs/V2000021713',
+    url: 'https://diseases.medelement.com/disease/%D1%81%D0%B0%D1%85%D0%B0%D1%80%D0%BD%D1%8B%D0%B9-%D0%B4%D0%B8%D0%B0%D0%B1%D0%B5%D1%82-%D0%BF%D1%80%D0%B8-%D0%B1%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8-%D0%B2-%D1%80%D0%BE%D0%B4%D0%B0%D1%85-%D0%B8-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D1%80%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%BC-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%B5-%D0%BA%D0%BF-%D1%80%D0%BA-2024/18226',
   },
-  kz_111: {
-    label: 'source.kz_111',
-    language: 'ru',
-    url: 'https://www.gov.kz/situations/677/1457?lang=ru',
-  },
-  medline_emergency: {
-    label: 'source.medline',
+  ada_pregnancy: {
+    label: 'source.ada_pregnancy',
     language: 'en',
-    url: 'https://medlineplus.gov/ency/patientinstructions/000593.htm',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690181',
   },
-  nhs_chest_pain: {
-    label: 'source.nhs_chest_pain',
+  ada_goals: {
+    label: 'source.ada_goals',
     language: 'en',
-    url: 'https://www.nhs.uk/conditions/chest-pain/',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178',
   },
-  nhs_stroke: {
-    label: 'source.nhs_stroke',
+  esc_lipids: {
+    label: 'source.esc_lipids',
     language: 'en',
-    url: 'https://www.nhs.uk/conditions/stroke/symptoms/',
+    url: 'https://www.escardio.org/communities/councils/cardiology-practice/education/cardiopractice/lipidology-update-targets-and-timing-of-well-established-therapies/',
   },
-  nhs_dvt: {
-    label: 'source.nhs_dvt',
+  pregnancy_creatinine: {
+    label: 'source.pregnancy_creatinine',
     language: 'en',
-    url: 'https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6409397',
   },
-  nhs_jaundice: {
-    label: 'source.nhs_jaundice',
+  pregnancy_liver: {
+    label: 'source.pregnancy_liver',
     language: 'en',
-    url: 'https://www.nhs.uk/conditions/jaundice/',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8928321',
   },
-  nhs_blood_urine: {
-    label: 'source.nhs_blood_urine',
+  pregnancy_white_cells: {
+    label: 'source.pregnancy_white_cells',
     language: 'en',
-    url: 'https://www.nhs.uk/conditions/blood-in-urine/',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8626574',
   },
-  nhs_suicidal: {
-    label: 'source.nhs_suicidal',
+  pregnancy_platelets: {
+    label: 'source.pregnancy_platelets',
     language: 'en',
-    url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4950432',
+  },
+  pregnancy_thyroid: {
+    label: 'source.pregnancy_thyroid',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7947825',
+  },
+  pregnancy_iron: {
+    label: 'source.pregnancy_iron',
+    language: 'en',
+    url: 'https://www.rightdecisions.scot.nhs.uk/maternity-gynaecology-guidelines/maternity/antenatal-general/prevention-and-management-of-iron-deficiency-anaemia-in-pregnancy-and-the-puerperium-1195/',
+  },
+  pregnancy_changes: {
+    label: 'source.pregnancy_changes',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6295771/',
+  },
+  pregnancy_lipids: {
+    label: 'source.pregnancy_lipids',
+    language: 'en',
+    url: 'https://heartuk.org.uk/cholesterol/pregnancy-and-blood-fats',
+  },
+  nhs_preeclampsia: {
+    label: 'source.nhs_preeclampsia',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/pre-eclampsia/symptoms',
+  },
+  mhra_pressure_pregnancy: {
+    label: 'source.mhra_pressure_pregnancy',
+    language: 'en',
+    url: 'https://www.gov.uk/drug-safety-update/ace-inhibitors-and-angiotensin-ii-receptor-antagonists-not-for-use-in-pregnancy',
+  },
+  nhs_statins_pregnancy: {
+    label: 'source.nhs_statins_pregnancy',
+    language: 'en',
+    url: 'https://www.nhs.uk/medicines/pravastatin/pregnancy-breastfeeding-and-fertility-while-taking-pravastatin',
   },
   diabetes_uk_hhs: {
     label: 'source.diabetes_uk_hhs',
@@ -548,6 +578,51 @@ const SOURCE_LIST = {
     label: 'source.norwich_high_platelets',
     language: 'en',
     url: 'https://www.nnuh.nhs.uk/publication/download/thrombocytosis-advice-leaflet-h-a005-v9',
+  },
+  kz_ambulance: {
+    label: 'source.kz_ambulance',
+    language: 'ru',
+    url: 'https://zakon.uchet.kz/rus/docs/V2000021713',
+  },
+  kz_111: {
+    label: 'source.kz_111',
+    language: 'ru',
+    url: 'https://www.gov.kz/situations/677/1457?lang=ru',
+  },
+  medline_emergency: {
+    label: 'source.medline',
+    language: 'en',
+    url: 'https://medlineplus.gov/ency/patientinstructions/000593.htm',
+  },
+  nhs_chest_pain: {
+    label: 'source.nhs_chest_pain',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/chest-pain/',
+  },
+  nhs_stroke: {
+    label: 'source.nhs_stroke',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/stroke/symptoms/',
+  },
+  nhs_dvt: {
+    label: 'source.nhs_dvt',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/',
+  },
+  nhs_jaundice: {
+    label: 'source.nhs_jaundice',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/jaundice/',
+  },
+  nhs_blood_urine: {
+    label: 'source.nhs_blood_urine',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/blood-in-urine/',
+  },
+  nhs_suicidal: {
+    label: 'source.nhs_suicidal',
+    language: 'en',
+    url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/',
   },
   bsg_iron: {
     label: 'source.bsg_iron',

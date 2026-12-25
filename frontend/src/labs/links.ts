@@ -1,7 +1,9 @@
 import type { LabConditions } from '../api/types'
 import type { SourceId } from '../sources'
+import type { Disease } from './diseases'
 import type { LabEntry, LabStatus, OtherResult } from './interpret'
 import { factorOf, parseValue } from './interpret'
+import { trimesterOf } from './pregnancy'
 import { findReference, type ReferenceId } from './reference'
 import { filtrationRate, LOW_FILTRATION } from './signs'
 import type { LabTestId } from './tests'
@@ -121,6 +123,16 @@ export interface LinkPerson {
 
 type Known = LinkValue & { urgent: boolean; diabetesRange: boolean }
 
+/**
+ * Combinations that only say what a person with this disease already knows, or call it new
+ * (FR-29). The cards of the single values speak about the known disease instead.
+ */
+const KNOWN_ALREADY: Partial<Record<Disease, readonly LinkId[]>> = {
+  diabetes: ['sugar_both', 'sugar_apart', 'metabolic'],
+  kidneys: ['kidneys_urea', 'kidneys_age'],
+  thyroid: ['thyroid_slow', 'thyroid_slow_early', 'thyroid_fast', 'thyroid_fast_early'],
+}
+
 const ADULT = 18
 const EGFR_UNIT = 'mL/min/1.73 m²'
 
@@ -128,10 +140,13 @@ export function findLinks(
   entries: LinkEntry[],
   others: LinkOther[],
   { sex, age }: LinkPerson,
-  { fasting, medicines }: LabConditions,
+  { fasting, medicines, pregnancy }: LabConditions,
+  diseases: readonly Disease[] = [],
 ): LabLink[] {
   // The general ranges and the rules are for adults.
   if (age !== null && age < ADULT) return []
+  // The sources describe people who are not pregnant, and the formula for eGFR does not hold.
+  if (trimesterOf(pregnancy)) return []
 
   const known = new Map<LinkValue['test'], Known>()
   for (const { result, status } of others) {
@@ -261,5 +276,6 @@ export function findLinks(
   // The free calcium is the part that counts: a low one is no matter of the protein.
   else if (low('calcium') && low('albumin') && !low('calcium_ionized')) add('calcium_albumin', ['calcium', 'albumin'])
 
-  return links.sort((a, b) => Number(b.urgent) - Number(a.urgent))
+  const knownAlready = diseases.flatMap((disease) => KNOWN_ALREADY[disease] ?? [])
+  return links.filter(({ id }) => !knownAlready.includes(id)).sort((a, b) => Number(b.urgent) - Number(a.urgent))
 }

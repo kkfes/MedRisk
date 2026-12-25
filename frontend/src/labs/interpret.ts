@@ -1,6 +1,7 @@
 import type { LabConditions, Sex } from '../api/types'
 import type { QuestionId, QuestionnaireValues } from '../questionnaire/questions'
 import { QUESTIONS } from '../questionnaire/questions'
+import { pregnancyRange, trimesterOf, UNCHANGED_REFERENCES } from './pregnancy'
 import { findReference } from './reference'
 import { labTest, type LabTestId, type Range, type UrgentId } from './tests'
 
@@ -33,6 +34,11 @@ export interface Interpretation {
   urgent: boolean
   /** Glucose or HbA1c in the range that doctors use to diagnose diabetes. */
   diabetesRange: boolean
+  /**
+   * In a pregnancy: `own` limits, the `usual` ones, or `none` that are reliable. Without
+   * reliable limits only an urgent value and one in the diabetes range have a status.
+   */
+  pregnancy: 'own' | 'usual' | 'none' | null
 }
 
 export function parseValue(text: string): number | null {
@@ -67,9 +73,14 @@ function rangeFor(entry: LabEntry, sex: Sex | '', age: number | null): Range | n
 }
 
 /** The printed range, or the general one of a test that `reference.ts` recognises. */
-export function otherRange(result: OtherResult, sex: Sex | ''): Range | null {
-  if (result.printedRange) return result.printedRange
+export function otherRange(
+  result: OtherResult,
+  sex: Sex | '',
+  pregnancy: LabConditions['pregnancy'] = null,
+): Range | null {
   const known = findReference(result)
+  if (trimesterOf(pregnancy) && !(known && UNCHANGED_REFERENCES.includes(known.test.id))) return null
+  if (result.printedRange) return result.printedRange
   return known && generalRange(known.test.range, sex, known.unit.factor)
 }
 
@@ -81,8 +92,12 @@ export function statusOf(text: string, range: Range | null | undefined): LabStat
   return range.high !== null && value > range.high ? 'high' : 'normal'
 }
 
-export function otherStatus(result: OtherResult, sex: Sex | '' = ''): LabStatus | null {
-  const range = otherRange(result, sex)
+export function otherStatus(
+  result: OtherResult,
+  sex: Sex | '' = '',
+  pregnancy: LabConditions['pregnancy'] = null,
+): LabStatus | null {
+  const range = otherRange(result, sex, pregnancy)
   const { value } = result
   const [, sign, number] = value.trim().match(/^([<>≤≥]?)=?(.*)$/) as RegExpMatchArray
   const status = statusOf(number, range)
@@ -114,21 +129,36 @@ export function interpret(
   sex: Sex | '',
   age: number | null = null,
   fasting: LabConditions['fasting'] = null,
+  pregnancy: LabConditions['pregnancy'] = null,
 ): Interpretation {
-  const range = rangeFor(entry, sex, age)
+  const factor = factorOf(entry)
+  const usualRange = rangeFor(entry, sex, age)
+  const trimester = trimesterOf(pregnancy)
+  const special = trimester && pregnancyRange(entry.testId, trimester, fasting)
+  const kind = !trimester ? null : special === null ? 'none' : special === 'usual' ? 'usual' : 'own'
+  const range =
+    kind === 'none' ? null : special && special !== 'usual' ? generalRange(special, sex, factor) : usualRange
   const value = parseValue(entry.value)
   if (value === null) {
-    return { status: null, range, urgent: false, diabetesRange: false }
+    return { status: null, range, urgent: false, diabetesRange: false, pregnancy: kind }
   }
 
-  const standard = value * factorOf(entry)
+  const standard = value * factor
   const urgent = urgentId(entry) !== null
   const diabetesLimit =
     entry.testId === 'glucose' && fasting === 'no'
       ? GLUCOSE_AFTER_FOOD
       : (DIABETES_LIMITS[entry.testId] ?? Infinity)
   const diabetesRange = standard >= diabetesLimit
-  return { status: statusOf(entry.value, range), range, urgent, diabetesRange }
+  // No missing range may hide a value that should not wait.
+  const judgedBy = kind === 'none' && (urgent || diabetesRange) ? usualRange : range
+  return {
+    status: statusOf(entry.value, judgedBy),
+    range: judgedBy,
+    urgent,
+    diabetesRange,
+    pregnancy: kind,
+  }
 }
 
 /** The questions of the risk questionnaire that a blood test answers. */

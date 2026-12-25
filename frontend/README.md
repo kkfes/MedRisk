@@ -269,6 +269,48 @@ look better than they are, for example ferritin during an infection. The two wee
 infection are our choice: the sources give no common period. Effects without an opened source are left out,
 also likely ones. No physician has reviewed the rules or the texts yet.
 
+### A pregnancy and known diseases (FR-29)
+
+After the verdict the page asks women up to 55 whether they were pregnant on the day of the test, and
+everybody about diseases that matter for the entered tests. Diabetes and high blood pressure are filled in
+from the risk questionnaire. The rules are in `src/labs/pregnancy.ts` and `src/labs/diseases.ts`, the
+questions in `src/components/LabKnown.tsx`, the texts in `src/i18n/known*.ts`.
+
+In a pregnancy the range of the report is not used, because a laboratory mostly prints the one for people who
+are not pregnant:
+
+| Test | In a pregnancy | Source |
+| --- | --- | --- |
+| Haemoglobin | from 110, 105, 110 g/L in the three trimesters | WHO 2024 |
+| Glucose on an empty stomach | up to 5.0 mmol/L, from 5.1 possible gestational diabetes | Kazakhstan protocol No. 214 of 2024 |
+| Creatinine | up to 77 µmol/L | systematic review, 2019 |
+| ALT, AST, bilirubin | own upper limits for each trimester | review, 2022; the same table at York Hospitals |
+| White blood cells | up to 15.0, from 5.7 (first trimester from 4.0) | 24,318 pregnant women, 2021 |
+| Platelets | from 150, with a text of its own | review, 2015 |
+| TSH | 0.1 to 4.0 mIU/L | American Thyroid Association 2017, as quoted in a review of 2020 |
+| Ferritin | from 30 ng/mL | NHS Scotland |
+| Potassium, CRP, iron, vitamin D, amylase, ionised calcium | the ordinary range | review, 2018 |
+| Everything else | no verdict: "no reliable range for pregnancy" | |
+
+A value without a verdict is still named when it lies outside the ordinary range, with the advice to show it.
+Urgent limits always apply and keep their own advice (FR-27); for the liver, creatinine and platelets the warning
+signs of pre-eclampsia are added. Our own choices: one limit for creatinine instead of three; the ordinary upper limit
+for haemoglobin and platelets; the ages 12 to 55; no range for the weeks after a birth.
+
+Several values together (FR-28): in a pregnancy no combination is shown, because their sources describe people
+who are not pregnant and the formula for eGFR does not hold. With a known disease the combinations that would call
+it new are left out (diabetes: glucose with HbA1c, the metabolic pattern; kidneys: creatinine with urea or a low
+eGFR; thyroid: TSH with free T4 or T3); the card of each value then speaks about the known disease.
+
+What is stored: the answer about the pregnancy goes into `conditions` of the saved report, because without it the
+history would judge the values wrongly. It is saved only with "Save", is not taken over to the next report, and is
+deleted with the report. The database holds it unencrypted, like the other health answers. The diseases named on
+this page are not saved. Reports from a pregnancy take no part in the signs of a disease (FR-20) and in the
+verdict on chance (FR-22), and their values do not go into the risk questionnaire: the models learned from adults
+who were not pregnant.
+
+No physician has reviewed the ranges, rules or texts yet, and no native speaker has read the Kazakh.
+
 ### Photos
 
 Two small open models of PaddleOCR ([`src/labs/photo/models`](src/labs/photo/models/README.md)) run in a
