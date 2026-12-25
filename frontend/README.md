@@ -164,6 +164,18 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/i18n/urgent.ts`, `urgent.ru.ts`, `urgent.kk.ts` | The own text of each urgent value (FR-27): why it should not wait, what to do today, when to call an ambulance. It replaces the usual text. A new urgent limit in `tests.ts` needs a text here and sources in `URGENT_SOURCES`; a test fails without them. |
 | `src/sources.ts` | The sources under every explanation and recommendation (FR-24), Kazakhstan protocols first. Their names are in `src/i18n/sources*.ts`. After a change of a text, check that its sources still support it. |
 
+### The brief result (FR-30)
+
+After an upload the page starts with `src/components/LabSummary.tsx`: the verdict, how soon to see a
+doctor, the values outside their range (at most six, the others are counted), what several values say
+together and what may distort them. Everything links to the explanation further down, which stays as it
+was. An urgent value and an urgent complaint are always in it.
+
+`src/labs/pace.ts` holds how soon each value should be seen. It adds no medical rule, it repeats what the
+advice of the cards says ("today", "today or tomorrow", "in the coming days"). **After a change of such an
+advice, change `pace.ts` too.** `src/test/brief.test.tsx` compares the texts of the combinations and of a
+pregnancy with it; the few rules for single values it can only check at their limits.
+
 ### Signs of a chronic disease
 
 With two or more saved reports `/history/labs` starts with "What the comparison of your results shows"
@@ -341,11 +353,13 @@ half of the values, mostly because of table lines and coloured cells.
 
 - the **disclaimer** of the API response at the top of the screen (mandatory on
   every result screen, NFR-06);
+- the **brief result** (FR-30, `src/components/ReportSummary.tsx`): what is urgent, every estimate in one
+  line, the factor that raises each raised estimate most, and where to start (`src/risk/firstSteps.ts`:
+  every value that a doctor should see, two changes, one test). There is no single
+  number for all diseases, because the models give no basis for one;
 - the block **“What you entered”** — the answers of the questionnaire, with the
   same labels as the form; an optional measurement that was not answered is
   shown as “not answered”;
-- the **overall picture**: which estimates are above the middle of the survey. There is no single
-  number for all diseases, because the models give no basis for one;
 - **every risk** (heart and vessels, diabetes, kidneys, liver): the numeric value
   in a ring that fills to the percentage, the category with its symbol **and** its text label, and the
   plain-language summary of the API;

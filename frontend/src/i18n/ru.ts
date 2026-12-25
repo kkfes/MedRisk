@@ -1,4 +1,5 @@
 import { adviceRu } from './advice.ru'
+import { briefRu } from './brief.ru'
 import { complaintsRu } from './complaints.ru'
 import { conditionsRu } from './conditions.ru'
 import { knownRu } from './known.ru'
@@ -17,6 +18,7 @@ import { whatIfRu } from './whatIf.ru'
 
 /** Russian translation table (FR-12), with the keys of `en.ts` in the same order. */
 export const ru: Record<TranslationKey, string> = {
+  ...briefRu,
   ...labsRu,
   ...labsReferenceRu,
   ...complaintsRu,

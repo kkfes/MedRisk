@@ -11,7 +11,6 @@ import {
   MessageCircleQuestionMark,
   Phone,
   Printer,
-  Siren,
   Stethoscope,
   Trash2,
 } from 'lucide-react'
@@ -22,12 +21,12 @@ import { Complaints } from '../components/Complaints'
 import { EffectList, HiddenResults, LabConditions } from '../components/LabConditions'
 import { LabKnown, NormalNotes, PregnancyUnjudged } from '../components/LabKnown'
 import { useComplaints } from '../complaints/store'
-import { NO_COMPLAINTS, symptomsOf, urgencyOf } from '../complaints/symptoms'
+import { NO_COMPLAINTS } from '../complaints/symptoms'
 import { LabLinks } from '../components/LabLinks'
 import { LabSave } from '../components/LabSave'
+import { LabSummary, type LabBrief } from '../components/LabSummary'
 import { LabStatusBadge } from '../components/LabStatusBadge'
 import { RangeBar } from '../components/RangeBar'
-import { Ring } from '../components/Ring'
 import { Sources } from '../components/Sources'
 import { formatNumber, t, type TranslationKey } from '../i18n'
 import { en } from '../i18n/en'
@@ -48,6 +47,7 @@ import {
   type OtherResult,
 } from '../labs/interpret'
 import { findLinks, type LabLink } from '../labs/links'
+import { groupByPace } from '../labs/pace'
 import { parseReport } from '../labs/parse'
 import { FileError } from '../labs/readPdf'
 import { readReport, releasePhotos } from '../labs/readReport'
@@ -63,7 +63,7 @@ import {
 import { findReference, REFERENCE_TESTS, type ReferenceId } from '../labs/reference'
 import { EMPTY_LABS, useLabs } from '../labs/store'
 import { LAB_TESTS, labTest, type LabTestId, type Range, type UrgentId } from '../labs/tests'
-import { otherName, rangeText } from '../labs/text'
+import { otherName, rangeText, testName } from '../labs/text'
 import { useDraft } from '../questionnaire/draft'
 import { DIABETES_RANGE_SOURCES, LAB_SOURCES, URGENT_SOURCES } from '../sources'
 import { usePageTitle } from './usePageTitle'
@@ -187,6 +187,7 @@ export function LabsPage() {
     usualStatus: otherStatus(result, sex),
   }))
   const links = findLinks(rows, others, { sex, age }, conditions, diseases)
+  const brief = briefOf(rows, others, links, trimester, conditions)
   const hasValues = rows.length + labs.others.length > 0
   const { fasting } = labs.conditions
   const answers = questionnaireAnswers(labs.entries, fasting)
@@ -441,6 +442,8 @@ export function LabsPage() {
         <p className="notice">{t('labs.file_unread', { list: names(labs.unread) })}</p>
       ) : null}
 
+      {brief ? <LabSummary brief={brief} /> : null}
+
       <p className="note" role="note">
         <Info aria-hidden="true" />
         <span>{t('labs.disclaimer')}</span>
@@ -648,96 +651,98 @@ function finding(testId: LabTestId, status: 'low' | 'high', part: '' | '_advice'
   return t(part ? 'labs.minor_advice' : `labs.${status}_minor`)
 }
 
-/**
- * The overall result in one sentence: how much is fine and what to read next. With a complaint
- * it never sounds as if all is well.
- */
-function Verdict({
-  total,
-  outside,
-  others,
-  hasLinks,
-  hasUnjudged,
-}: {
-  total: number
-  outside: Row[]
-  others: number
-  hasLinks: boolean
-  /** A pregnancy leaves values without a verdict. */
-  hasUnjudged: boolean
-}) {
-  const [complaints] = useComplaints()
-  const urgency = urgencyOf(complaints)
-  const onlySelfHarm =
-    urgency === 'call' &&
-    symptomsOf(complaints).marked.every(({ id, level }) => level !== 'call' || id === 'self_harm')
-  const count = outside.length + others
-  const urgent = outside.some((row) => row.urgent)
-  const normal = total - count
-  const kind = urgent
-    ? 'urgent'
-    : count === 0
-      ? 'none'
-      : count * 3 <= total
-        ? 'some'
-        : 'many'
-  const comesFirst = urgency === 'call' || urgency === 'today'
-  const title: TranslationKey = comesFirst
-    ? 'complaints.verdict_call'
-    : urgency === 'unknown' && (kind === 'none' || kind === 'some')
-      ? 'complaints.verdict_unknown'
-      : kind === 'none' && hasUnjudged
-        ? 'pregnancy.verdict_none'
-        : `labs.verdict_${kind}`
-  return (
-    <div className={`card verdict verdict--${comesFirst ? 'urgent' : kind}`}>
-      <Ring share={normal / total} tone={kind === 'urgent' ? 'very_high' : 'brand'}>
-        <p className="verdict__count" aria-hidden="true">
-          <strong>{normal}</strong>
-          <span>{t('labs.count_normal')}</span>
-        </p>
-      </Ring>
-      <div>
-        <h2 id="labs-summary-title">{t(title)}</h2>
-        {urgency !== 'none' ? (
-          <p className="verdict__complaint">
-            <strong>
-              {t(`complaints.verdict_${onlySelfHarm ? 'self_harm' : urgency}_text`)}
-            </strong>
-          </p>
-        ) : null}
-        <p className="verdict__summary">
-          {count > 0
-            ? t('labs.summary_some', { count, total })
-            : t('labs.summary_none', { total })}
-        </p>
-        {urgency !== 'none' && count === 0 && !hasLinks ? null : (
-          <p>
-            {outside.length > 0
-              ? t('labs.verdict_some_text', {
-                  list: outside.map((row) => inSentence(t(`labs.${row.testId}`))).join(', '),
-                })
-              : t(
-                  others > 0
-                    ? 'labs.others_text'
-                    : hasLinks
-                      ? 'links.verdict_none_text'
-                      : hasUnjudged
-                        ? 'pregnancy.verdict_none_text'
-                        : 'labs.verdict_none_text',
-                )}
-          </p>
-        )}
-        {complaints.answer === null ? <p>{t('complaints.verdict_none_text')}</p> : null}
-      </div>
-      {kind === 'none' && urgency === 'none' && !hasUnjudged ? <CircleCheckBig className="verdict__icon" aria-hidden="true" /> : null}
-    </div>
+/** The values with a verdict, and those of them that need an explanation, the most pressing first. */
+function judge(rows: Row[], others: OtherRowData[]) {
+  const judged = rows.filter((row) => row.status !== null)
+  const judgedOthers = others.filter(({ status }) => status !== null)
+  const weight = (row: Row) => (row.urgent ? 2 : 0) + (row.diabetesRange ? 1 : 0)
+  return {
+    judged,
+    total: judged.length + judgedOthers.length,
+    // A value in the diabetes range counts even if the laboratory calls it normal.
+    outside: judged
+      .filter((row) => row.status !== 'normal' || row.diabetesRange || row.urgent)
+      .sort((a, b) => weight(b) - weight(a)),
+    outsideOthers: judgedOthers.filter(({ status }) => status !== 'normal'),
+  }
+}
+
+/** The values that only a pregnancy leaves without a verdict, although the ordinary range has one. */
+function leftOpen(rows: Row[], others: OtherRowData[]) {
+  return {
+    rows: rows.filter((row) => row.pregnancy === 'none' && row.status === null && row.usualStatus),
+    others: others
+      .filter(({ status, usualStatus }) => status === null && usualStatus)
+      .map(({ result, usualStatus }) => ({ name: otherName(result), usualStatus })),
+  }
+}
+
+/** What the brief result at the top says; `null` as long as no value has a verdict. */
+function briefOf(
+  rows: Row[],
+  others: OtherRowData[],
+  links: LabLink[],
+  trimester: Trimester | null,
+  { medicines }: Conditions,
+): LabBrief | null {
+  const { judged, total, outside, outsideOthers } = judge(rows, others)
+  if (total === 0) return null
+  const name = (row: Row) => t(`labs.${row.testId}`)
+  const groups = groupByPace(
+    outside.map((row) => {
+      const value = parseValue(row.value)
+      return { ...row, amount: value === null ? null : value * factorOf(row) }
+    }),
+    links,
   )
+  const open = trimester ? leftOpen(rows, others) : { rows: [], others: [] }
+  const isOutside = ({ usualStatus }: { usualStatus: LabStatus | null }) => usualStatus !== 'normal'
+  const hurried = Object.values(groups).flat()
+  const unjudged = rows.length + others.length - total
+  return {
+    judged: total,
+    unjudged,
+    outside: [
+      ...outside.map((row) => ({
+        name: name(row),
+        value: row.value,
+        unit: row.unit,
+        status: row.status,
+        urgent: row.urgent,
+        target: `finding-${row.testId}`,
+      })),
+      ...outsideOthers.map(({ result, status }) => ({
+        name: otherName(result),
+        value: result.value,
+        unit: result.unit,
+        status,
+        urgent: false,
+        target: 'finding-others',
+      })),
+    ],
+    links,
+    pace: {
+      today: groups.today.map(testName),
+      tomorrow: groups.tomorrow.map(testName),
+      days: [
+        ...groups.days.map(testName),
+        // The text about them asks for the same (`pregnancy.unjudged_outside`).
+        ...open.rows.filter(isOutside).map(name),
+        ...open.others.filter(isOutside).map((other) => other.name),
+      ],
+    },
+    hasRest: outsideOthers.length > 0 || outside.some(({ testId }) => !hurried.includes(testId)),
+    hasRiskyMedicine:
+      trimester !== null && (medicines.includes('ace_arb') || medicines.includes('statins')),
+    isPregnancyUnjudged: trimester !== null && unjudged > 0,
+    affected: rows.filter(({ effects }) => effects.length > 0).map(name),
+    noted: judged.filter((row) => !outside.includes(row) && row.note).map(name),
+  }
 }
 
 /**
- * The verdict and the values outside their range, the urgent ones first, with what to do.
- * The questions about the test stand between them as `children`.
+ * The values outside their range, the urgent ones first, with what to do. The questions about
+ * the test stand before them as `children`.
  */
 function Findings({
   rows,
@@ -752,60 +757,26 @@ function Findings({
   links: LabLink[]
   children: ReactNode
 }) {
-  const judged = rows.filter((row) => row.status !== null)
-  const judgedOthers = others.filter(({ status }) => status !== null)
-  const total = judged.length + judgedOthers.length
-  const hasUnjudged = trimester !== null && total < rows.length + others.length
-  const unjudged = trimester ? (
-    <PregnancyUnjudged
-      rows={rows.filter((row) => row.pregnancy === 'none' && row.status === null && row.usualStatus)}
-      others={others
-        .filter(({ status, usualStatus }) => status === null && usualStatus)
-        .map(({ result, usualStatus }) => ({ name: otherName(result), usualStatus }))}
-    />
-  ) : null
+  const { judged, total, outside, outsideOthers } = judge(rows, others)
+  const unjudged = trimester ? <PregnancyUnjudged {...leftOpen(rows, others)} /> : null
   if (total === 0) {
     // The answer about the pregnancy can leave no value with a verdict: it has to stay in reach.
     return trimester && (rows.length > 0 || others.length > 0) ? (
-      <section className="section">
+      <div className="section">
         {children}
         {unjudged}
-      </section>
+      </div>
     ) : null
   }
-  const outsideOthers = judgedOthers.filter(({ status }) => status !== 'normal')
-  // A value in the diabetes range counts even if the laboratory calls it normal.
-  const outside = judged
-    .filter((row) => row.status !== 'normal' || row.diabetesRange || row.urgent)
-    .sort((a, b) => Number(b.urgent) - Number(a.urgent))
-  const urgent = outside.filter((row) => row.urgent)
   const hidden = judged.filter((row) => !outside.includes(row) && row.effects.length > 0)
   const noted = judged.filter((row) => !outside.includes(row) && row.note)
   const count = outside.length + outsideOthers.length
 
   return (
-    <section className="section" aria-labelledby="labs-summary-title">
-      {urgent.length > 0 ? (
-        <div className="disclaimer-top urgent" role="alert">
-          <Siren aria-hidden="true" />
-          <div>
-            <h3>{t('labs.urgent_title')}</h3>
-            <p>{t('labs.urgent_text')}</p>
-            <ul>
-              {urgent.map((row) => (
-                <li key={row.testId}>
-                  <a href={`#finding-${row.testId}`}>{t(`labs.${row.testId}`)}</a>:{' '}
-                  {formatNumber(row.value)} {unitText(row.unit)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ) : null}
-      <Verdict total={total} outside={outside} others={outsideOthers.length} hasLinks={links.length > 0} hasUnjudged={hasUnjudged} />
+    <div className="section">
       {children}
       <LabLinks links={links} />
-      {count > 0 ? <h2 className="findings__title">{t('labs.summary_title')}</h2> : null}
+      {count > 0 ? <h2 className="findings__title" id="labs-details">{t('labs.summary_title')}</h2> : null}
       <div className="risk-grid">
         {outside.map((row) => (
           <Finding key={row.testId} row={row} />
@@ -829,7 +800,7 @@ function Findings({
       <HiddenResults
         results={hidden.map(({ testId, effects }) => ({ name: t(`labs.${testId}`), effects }))}
       />
-    </section>
+    </div>
   )
 }
 
