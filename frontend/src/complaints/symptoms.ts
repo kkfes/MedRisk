@@ -86,6 +86,12 @@ export function urgencyOf(complaints: Complaints): Urgency {
   return marked.length > 0 ? 'today' : 'unknown'
 }
 
+/** The person marked thoughts of self-harm and nothing else that needs an ambulance. */
+export function isOnlySelfHarm(complaints: Complaints): boolean {
+  const urgent = symptomsOf(complaints).marked.filter(({ level }) => level === 'call')
+  return urgent.length > 0 && urgent.every(({ id }) => id === 'self_harm')
+}
+
 export function toggleSymptom(complaints: Complaints, id: SymptomId, isOn: boolean): Complaints {
   const others = complaints.ticked.filter((item) => item !== id)
   if (isOn) return { ...complaints, ticked: [...others, id] }

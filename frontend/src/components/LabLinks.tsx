@@ -1,8 +1,8 @@
 import { HeartHandshake, Lightbulb, Link2 } from 'lucide-react'
 import { formatNumber, t } from '../i18n'
 import { unitText } from '../i18n/serverText'
-import { LINK_SOURCES, type LabLink, type LinkValue } from '../labs/links'
-import { LAB_TESTS, type LabTestId } from '../labs/tests'
+import { LINK_SOURCES, type LabLink } from '../labs/links'
+import { testName } from '../labs/text'
 import { LabStatusBadge } from './LabStatusBadge'
 import { Sources } from './Sources'
 
@@ -61,11 +61,4 @@ function LinkCard({ link: { id, values, urgent } }: { link: LabLink }) {
       <Sources ids={LINK_SOURCES[id]} />
     </article>
   )
-}
-
-const isExplained = (test: LinkValue['test']): test is LabTestId =>
-  LAB_TESTS.some(({ id }) => id === test)
-
-function testName(test: LinkValue['test']): string {
-  return isExplained(test) ? t(`labs.${test}`) : t(`labs.ref.${test}`)
 }

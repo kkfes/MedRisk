@@ -56,8 +56,6 @@ export const labs = {
   'labs.verdict_none_text':
     'None of the values we could compare is outside its normal range. Keep the report and compare ' +
     'it with your next one.',
-  'labs.verdict_some_text':
-    'Below you find in plain words what each of these values may mean and what to do next: {list}.',
   'labs.count_normal': 'normal',
   'labs.summary_title': 'What stands out',
   'labs.summary_none': 'All {total} values are within their ranges.',

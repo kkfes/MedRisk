@@ -71,16 +71,18 @@ describe('the risk report', () => {
 
     // Cardiovascular risk
     expect(screen.getByRole('heading', { name: 'Cardiovascular disease' })).toBeInTheDocument()
-    expect(screen.getByText('12 %')).toBeInTheDocument()
-    expect(screen.getByText('Moderate risk')).toBeInTheDocument()
+    const heart = within(screen.getByRole('article', { name: 'Cardiovascular disease' }))
+    expect(heart.getByText('12 %')).toBeInTheDocument()
+    expect(heart.getByText('Moderate risk')).toBeInTheDocument()
     expect(
       screen.getByText('Your cardiovascular risk is 12 %.'),
     ).toBeInTheDocument()
 
     // Type 2 diabetes risk
     expect(screen.getByRole('heading', { name: 'Type 2 diabetes' })).toBeInTheDocument()
-    expect(screen.getByText('28 %')).toBeInTheDocument()
-    expect(screen.getByText('High risk')).toBeInTheDocument()
+    const diabetes = within(screen.getByRole('article', { name: 'Type 2 diabetes' }))
+    expect(diabetes.getByText('28 %')).toBeInTheDocument()
+    expect(diabetes.getByText('High risk')).toBeInTheDocument()
     expect(
       screen.getByText('Your type 2 diabetes risk is 28 %.'),
     ).toBeInTheDocument()
@@ -119,10 +121,13 @@ describe('the risk report', () => {
   it('shows the category with a symbol, never with a colour alone (WCAG 1.4.1)', async () => {
     renderReport()
 
-    await waitFor(() => expect(screen.getByText('Moderate risk')).toBeInTheDocument())
-    const badge = screen.getByText('Moderate risk')
-    expect(badge).toHaveClass('risk-badge', 'risk-badge--moderate')
-    expect(badge.querySelector('.risk-badge__symbol')).toHaveTextContent('◆')
+    // In the brief result and in the card of the risk.
+    const badges = await screen.findAllByText('Moderate risk')
+    expect(badges).toHaveLength(2)
+    for (const badge of badges) {
+      expect(badge).toHaveClass('risk-badge', 'risk-badge--moderate')
+      expect(badge.querySelector('.risk-badge__symbol')).toHaveTextContent('◆')
+    }
   })
 
   it('shows the factors in the descending order of their contribution (FR-04)', async () => {
@@ -223,9 +228,10 @@ describe('the risk report', () => {
       ],
     })
 
+    const advice = within(await screen.findByRole('region', { name: 'What you can do' }))
     const card = (name: string) =>
-      within(screen.getByRole('heading', { name }).parentElement as HTMLElement)
-    await screen.findByRole('heading', { name: 'What you can do' })
+      within(advice.getByRole('heading', { name }).parentElement as HTMLElement)
+
     expect(card('Contact a doctor today').getByText(/contact a doctor today/)).toBeInTheDocument()
     expect(
       card('What you can change yourself').getByText(/index is 29\.4, .* about 4 kg/),
@@ -235,7 +241,7 @@ describe('the risk report', () => {
       card('Which doctor to see').getByText(/specialist: endocrinologist \(blood sugar\)\./),
     ).toBeInTheDocument()
     expect(screen.getByText(/in Kazakhstan 103/)).toBeInTheDocument()
-    const kidneys = within(screen.getByText('Check your kidneys').parentElement as HTMLElement)
+    const kidneys = within(advice.getByText('Check your kidneys').parentElement as HTMLElement)
     expect(kidneys.getByRole('link', { name: 'KDIGO: kidney disease, 2024' })).toBeInTheDocument()
     expect(
       kidneys.getByRole('link', { name: 'Kazakhstan clinical protocol: chronic kidney disease, 2023' }),

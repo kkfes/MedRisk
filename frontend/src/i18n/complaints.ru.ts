@@ -57,7 +57,7 @@ export const complaintsRu: Record<keyof typeof complaints, string> = {
   'complaints.verdict_today_text': 'Свяжитесь с врачом сегодня, что бы ни показали анализы.',
   'complaints.verdict_unknown_text': 'Покажите их врачу и расскажите о своей жалобе.',
   'complaints.verdict_none_text':
-    'Анализы не показывают, как вы себя чувствуете. Если вас что-то беспокоит, ответьте на вопрос выше.',
+    'Анализы не показывают, как вы себя чувствуете.',
   'complaints.estimates_text':
     'Оценки не учитывают ваши жалобы. Сначала сделайте то, что написано о них.',
   'complaints.advice_title': 'Расскажите врачу о своей жалобе',
