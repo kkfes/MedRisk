@@ -484,6 +484,61 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/',
   },
+  bsg_iron: {
+    label: 'source.bsg_iron',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8515119',
+  },
+  bsg_liver: {
+    label: 'source.bsg_liver',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5754852',
+  },
+  nice_thyroid: {
+    label: 'source.nice_thyroid',
+    language: 'en',
+    url: 'https://www.nice.org.uk/guidance/NG145/chapter/Recommendations',
+  },
+  nice_parathyroid: {
+    label: 'source.nice_parathyroid',
+    language: 'en',
+    url: 'https://www.nice.org.uk/guidance/ng132/chapter/Recommendations',
+  },
+  nhs_ulcer: {
+    label: 'source.nhs_ulcer',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/stomach-ulcer/',
+  },
+  pancytopenia_review: {
+    label: 'source.pancytopenia_review',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4764024',
+  },
+  leicester_pancytopenia: {
+    label: 'source.leicester_pancytopenia',
+    language: 'en',
+    url: 'https://www.uhleicester.nhs.uk/wp-content/uploads/2026/07/Pancytopenia.pdf',
+  },
+  urea_creatinine: {
+    label: 'source.urea_creatinine',
+    language: 'en',
+    url: 'https://acutecaretesting.org/en/articles/urea-and-creatinine-concentration-the-urea-creatinine-ratio',
+  },
+  msd_metabolic: {
+    label: 'source.msd_metabolic',
+    language: 'en',
+    url: 'https://www.msdmanuals.com/professional/multimedia/table/criteria-often-used-for-diagnosis-of-metabolic-syndrome',
+  },
+  esr_crp: {
+    label: 'source.esr_crp',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4653962',
+  },
+  statpearls_calcium: {
+    label: 'source.statpearls_calcium',
+    language: 'en',
+    url: 'https://www.ncbi.nlm.nih.gov/books/NBK430912/',
+  },
 } satisfies Record<string, Source>
 
 export type SourceId = keyof typeof SOURCE_LIST
