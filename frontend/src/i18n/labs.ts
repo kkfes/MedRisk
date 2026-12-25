@@ -53,6 +53,9 @@ export const labs = {
   'labs.verdict_some': 'Most of your values are fine, a few need attention',
   'labs.verdict_many': 'Several values need attention',
   'labs.verdict_urgent': 'Some values should not wait',
+  'labs.verdict_some_one': 'Most of your values are fine, one needs attention',
+  'labs.verdict_many_one': 'One value needs attention',
+  'labs.verdict_urgent_one': 'One value should not wait',
   'labs.verdict_none_text':
     'None of the values we could compare is outside its normal range. Keep the report and compare ' +
     'it with your next one.',
@@ -60,11 +63,16 @@ export const labs = {
   'labs.summary_title': 'What stands out',
   'labs.summary_none': 'All {total} values are within their ranges.',
   'labs.summary_some': '{count} of {total} values are outside their range.',
+  'labs.summary_one': '1 of {total} values is outside its range.',
   'labs.urgent_title': 'Contact a doctor today',
   'labs.urgent_text':
     'These values are far outside the range. Check that they match your report. If they do, ' +
     'contact a doctor today. If you feel very unwell, call an ambulance (103 in Kazakhstan). ' +
     'Press a value to read why it should not wait and what to do.',
+  'labs.urgent_text_one':
+    'This value is far outside the range. Check that it matches your report. If it does, ' +
+    'contact a doctor today. If you feel very unwell, call an ambulance (103 in Kazakhstan). ' +
+    'Press it to read why it should not wait and what to do.',
   'labs.urgent_advice':
     'Do not wait for a routine visit. Check the value against your report and contact a doctor today.',
   'labs.why': 'What it may mean',
