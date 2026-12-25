@@ -75,6 +75,7 @@ const EXAMPLE_INPUT: AssessmentInput = {
   height_cm: 165,
   weight_kg: 70,
   systolic_bp: 142,
+  pulse: 72,
   total_cholesterol: 5.9,
   hdl_cholesterol: 1.1,
   fasting_glucose: 6.4,
@@ -82,7 +83,9 @@ const EXAMPLE_INPUT: AssessmentInput = {
   physical_activity_150min: 'no',
   diagnosed_hypertension: 'yes',
   diagnosed_diabetes: 'no',
-  family_history: 'yes',
+  gestational_diabetes: 'no',
+  family_diabetes: 'yes',
+  family_heart: 'no',
 }
 
 function riskCategory(probability: number): RiskCategory {

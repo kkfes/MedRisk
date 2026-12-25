@@ -128,7 +128,8 @@ describe('the translated texts of the service', () => {
     expect(russian).toMatch(/^[^a-z]*$/)
     setLocale('kk')
     expect(translateServerText(text)).toMatch(/^[^a-z]*$/)
-    expect(translateServerText(text)).not.toBe(russian)
+    // These two short names are the same in both languages.
+    if (!['ALT', 'GGT'].includes(text)) expect(translateServerText(text)).not.toBe(russian)
   })
 
   it('keeps the numbers of a sentence', () => {

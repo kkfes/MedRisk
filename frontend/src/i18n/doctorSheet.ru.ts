@@ -74,6 +74,13 @@ export const doctorSheetRu: Record<keyof typeof doctorSheet, string> = {
   'doctor.diabetes_not': 'диагноза «сахарный диабет» нет',
   'doctor.family': 'Болезни сердца или диабет у родителей, братьев или сестёр',
   'doctor.family_not': 'у родителей, братьев и сестёр нет болезней сердца и диабета',
+  'doctor.gestational': 'Диабет во время беременности',
+  'doctor.gestational_not': 'диабета во время беременности не было',
+  'doctor.family_diabetes': 'Диабет у родителей, братьев или сестёр',
+  'doctor.family_diabetes_not': 'у родителей, братьев и сестёр нет диабета',
+  'doctor.family_heart': 'Инфаркт или стенокардия до 50 лет у родителей, братьев или сестёр',
+  'doctor.family_heart_not':
+    'у родителей, братьев и сестёр не было инфаркта или стенокардии до 50 лет',
   'doctor.pressure_unknown': 'давление не измерялось',
 
   'doctor.questions_title': 'Вопросы врачу',
@@ -87,6 +94,8 @@ export const doctorSheetRu: Record<keyof typeof doctorSheet, string> = {
   'doctor.q_pressure_high': 'Моё верхнее давление 140 или выше. Как измерять его дома и какое давление подходит именно мне?',
   'doctor.q_pressure_low': 'У меня низкое давление. Это нормально для меня?',
   'doctor.q_glucose_low': 'Сахар был ниже нормы. Из-за чего это бывает?',
+  'doctor.q_liver_outside': 'АЛТ или ГГТ у меня выше нормы. Из-за чего это бывает и что проверить?',
+  'doctor.q_pulse': 'У меня необычный пульс в покое. Нужна ли ЭКГ?',
   'doctor.q_underweight': 'Мой вес мал для моего роста. Что стоит проверить?',
   'doctor.q_lipids': 'Какой уровень холестерина подходит именно мне и как его достичь?',
   'doctor.q_specialist': 'Нужен ли мне приём узкого специалиста: {list}?',

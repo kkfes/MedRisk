@@ -51,6 +51,31 @@ export function raisedTargets(risks: Array<{ target: RiskTarget; category: RiskC
   )
 }
 
+/** Below this age the kidney model was hardly better than chance (test AUC 0.59). */
+const KIDNEY_MODEL_AGE = 40
+
+/** An estimate that is not shown. The service has the same rule for its letters and its advice. */
+export function isWithheld(target: RiskTarget, { age }: Pick<AssessmentInput, 'age'>): boolean {
+  return target === 'ckd' && age < KIDNEY_MODEL_AGE
+}
+
+interface Estimated {
+  input: Pick<AssessmentInput, 'age'>
+  risks: Array<{ target: RiskTarget }>
+  factors?: Array<{ target?: RiskTarget }>
+}
+
+/** The record without the estimates that are not shown, also for a record of an older version. */
+export function withoutWithheld<T extends Estimated>(record: T): T {
+  const isShown = ({ target }: { target?: RiskTarget }) =>
+    target === undefined || !isWithheld(target, record.input)
+  return {
+    ...record,
+    risks: record.risks.filter(isShown),
+    ...(record.factors ? { factors: record.factors.filter(isShown) } : {}),
+  }
+}
+
 /** Weight in kilograms by the square of the height in metres. */
 export function bodyMassIndex({
   weight_kg,

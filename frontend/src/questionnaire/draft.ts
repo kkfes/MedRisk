@@ -4,7 +4,7 @@ import { EMPTY_VALUES, type QuestionId, type QuestionnaireValues } from './quest
 /** The answers that the site can fill in for a signed-in person, see `prefill.ts`. */
 export type PrefilledId = Extract<QuestionId, 'age' | 'sex' | 'height'>
 
-/** The answers that are not sent yet, and the question the form is on (an index of `STEPS`). */
+/** The answers that are not sent yet, and the screen the form is on (an index of `stepsFor`). */
 export interface Draft {
   values: QuestionnaireValues
   step: number

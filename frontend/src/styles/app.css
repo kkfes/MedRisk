@@ -552,6 +552,12 @@ body {
   font-weight: var(--font-weight-bold);
 }
 
+.question .field + .field { margin-top: var(--space-6); }
+
+.risk-block > :is(.note, .notice) { margin-block: 0 var(--space-4); }
+
+.risk-block__none { margin: 0; color: var(--color-text-muted); font-weight: var(--font-weight-semibold); }
+
 .question__options {
   display: grid;
   gap: var(--space-3);
@@ -1510,7 +1516,8 @@ body {
   .verdict .ring { width: 88px; }
   .verdict__count span { display: none; }
   .brief__rows > div { grid-template-columns: 1fr; gap: var(--space-1); }
-  .brief .brief__risks { grid-template-columns: 1fr; }
+  .brief .brief__risks { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .brief__risks li { gap: var(--space-2); }
 
   .verdict__icon { display: none; }
 }

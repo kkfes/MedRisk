@@ -3,7 +3,7 @@ import { useApi } from '../api/ApiContext'
 import type { AssessmentSummary } from '../api/types'
 import { useSession } from '../auth/SessionContext'
 import { useDraft, type Draft, type PrefilledId } from './draft'
-import { QUESTIONS, STEPS, type Question } from './questions'
+import { QUESTIONS, stepsFor, type Question } from './questions'
 import { validateAnswer } from './validation'
 
 /**
@@ -71,7 +71,7 @@ export function prefill(draft: Draft, known: KnownAnswers): Draft {
   for (const id of filled) values[id] = known[id] as string
   return {
     values,
-    step: isUntouched(draft) ? STEPS.findIndex(({ id }) => values[id] === '') : draft.step,
+    step: isUntouched(draft) ? stepsFor(values).findIndex(({ questions }) => values[questions[0].id] === '') : draft.step,
     prefilled: [...draft.prefilled, ...filled],
   }
 }

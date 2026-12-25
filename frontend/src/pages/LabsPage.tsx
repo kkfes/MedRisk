@@ -198,7 +198,7 @@ export function LabsPage() {
   const brief = briefOf(rows, others, links, trimester, conditions)
   const hasValues = rows.length + labs.others.length > 0
   const { fasting } = labs.conditions
-  const answers = questionnaireAnswers(labs.entries, fasting)
+  const answers = questionnaireAnswers(labs.entries, fasting, labs.others)
   const affected = rows.filter(({ effects }) => effects.length > 0)
   const answered = Object.keys(answers)
   const photos = labs.file?.photos ?? []

@@ -22,13 +22,14 @@ import { knownRecommendations } from '../risk/firstSteps'
 import { bodyMassIndex, raisedTargets } from '../risk/format'
 import { ADVICE_SOURCES, EMERGENCY_SOURCES } from '../sources'
 import { ComplaintsAlert } from './Complaints'
-import { TARGET_ICONS } from './icons'
+import { QUESTION_ICONS, TARGET_ICONS } from './icons'
 import { Sources } from './Sources'
 
 const ICONS: Record<RecommendationId, LucideIcon> = {
   pressure_urgent: Gauge,
   glucose_urgent: Droplet,
   glucose_very_low: Droplet,
+  liver_urgent: TARGET_ICONS.fld,
   quit_smoking: Cigarette,
   move_more: Footprints,
   lose_weight: Scale,
@@ -46,6 +47,8 @@ const ICONS: Record<RecommendationId, LucideIcon> = {
   pressure_low: Gauge,
   glucose_high: Droplet,
   glucose_low: Droplet,
+  liver_outside: TARGET_ICONS.fld,
+  pulse_outside: QUESTION_ICONS.pulse,
   underweight: Scale,
   raised_estimates: Stethoscope,
   routine_visit: Stethoscope,

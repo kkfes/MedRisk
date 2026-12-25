@@ -11,10 +11,12 @@ import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
 import { ageOn, usePrefill } from '../questionnaire/prefill'
 import {
   SECTIONS,
-  STEPS,
+  stepOf,
+  stepsFor,
   type ChoiceQuestion,
   type NumberQuestion,
   type Question,
+  type QuestionId,
 } from '../questionnaire/questions'
 import { validateAnswer, validateQuestionnaire } from '../questionnaire/validation'
 import { describeAnswer } from '../risk/describeInput'
@@ -26,9 +28,9 @@ const ADVANCE_DELAY_MS = 260
 /**
  * The questionnaire (FR-01).
  *
- * The 12 questions of the prototype (DIP-8), one per screen: eight are required,
- * the four measurements at the end are optional. An answer is checked when the
- * person leaves its question, and the message is linked to the field.
+ * The questions of the prototype (DIP-8), one per screen; measurements that belong together
+ * share one. The measurements at the end are optional. An answer is checked when the
+ * person leaves its screen, and the message is linked to the field.
  */
 export function QuestionnairePage() {
   const api = useApi()
@@ -36,7 +38,7 @@ export function QuestionnairePage() {
 
   const [{ values, step, prefilled }, setDraft] = useDraft()
   const { loading, asksBirthDate } = usePrefill()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ id: QuestionId; message: string } | null>(null)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const [submitting, setSubmitting] = useState(false)
   const [apiError, setApiError] = useState<{ message: string; expired: boolean } | null>(null)
@@ -45,33 +47,37 @@ export function QuestionnairePage() {
   const advanceTimer = useRef<number | undefined>(undefined)
   usePageTitle(t('questionnaire.title'))
 
-  const question = STEPS[step]
-  const value = values[question.id]
-  const isLast = step === STEPS.length - 1
-  const section = SECTIONS.find(({ questions }) => questions.includes(question))
+  const steps = stepsFor(values)
+  const { questions, titleKey } = steps[step]
+  const [question] = questions
+  const isLast = step === steps.length - 1
+  const section = SECTIONS.find((entry) => entry.steps.includes(steps[step]))
   const Icon = QUESTION_ICONS[question.id]
 
-  // A new question or a message about the answer moves the focus to the field;
+  // A new question moves the focus to its first field, a message to the field it is about;
   // a group of answers has none, so its title gets the focus. A layout effect moves it
   // together with the question; after `useEffect` the focus could be lost for a moment.
   useLayoutEffect(() => {
     if (focusRequest) {
-      formRef.current?.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
+      const field =
+        formRef.current?.querySelector<HTMLElement>('[data-focus][aria-invalid]') ??
+        formRef.current?.querySelector<HTMLElement>('[data-focus]')
+      field?.focus({ preventScroll: true })
     }
   }, [focusRequest])
 
   useEffect(() => () => window.clearTimeout(advanceTimer.current), [])
 
-  function setValue(next: string) {
+  function setValue(changed: QuestionId, next: string) {
     setError(null)
     setDraft((draft) => ({
       ...draft,
-      values: { ...draft.values, [question.id]: next },
-      prefilled: draft.prefilled.filter((id) => id !== question.id),
+      values: { ...draft.values, [changed]: next },
+      prefilled: draft.prefilled.filter((id) => id !== changed),
     }))
   }
 
-  function goToStep(next: number, message: string | null = null) {
+  function goToStep(next: number, message: typeof error = null) {
     window.clearTimeout(advanceTimer.current)
     setError(message)
     setApiError(null)
@@ -81,7 +87,7 @@ export function QuestionnairePage() {
   }
 
   function takeBirthDate(birthDate: string | null) {
-    if (birthDate) setValue(String(ageOn(birthDate, new Date())))
+    if (birthDate) setValue('age', String(ageOn(birthDate, new Date())))
     goToStep(step + 1)
   }
 
@@ -96,11 +102,13 @@ export function QuestionnairePage() {
       return
     }
 
-    const message = validateAnswer(question, value)
-    if (message) {
-      setError(message)
-      setFocusRequest({})
-      return
+    for (const asked of questions) {
+      const message = validateAnswer(asked, values[asked.id])
+      if (message) {
+        setError({ id: asked.id, message })
+        setFocusRequest({})
+        return
+      }
     }
     if (!isLast) {
       goToStep(step + 1)
@@ -110,10 +118,7 @@ export function QuestionnairePage() {
     const outcome = validateQuestionnaire(values)
     if (!outcome.input) {
       const [first] = outcome.errors
-      goToStep(
-        STEPS.findIndex(({ id }) => id === first.id),
-        first.message,
-      )
+      goToStep(stepOf(steps, first.id), first)
       return
     }
 
@@ -139,8 +144,8 @@ export function QuestionnairePage() {
     }
   }
 
-  const position = t('questionnaire.progress', { number: step + 1, total: STEPS.length })
-  const skipping = !question.required && value.trim() === ''
+  const position = t('questionnaire.progress', { number: step + 1, total: steps.length })
+  const skipping = questions.every(({ id, required }) => !required && values[id].trim() === '')
 
   if (loading) {
     return (
@@ -159,11 +164,11 @@ export function QuestionnairePage() {
         role="progressbar"
         aria-label={t('questionnaire.progress_label')}
         aria-valuemin={1}
-        aria-valuemax={STEPS.length}
+        aria-valuemax={steps.length}
         aria-valuenow={step + 1}
         aria-valuetext={position}
       >
-        <span style={{ transform: `translateX(${((step + 1) / STEPS.length - 1) * 100}%)` }} />
+        <span style={{ transform: `translateX(${((step + 1) / steps.length - 1) * 100}%)` }} />
       </div>
       <p className="questionnaire__position">
         <span>{section ? t(section.titleKey) : null}</span>
@@ -196,7 +201,7 @@ export function QuestionnairePage() {
               <button
                 className="link-button"
                 type="button"
-                onClick={() => goToStep(STEPS.findIndex(({ id }) => id === prefilled[0]))}
+                onClick={() => goToStep(stepOf(steps, prefilled[0]))}
               >
                 {t('questionnaire.prefilled_change')}
               </button>
@@ -210,17 +215,29 @@ export function QuestionnairePage() {
           <span className="icon-tile icon-tile--large" aria-hidden="true">
             <Icon />
           </span>
-          {question.kind === 'number' ? (
-            <NumberField question={question} value={value} error={error} onChange={setValue} />
-          ) : (
-            <ChoiceField
-              question={question}
-              value={value}
-              error={error}
-              onChange={setValue}
-              onPointerChoice={chooseByPointer}
-            />
-          )}
+          {titleKey ? <h2>{t(titleKey)}</h2> : null}
+          {questions.map((asked) => {
+            const field = {
+              value: values[asked.id],
+              error: error?.id === asked.id ? error.message : null,
+              onChange: (next: string) => setValue(asked.id, next),
+            }
+            return asked.kind === 'number' ? (
+              <NumberField
+                key={asked.id}
+                question={asked}
+                isPart={titleKey !== undefined}
+                {...field}
+              />
+            ) : (
+              <ChoiceField
+                key={asked.id}
+                question={asked}
+                onPointerChoice={chooseByPointer}
+                {...field}
+              />
+            )
+          })}
           {question.required ? null : (
             <div className="question__optional">
               <p>{t('questionnaire.optional_text')}</p>
@@ -278,11 +295,14 @@ function FieldMessage({ id, message }: { id: string; message: string | null }) {
 
 function NumberField({
   question,
+  isPart,
   value,
   error,
   onChange,
 }: {
   question: NumberQuestion
+  /** The screen has a title of its own, so the short name is enough here. */
+  isPart: boolean
   value: string
   error: string | null
   onChange: (value: string) => void
@@ -292,9 +312,15 @@ function NumberField({
 
   return (
     <div className={`field${error ? ' field--invalid' : ''}`}>
-      <h2>
-        <label htmlFor={question.id}>{questionTitle(question)}</label>
-      </h2>
+      {isPart ? (
+        <label className="field__label" htmlFor={question.id}>
+          {t(question.labelKey)}
+        </label>
+      ) : (
+        <h2>
+          <label htmlFor={question.id}>{questionTitle(question)}</label>
+        </h2>
+      )}
       <p className="field__hint" id={hintId}>
         {t(question.hintKey)}
       </p>

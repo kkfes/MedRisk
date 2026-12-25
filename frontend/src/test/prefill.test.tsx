@@ -84,7 +84,7 @@ describe('the questionnaire of a signed-in person', () => {
     const { user } = await open({ birthDate: born(30), seed: [recent(30)] })
 
     expect(await screen.findByLabelText(t('question.weight.title'))).toHaveValue(null)
-    expect(screen.getByText('Question 4 of 13')).toBeInTheDocument()
+    expect(screen.getByText('Question 4 of 15')).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent('Filled in for you: age (30 years), sex (male), height (181 cm).')
 
     await user.click(screen.getByRole('button', { name: 'Change these answers' }))

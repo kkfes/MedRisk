@@ -208,7 +208,7 @@ export const en = {
   /* ---------------------------------------------------------------- home */
   'home.title': 'Estimate your risk of disease',
   'home.intro':
-    'Answer 13 questions about your health. MedRisk estimates your risk of four common ' +
+    'Answer about 15 questions about your health. MedRisk estimates your risk of four common ' +
     'diseases and shows which of your answers raise or lower each one.',
   'home.start': 'Start the assessment',
   'home.history': 'View my assessment history',
@@ -301,6 +301,7 @@ export const en = {
   'questionnaire.optional_text':
     'You can skip this one. Leave the field empty if you do not know the value, do not guess it.',
   'questionnaire.choice_hint': 'The next question opens after you tap an answer.',
+  'questionnaire.liver_title': 'Do you know these values from a blood test?',
   'questionnaire.labs_link': 'Take the values from a PDF of my laboratory',
   'questionnaire.next': 'Continue',
   'questionnaire.skip': 'Skip',
@@ -328,6 +329,11 @@ export const en = {
   'question.systolic_bp.label': 'Systolic blood pressure',
   'question.systolic_bp.title': 'What is your upper blood pressure?',
   'question.systolic_bp.hint': 'The first of the two numbers, from 80 to 250 mmHg',
+  'question.pulse.label': 'Resting pulse',
+  'question.pulse.title': 'What is your pulse at rest?',
+  'question.pulse.hint':
+    'Beats per minute after five minutes of sitting, from 30 to 220. Blood pressure monitors ' +
+    'show it too',
   'question.total_cholesterol.label': 'Total cholesterol',
   'question.total_cholesterol.title': 'What is your total cholesterol?',
   'question.total_cholesterol.hint': 'From 2 to 15 mmol/L',
@@ -337,20 +343,38 @@ export const en = {
   'question.fasting_glucose.label': 'Fasting glucose',
   'question.fasting_glucose.title': 'What is your blood sugar on an empty stomach?',
   'question.fasting_glucose.hint': 'From 2 to 30 mmol/L',
+  'question.alt.label': 'ALT',
+  'question.alt.title': 'What is your ALT?',
+  'question.alt.hint': 'A liver value, in U/L',
+  'question.ggt.label': 'GGT',
+  'question.ggt.title': 'What is your GGT?',
+  'question.ggt.hint': 'Another liver value, in U/L',
+  'question.triglycerides.label': 'Triglycerides',
+  'question.triglycerides.title': 'What are your triglycerides?',
+  'question.triglycerides.hint': 'From 0.1 to 60 mmol/L',
   'question.smoking.label': 'Do you smoke?',
   'question.physical_activity.label':
     'Physical activity of at least 150 minutes per week?',
   'question.hypertension.label':
     'Have you been diagnosed with high blood pressure (hypertension)?',
   'question.diabetes.label': 'Have you been diagnosed with diabetes?',
-  'question.family_history.label':
-    'Do any of your parents or siblings have heart disease or diabetes?',
+  'question.gestational_diabetes.label':
+    'Were you ever told that you had diabetes during a pregnancy? If you have never been ' +
+    'pregnant, choose “No”.',
+  'question.family_diabetes.label':
+    'Does or did a parent, brother or sister of yours have diabetes?',
+  'question.family_heart.label':
+    'Did a parent, brother or sister of yours have a heart attack or angina before the age of ' +
+    '50?',
 
   /* The same questions as a noun, for a list inside a sentence. */
   'input.smoking_status': 'Smoking',
   'input.physical_activity': 'Physical activity',
   'input.hypertension': 'Diagnosed hypertension',
   'input.diabetes': 'Diagnosed diabetes',
+  'input.gestational_diabetes': 'Diabetes in a pregnancy',
+  'input.family_diabetes': 'Diabetes in the family',
+  'input.family_heart': 'Early heart disease in the family',
   'input.family_history': 'Family history',
 
   /* ---------------------------------------------------------- answer options */
@@ -396,7 +420,19 @@ export const en = {
   'report.warnings_title': 'Read this estimate with care',
   'report.unused_inputs': 'The current model does not use these answers: {list}.',
   'report.imputed_inputs':
-    'You skipped these measurements, so the model used a typical value: {list}.',
+    'You skipped these answers: {list}. The estimates were made without them. With them the ' +
+    'estimates are more exact.',
+  'report.no_estimate': 'No percentage under 40',
+  'report.no_kidney_estimate':
+    'For people under 40 our kidney model was hardly better than chance, so we show no number. ' +
+    'Tests show how your kidneys work: creatinine in blood and albumin in urine. Ask a family ' +
+    'doctor about them, above all with diabetes or high blood pressure.',
+  'report.lab_values': 'From your blood test: {list}.',
+  'report.lab_t2d': 'This says more about diabetes than the estimate from your answers.',
+  'report.lab_ckd':
+    'This says more than the estimate, but a normal value does not rule out kidney disease. ' +
+    'The early sign is albumin in urine.',
+  'report.lab_link': 'Open the explanation of my results',
   'report.guest_note':
     'This result is not saved to an account. Sign in before your next assessment to keep a ' +
     'history.',
@@ -442,6 +478,8 @@ export const en = {
   'unit.bmi': 'kg/m²',
   'unit.mmhg': 'mmHg',
   'unit.mmol': 'mmol/L',
+  'unit.bpm': 'beats/min',
+  'unit.per_litre': 'U/L',
 
   /* ------------------------------------------------------------- history */
   'history.title': 'Risk history',

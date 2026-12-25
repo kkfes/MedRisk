@@ -199,7 +199,7 @@ export const ru: Record<TranslationKey, string> = {
   /* ---------------------------------------------------------------- home */
   'home.title': 'Оцените риск заболеваний',
   'home.intro':
-    'Ответьте на 13 вопросов о здоровье. MedRisk оценит риск четырёх распространённых ' +
+    'Ответьте примерно на 15 вопросов о здоровье. MedRisk оценит риск четырёх распространённых ' +
     'заболеваний и покажет, какие ответы повышают или снижают каждый из них.',
   'home.start': 'Пройти оценку',
   'home.history': 'Открыть историю оценок',
@@ -289,6 +289,7 @@ export const ru: Record<TranslationKey, string> = {
   'questionnaire.optional_text':
     'Этот вопрос можно пропустить. Если не знаете значение, оставьте поле пустым и не угадывайте.',
   'questionnaire.choice_hint': 'После нажатия на ответ откроется следующий вопрос.',
+  'questionnaire.liver_title': 'Знаете ли вы эти показатели из анализа крови?',
   'questionnaire.labs_link': 'Взять значения из PDF моей лаборатории',
   'questionnaire.next': 'Далее',
   'questionnaire.skip': 'Пропустить',
@@ -315,6 +316,11 @@ export const ru: Record<TranslationKey, string> = {
   'question.systolic_bp.label': 'Верхнее давление',
   'question.systolic_bp.title': 'Какое у вас верхнее давление?',
   'question.systolic_bp.hint': 'Первое из двух чисел, от 80 до 250 мм рт. ст.',
+  'question.pulse.label': 'Пульс в покое',
+  'question.pulse.title': 'Какой у вас пульс в покое?',
+  'question.pulse.hint':
+    'Ударов в минуту, если посидеть спокойно пять минут, от 30 до 220. Его показывает и ' +
+    'тонометр',
   'question.total_cholesterol.label': 'Общий холестерин',
   'question.total_cholesterol.title': 'Какой у вас общий холестерин?',
   'question.total_cholesterol.hint': 'От 2 до 15 ммоль/л',
@@ -324,19 +330,35 @@ export const ru: Record<TranslationKey, string> = {
   'question.fasting_glucose.label': 'Глюкоза натощак',
   'question.fasting_glucose.title': 'Какой у вас сахар крови натощак?',
   'question.fasting_glucose.hint': 'От 2 до 30 ммоль/л',
+  'question.alt.label': 'АЛТ',
+  'question.alt.title': 'Какой у вас АЛТ?',
+  'question.alt.hint': 'Показатель печени, в Ед/л',
+  'question.ggt.label': 'ГГТ',
+  'question.ggt.title': 'Какой у вас ГГТ?',
+  'question.ggt.hint': 'Ещё один показатель печени, в Ед/л',
+  'question.triglycerides.label': 'Триглицериды',
+  'question.triglycerides.title': 'Какие у вас триглицериды?',
+  'question.triglycerides.hint': 'От 0,1 до 60 ммоль/л',
   'question.smoking.label': 'Вы курите?',
   'question.physical_activity.label': 'Вы двигаетесь не меньше 150 минут в неделю?',
   'question.hypertension.label':
     'Вам ставили диагноз «повышенное давление» (гипертония)?',
   'question.diabetes.label': 'Вам ставили диагноз «сахарный диабет»?',
-  'question.family_history.label':
-    'Есть ли у ваших родителей, братьев или сестёр болезни сердца или диабет?',
+  'question.gestational_diabetes.label':
+    'Говорили ли вам врачи, что у вас диабет во время беременности? Если беременности не было, ' +
+    'выберите «Нет».',
+  'question.family_diabetes.label': 'Есть или был ли диабет у ваших родителей, братьев или сестёр?',
+  'question.family_heart.label':
+    'Был ли у ваших родителей, братьев или сестёр инфаркт или стенокардия до 50 лет?',
 
   /* The same questions as a noun, for a list inside a sentence. */
   'input.smoking_status': 'Курение',
   'input.physical_activity': 'Физическая активность',
   'input.hypertension': 'Диагноз «гипертония»',
   'input.diabetes': 'Диагноз «диабет»',
+  'input.gestational_diabetes': 'Диабет во время беременности',
+  'input.family_diabetes': 'Диабет в семье',
+  'input.family_heart': 'Ранняя болезнь сердца в семье',
   'input.family_history': 'Семейная история',
 
   /* ---------------------------------------------------------- answer options */
@@ -381,7 +403,18 @@ export const ru: Record<TranslationKey, string> = {
   'report.warnings_title': 'Относитесь к этой оценке осторожно',
   'report.unused_inputs': 'Текущая модель не использует эти ответы: {list}.',
   'report.imputed_inputs':
-    'Вы пропустили эти показатели, поэтому модель взяла типичное значение: {list}.',
+    'Вы пропустили эти ответы: {list}. Оценки сделаны без них. С ними оценки будут точнее.',
+  'report.no_estimate': 'До 40 лет без процента',
+  'report.no_kidney_estimate':
+    'Для людей младше 40 лет наша модель почек почти не отличалась от случайного угадывания, ' +
+    'поэтому числа здесь нет. Как работают почки, покажут анализы: креатинин в крови и ' +
+    'альбумин в моче. Спросите о них терапевта, прежде всего при диабете или высоком давлении.',
+  'report.lab_values': 'Из вашего анализа крови: {list}.',
+  'report.lab_t2d': 'Это говорит о диабете больше, чем оценка по ответам.',
+  'report.lab_ckd':
+    'Это говорит больше, чем оценка, но нормальное значение не исключает болезнь почек. Её ' +
+    'ранний признак: альбумин в моче.',
+  'report.lab_link': 'Открыть объяснение моих анализов',
   'report.guest_note':
     'Этот результат не сохранён в аккаунте. Войдите перед следующей оценкой, чтобы вести историю.',
   'report.print': 'Распечатать отчёт',
@@ -425,6 +458,8 @@ export const ru: Record<TranslationKey, string> = {
   'unit.bmi': 'кг/м²',
   'unit.mmhg': 'мм рт. ст.',
   'unit.mmol': 'ммоль/л',
+  'unit.bpm': 'уд/мин',
+  'unit.per_litre': 'Ед/л',
 
   /* ------------------------------------------------------------- history */
   'history.title': 'История рисков',

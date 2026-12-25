@@ -17,6 +17,7 @@ import { useComplaints } from '../complaints/store'
 import { NO_COMPLAINTS } from '../complaints/symptoms'
 import { EMPTY_LABS, useLabs } from '../labs/store'
 import { EMPTY_DRAFT, useDraft } from '../questionnaire/draft'
+import { withoutWithheld } from '../risk/format'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
@@ -44,7 +45,7 @@ export function AccountPage() {
     api
       .listAssessments()
       .then((list) => {
-        if (active) setAssessments(list)
+        if (active) setAssessments(list.map(withoutWithheld))
       })
       .catch((cause: unknown) => {
         if (active) setLoadError(cause instanceof Error ? cause.message : t('history.load_error'))

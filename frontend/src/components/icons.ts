@@ -1,5 +1,6 @@
 import {
   Activity,
+  Baby,
   Bean,
   Cake,
   Candy,
@@ -8,6 +9,7 @@ import {
   Droplets,
   Footprints,
   Gauge,
+  HeartCrack,
   HeartPulse,
   Ruler,
   Scale,
@@ -51,11 +53,17 @@ export const QUESTION_ICONS: Record<QuestionId, LucideIcon> = {
   physical_activity: Footprints,
   hypertension: Stethoscope,
   diabetes: Candy,
-  family_history: Users,
+  gestational_diabetes: Baby,
+  family_diabetes: Users,
+  family_heart: HeartCrack,
   systolic_bp: Gauge,
+  pulse: Activity,
   total_cholesterol: Droplets,
   hdl_cholesterol: TestTube,
   fasting_glucose: Droplet,
+  alt: Liver,
+  ggt: Liver,
+  triglycerides: Droplets,
 }
 
 /** Matches the English factor names of the service and of the demo mode. */
@@ -67,9 +75,14 @@ const FACTOR_ICONS: Array<[RegExp, LucideIcon]> = [
   [/hdl/i, QUESTION_ICONS.hdl_cholesterol],
   [/cholesterol/i, QUESTION_ICONS.total_cholesterol],
   [/high blood pressure/i, QUESTION_ICONS.hypertension],
+  [/pregnancy/i, QUESTION_ICONS.gestational_diabetes],
+  [/early heart/i, QUESTION_ICONS.family_heart],
+  [/family/i, QUESTION_ICONS.family_diabetes],
   [/diabetes/i, QUESTION_ICONS.diabetes],
   [/smoking/i, QUESTION_ICONS.smoking],
-  [/family/i, QUESTION_ICONS.family_history],
+  [/pulse/i, QUESTION_ICONS.pulse],
+  [/^(alt|ggt)$/i, QUESTION_ICONS.alt],
+  [/triglycerides/i, QUESTION_ICONS.triglycerides],
   [/physical/i, QUESTION_ICONS.physical_activity],
 ]
 

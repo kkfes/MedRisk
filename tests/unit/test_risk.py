@@ -1,12 +1,13 @@
 import math
+from itertools import combinations
 from typing import get_args
 
 import pytest
 
 from app.config import DEFAULT_MODEL_PATH
-from app.ml.bundle import BundleError, load_bundle
+from app.ml.bundle import SKIPPABLE, BundleError, load_bundle
 from app.schemas import AssessmentInput, Target, WhatIfChange
-from app.services.risk import assess, what_if
+from app.services.risk import assess, is_withheld, model_values, what_if
 from tests.conftest import INPUT
 
 TARGETS = get_args(Target)
@@ -15,6 +16,9 @@ TARGETS = get_args(Target)
 @pytest.fixture(scope="module")
 def bundle():
     return load_bundle(DEFAULT_MODEL_PATH)
+
+
+LIVER = {"alt": 24, "ggt": 22, "triglycerides": 1.3}
 
 
 def run(bundle, **changes):
@@ -36,7 +40,9 @@ def test_contributions_add_up_to_the_predicted_log_odds(bundle, target):
     )
     probability = risk(result, target).probability
 
-    assert bundle.models[target].intercept + signed == pytest.approx(
+    variant = bundle.models[target].variant_for(model_values(AssessmentInput(**INPUT)))
+
+    assert variant.intercept + signed == pytest.approx(
         math.log(probability / (1 - probability)), abs=1e-3
     )
 
@@ -58,11 +64,75 @@ def test_full_answers_give_at_least_five_sorted_factors(bundle):
     assert contributions == sorted(contributions, reverse=True)
 
 
-def test_skipped_measurement_is_imputed_and_not_shown_as_a_factor(bundle):
-    result = run(bundle, systolic_bp=None)
+def test_skipped_measurement_is_named_and_not_shown_as_a_factor(bundle):
+    result = run(bundle, systolic_bp=None, **LIVER)
 
     assert result.imputed_inputs == ["systolic_bp"]
     assert "Systolic blood pressure" not in [factor.name for factor in result.factors]
+
+
+def test_a_skipped_answer_is_not_replaced_by_a_typical_value(bundle):
+    answers = {"age": 75, "weight_kg": 90, "diagnosed_diabetes": "yes"}
+    skipped = risk(run(bundle, systolic_bp=None, hdl_cholesterol=None, **answers), "ckd")
+    typical = risk(run(bundle, systolic_bp=122, hdl_cholesterol=1.3, **answers), "ckd")
+
+    # Older people usually have a higher pressure than the median of all adults.
+    assert skipped.probability > typical.probability
+
+
+def test_every_combination_of_skipped_answers_can_be_assessed(bundle):
+    names = sorted(SKIPPABLE)
+    full = {**INPUT, **LIVER}
+    for count in range(len(names) + 1):
+        for skipped in combinations(names, count):
+            result = run(bundle, **{**full, **dict.fromkeys(skipped)})
+            assert set(result.imputed_inputs) == set(skipped)
+
+
+def test_liver_tests_move_only_the_liver_estimate(bundle):
+    without = run(bundle)
+    healthy = run(bundle, **LIVER)
+    raised = run(bundle, alt=70, ggt=80, triglycerides=3.0)
+
+    for target in ("cvd", "t2d", "ckd"):
+        assert risk(raised, target).probability == risk(without, target).probability
+    assert risk(raised, "fld").probability > 1.3 * risk(healthy, "fld").probability
+    details = {f.name: f.detail for f in raised.factors if f.target == "fld"}
+    assert details["ALT"].startswith("Your value is 70 U/L, the survey average is")
+
+
+def test_the_new_questions_raise_the_estimates_they_belong_to(bundle):
+    nothing = {"family_diabetes": "no", "family_heart": "no", "pulse": 65}
+    before = run(bundle, **nothing)
+    for changes, moved_targets in (
+        ({"family_diabetes": "yes"}, {"cvd", "t2d"}),
+        ({"family_heart": "yes"}, {"cvd"}),
+        ({"gestational_diabetes": "yes"}, {"t2d"}),
+        ({"pulse": 95}, {"t2d"}),
+    ):
+        after = run(bundle, **{**nothing, **changes})
+        for target in TARGETS:
+            raised = risk(after, target).probability > risk(before, target).probability
+            assert raised == (target in moved_targets), (changes, target)
+
+
+def test_records_with_the_old_family_question_can_still_be_read(bundle):
+    old = {k: v for k, v in INPUT.items() if k not in ("family_diabetes", "family_heart")}
+    answers = AssessmentInput(**old, family_history="yes")
+
+    assert "family_history" not in assess(answers, bundle).unused_inputs
+    with pytest.raises(ValueError, match="family_diabetes"):
+        AssessmentInput(**old)
+
+
+def test_a_man_is_not_asked_about_a_pregnancy(bundle):
+    man = {**INPUT, "sex": "male", "gestational_diabetes": None}
+    names = {factor.name for factor in assess(AssessmentInput(**man), bundle).factors}
+
+    assert "Diabetes in a pregnancy" not in names
+    assert "Diabetes in a pregnancy" in {factor.name for factor in run(bundle).factors}
+    with pytest.raises(ValueError, match="question for women"):
+        AssessmentInput(**{**INPUT, "sex": "male"})
 
 
 def test_answers_the_model_ignores_are_listed(bundle):
@@ -83,6 +153,27 @@ def test_warns_outside_the_studied_population(bundle):
     assert risk(run(bundle), "cvd").warnings == []
 
 
+def test_a_glucose_value_comes_before_the_estimate(bundle):
+    texts = {
+        glucose: " ".join(risk(run(bundle, fasting_glucose=glucose), "t2d").warnings)
+        for glucose in (3.0, 5.2, 6.4)
+    }
+
+    assert texts[3.0] == ""
+    assert "fewer than 1 %" in texts[5.2]
+    assert "above the normal range" in texts[6.4]
+
+
+def test_a_withheld_kidney_estimate_is_no_reason_for_a_visit(bundle):
+    ill = {"weight_kg": 60, "hdl_cholesterol": 2.0, "physical_activity_150min": "yes"}
+    result = run(bundle, age=39, **ill)
+
+    assert is_withheld("ckd", 39) and not is_withheld("ckd", 40) and not is_withheld("cvd", 39)
+    raised = {r.target for r in result.risks if r.category in ("high", "very_high")}
+    named = "raised_estimates" in [item.id for item in result.recommendations]
+    assert named == bool(raised - {"ckd"})
+
+
 def test_warns_when_an_ignored_glucose_value_is_very_high(bundle):
     assert any("7.0" in text for text in risk(run(bundle, fasting_glucose=7.0), "t2d").warnings)
     assert not any("7.0" in text for text in risk(run(bundle), "t2d").warnings)
@@ -95,7 +186,7 @@ def test_diagnosed_diabetes_raises_kidney_and_liver_risk_and_is_explained(bundle
         assert risk(after, target).probability > risk(before, target).probability
     assert risk(after, "t2d").probability == risk(before, "t2d").probability
     assert any("already have a diagnosis" in text for text in risk(after, "t2d").warnings)
-    assert risk(before, "t2d").warnings == []
+    assert not any("already have" in text for text in risk(before, "t2d").warnings)
 
 
 def test_warns_that_the_kidney_model_is_weak_for_young_people(bundle):
@@ -131,7 +222,9 @@ def test_factor_text_never_contradicts_the_direction(bundle):
         for factor in run(bundle, age=age).factors:
             if factor.name == "Age" and factor.detail.startswith("Your value"):
                 average = next(
-                    f.mean for f in bundle.models[factor.target].features if f.name == "age"
+                    f.mean
+                    for f in bundle.models[factor.target].variants[0].features
+                    if f.name == "age"
                 )
                 assert (age > average) == (factor.direction == "increases")
                 compared += 1
@@ -156,7 +249,7 @@ def test_factor_text_names_the_value_and_the_average(bundle):
     details = {(f.target, f.name): f.detail for f in run(bundle).factors}
 
     assert details["cvd", "Body mass index"].startswith("Your value is 25.7 kg/m², the survey")
-    assert details["cvd", "Family history"] == (
+    assert details["cvd", "Diabetes in the family"] == (
         "In the survey, people with this answer had the disease more often."
     )
 
@@ -164,7 +257,8 @@ def test_factor_text_names_the_value_and_the_average(bundle):
 @pytest.mark.parametrize(
     "changes",
     [
-        {"family_history": "no"},
+        {"family_diabetes": "no"},
+        {"family_heart": "no"},
         {"diagnosed_hypertension": "no"},
         {"total_cholesterol": 4.0},
         {"physical_activity_150min": "yes"},

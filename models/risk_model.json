@@ -1,7 +1,7 @@
 {
-  "schema_version": 2,
-  "version": "0.4.0",
-  "trained_at": "2026-12-25T17:02:49+00:00",
+  "schema_version": 3,
+  "version": "0.5.0",
+  "trained_at": "2026-12-25T18:09:13+00:00",
   "models": {
     "cvd": {
       "algorithm": "curved_logistic_regression",
@@ -9,142 +9,326 @@
       "outcome": "ever diagnosed heart failure, coronary disease, angina, heart attack or stroke",
       "horizon_years": null,
       "category_thresholds": [
-        0.012672236995481544,
-        0.04876154171754236,
-        0.1659635237108063
+        0.012218538626533989,
+        0.04576586142549622,
+        0.16142229325300364
       ],
       "metrics": {
-        "roc_auc": 0.8378,
+        "roc_auc": 0.846,
         "roc_auc_ci95": [
-          0.8249,
-          0.851
+          0.833,
+          0.8593
         ],
-        "brier": 0.0825
+        "brier": 0.081
       },
-      "intercept": -2.9776847685369687,
-      "features": [
+      "variants": [
         {
-          "name": "age",
-          "median": 50.0,
-          "mean": 49.9606692616046,
-          "min": 20.0,
-          "max": 80.0,
-          "knots": [
-            40.0,
-            60.0
-          ],
-          "slopes": [
-            0.06753565737397622,
-            0.0784708845848843,
-            0.07292907609574426
-          ],
-          "average_effect": 3.50138594926605
+          "intercept": -2.9951873103708655,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.9606692616046,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.06271751135453053,
+                0.07513363428290534,
+                0.07246886409020371
+              ],
+              "average_effect": 3.2901482694314157
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.4883518271074188,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.33714978224042286
+              ],
+              "average_effect": 0.1646477121659789
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.2,
+              "mean": 29.4430837157962,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.1
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.01567847489628117
+              ],
+              "average_effect": 0.03270837913106302
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.371655725323883,
+              "min": 0.13,
+              "max": 5.84,
+              "knots": [
+                1.16,
+                1.45
+              ],
+              "slopes": [
+                -0.49918452462372154,
+                -0.9003464004339263,
+                -0.24122126801637897
+              ],
+              "average_effect": -0.7126588993096671
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3739615406959856,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7760898438445418
+              ],
+              "average_effect": 0.2902277537226117
+            },
+            {
+              "name": "smoking_current",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.19450415383721606,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8700422720595534
+              ],
+              "average_effect": 0.16922683592955237
+            },
+            {
+              "name": "smoking_former",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.23261488409922731,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3226019027502085
+              ],
+              "average_effect": 0.07504200421842996
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43374193923197585,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.09750565505137228
+              ],
+              "average_effect": 0.042292291908066305
+            },
+            {
+              "name": "family_heart",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.12031604020217278,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7826510512384715
+              ],
+              "average_effect": 0.09416547534508071
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.14221809097774937,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.676483193444433
+              ],
+              "average_effect": 0.09620814835019878
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.607447859176204,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.13127431280091095
+              ],
+              "average_effect": -0.07974230027574071
+            }
+          ]
         },
         {
-          "name": "sex_male",
-          "median": 0.0,
-          "mean": 0.4883518271074188,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.3289716321213479
-          ],
-          "average_effect": 0.1606538976129699
-        },
-        {
-          "name": "bmi",
-          "median": 28.2,
-          "mean": 29.4430837157962,
-          "min": 13.4,
-          "max": 92.3,
-          "knots": [
-            25.8,
-            31.1
-          ],
-          "slopes": [
-            0.0,
-            0.0,
-            0.023417265125664846
-          ],
-          "average_effect": 0.04885301606245783
-        },
-        {
-          "name": "hdl_cholesterol",
-          "median": 1.32,
-          "mean": 1.371655725323883,
-          "min": 0.13,
-          "max": 5.84,
-          "knots": [
-            1.16,
-            1.45
-          ],
-          "slopes": [
-            -0.6838219930129811,
-            -1.1185423502833145,
-            -0.2711077508662272
-          ],
-          "average_effect": -0.952116440544348
-        },
-        {
-          "name": "hypertension",
-          "median": 0.0,
-          "mean": 0.3739615406959856,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.8681706676599652
-          ],
-          "average_effect": 0.32466244046518306
-        },
-        {
-          "name": "smoking_current",
-          "median": 0.0,
-          "mean": 0.19450415383721606,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.8847685087465694
-          ],
-          "average_effect": 0.17209115013556697
-        },
-        {
-          "name": "smoking_former",
-          "median": 0.0,
-          "mean": 0.23261488409922731,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.3468647109247011
-          ],
-          "average_effect": 0.08068589452986134
-        },
-        {
-          "name": "family_history",
-          "median": 0.0,
-          "mean": 0.4795212920467089,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.4986692127736631
-          ],
-          "average_effect": 0.2391225052131421
-        },
-        {
-          "name": "active",
-          "median": 1.0,
-          "mean": 0.607447859176204,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            -0.1494258142106817
-          ],
-          "average_effect": -0.0907683909479398
+          "intercept": -2.985338123408571,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.9606692616046,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.06337156388605379,
+                0.071636034411526,
+                0.07161085006520891
+              ],
+              "average_effect": 3.276318178548588
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.4883518271074188,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.47380402582231107
+              ],
+              "average_effect": 0.23138306170117626
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.2,
+              "mean": 29.4430837157962,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.1
+              ],
+              "slopes": [
+                0.0,
+                0.002325859191150849,
+                0.02053559542588343
+              ],
+              "average_effect": 0.048893506787772406
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3739615406959856,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7956612797190635
+              ],
+              "average_effect": 0.29754671803588056
+            },
+            {
+              "name": "smoking_current",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.19450415383721606,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8868289520303293
+              ],
+              "average_effect": 0.17249191491300425
+            },
+            {
+              "name": "smoking_former",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.23261488409922731,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.32353283876685596
+              ],
+              "average_effect": 0.0752585537920462
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43374193923197585,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.11537430724252322
+              ],
+              "average_effect": 0.05004267576091782
+            },
+            {
+              "name": "family_heart",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.12031604020217278,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7944018188525372
+              ],
+              "average_effect": 0.09557928117374104
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.14221809097774937,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.751154602804575
+              ],
+              "average_effect": 0.10682777364001625
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.607447859176204,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.1601764105797408
+              ],
+              "average_effect": -0.09729881769719223
+            }
+          ]
         }
       ]
     },
@@ -154,135 +338,1082 @@
       "outcome": "diagnosed diabetes, HbA1c of at least 6.5 % or fasting glucose of at least 7.0",
       "horizon_years": null,
       "category_thresholds": [
-        0.02711905770518593,
-        0.09539039989670124,
-        0.24559560646959694
+        0.022713666826615065,
+        0.0883557701233071,
+        0.2482436386439526
       ],
       "metrics": {
-        "roc_auc": 0.8171,
+        "roc_auc": 0.8319,
         "roc_auc_ci95": [
-          0.8063,
-          0.8279
+          0.8207,
+          0.8426
         ],
-        "brier": 0.1237
+        "brier": 0.1186
       },
-      "intercept": -2.3900193069995597,
-      "features": [
+      "variants": [
         {
-          "name": "age",
-          "median": 50.0,
-          "mean": 49.94814949421528,
-          "min": 20.0,
-          "max": 80.0,
-          "knots": [
-            40.0,
-            60.0
-          ],
-          "slopes": [
-            0.0936106495108518,
-            0.052738250390420384,
-            0.025771351247806103
-          ],
-          "average_effect": 4.040708090850468
+          "intercept": -2.4559558567231914,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.08971219381402804,
+                0.06407574461417198,
+                0.03391783026144586
+              ],
+              "average_effect": 4.038350513438569
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.37251143600021036
+              ],
+              "average_effect": 0.18096442647778102
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.03762395218831287,
+                0.09293537235741944,
+                0.04091320521873366
+              ],
+              "average_effect": 1.2625070209500313
+            },
+            {
+              "name": "systolic_bp",
+              "logarithm": false,
+              "median": 122.0,
+              "mean": 124.30670139519857,
+              "min": 70.66666666666667,
+              "max": 234.66666666666666,
+              "knots": [
+                115.66666666666667,
+                128.66666666666666
+              ],
+              "slopes": [
+                0.000729126992121424,
+                0.0,
+                0.009391721275794948
+              ],
+              "average_effect": 0.13067388608836375
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3735029377915078,
+              "min": 0.13,
+              "max": 4.89,
+              "knots": [
+                1.16,
+                1.47
+              ],
+              "slopes": [
+                -1.2576074207885113,
+                -1.8033518265730724,
+                -0.9391687012266546
+              ],
+              "average_effect": -1.7733104872875447
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7565588880589678
+              ],
+              "average_effect": 0.2868315512969337
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0313168887413766
+              ],
+              "average_effect": 0.45184536048618196
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.464288988687933
+              ],
+              "average_effect": 0.04665431025803215
+            },
+            {
+              "name": "pulse",
+              "logarithm": false,
+              "median": 70.0,
+              "mean": 71.5068043693339,
+              "min": 36.0,
+              "max": 140.0,
+              "knots": [
+                66.0,
+                74.33333333333333
+              ],
+              "slopes": [
+                0.03716515045292744,
+                0.03206089341519751,
+                0.019320952314408023
+              ],
+              "average_effect": 2.5787412030725503
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.24243948777824834
+              ],
+              "average_effect": -0.14744033298768028
+            }
+          ]
         },
         {
-          "name": "sex_male",
-          "median": 0.0,
-          "mean": 0.48579562662789993,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.1655957642838123
-          ],
-          "average_effect": 0.08044569807718062
+          "intercept": -2.455803913039667,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.09046238139844288,
+                0.06472990625298489,
+                0.03655093701042726
+              ],
+              "average_effect": 4.081166056301476
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3679695906528155
+              ],
+              "average_effect": 0.1787580178711963
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.03303829806753011,
+                0.09262516884188121,
+                0.04129110146865053
+              ],
+              "average_effect": 1.14884056831412
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3735029377915078,
+              "min": 0.13,
+              "max": 4.89,
+              "knots": [
+                1.16,
+                1.47
+              ],
+              "slopes": [
+                -1.2670342994922823,
+                -1.7677761177366347,
+                -0.9474751257777361
+              ],
+              "average_effect": -1.7791970979290492
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7931717798049777
+              ],
+              "average_effect": 0.3007124701556336
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.030872573692999
+              ],
+              "average_effect": 0.451650695107
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.456039592931332
+              ],
+              "average_effect": 0.04639147288641836
+            },
+            {
+              "name": "pulse",
+              "logarithm": false,
+              "median": 70.0,
+              "mean": 71.5068043693339,
+              "min": 36.0,
+              "max": 140.0,
+              "knots": [
+                66.0,
+                74.33333333333333
+              ],
+              "slopes": [
+                0.036426128728021645,
+                0.030795305452512255,
+                0.020135959589618824
+              ],
+              "average_effect": 2.5285949051064476
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.24134038139672623
+              ],
+              "average_effect": -0.14677190800309717
+            }
+          ]
         },
         {
-          "name": "bmi",
-          "median": 28.3,
-          "mean": 29.47099158035011,
-          "min": 13.4,
-          "max": 92.3,
-          "knots": [
-            25.8,
-            31.2
-          ],
-          "slopes": [
-            0.033325914849162065,
-            0.09654469873203905,
-            0.045002458840050046
-          ],
-          "average_effect": 1.1739460142658071
+          "intercept": -2.397336526721152,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.08718314704550009,
+                0.05628485491757933,
+                0.03170078038367968
+              ],
+              "average_effect": 3.860565288163464
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7097487139783094
+              ],
+              "average_effect": 0.344792821255439
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.08179790918648844,
+                0.12409379740986594,
+                0.045111309698631
+              ],
+              "average_effect": 2.448300421721924
+            },
+            {
+              "name": "systolic_bp",
+              "logarithm": false,
+              "median": 122.0,
+              "mean": 124.30670139519857,
+              "min": 70.66666666666667,
+              "max": 234.66666666666666,
+              "knots": [
+                115.66666666666667,
+                128.66666666666666
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.008738247965440829
+              ],
+              "average_effect": 0.04509291994030298
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7926770412208263
+              ],
+              "average_effect": 0.300524901629484
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0574880082518077
+              ],
+              "average_effect": 0.4633115733045808
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.5130532275974995
+              ],
+              "average_effect": 0.048208007615015126
+            },
+            {
+              "name": "pulse",
+              "logarithm": false,
+              "median": 70.0,
+              "mean": 71.5068043693339,
+              "min": 36.0,
+              "max": 140.0,
+              "knots": [
+                66.0,
+                74.33333333333333
+              ],
+              "slopes": [
+                0.03736742238471862,
+                0.032082265449054494,
+                0.020450708478631213
+              ],
+              "average_effect": 2.595387816966194
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.3108993608267301
+              ],
+              "average_effect": -0.18907441896543525
+            }
+          ]
         },
         {
-          "name": "systolic_bp",
-          "median": 122.0,
-          "mean": 124.30670139519857,
-          "min": 70.66666666666667,
-          "max": 234.66666666666666,
-          "knots": [
-            115.66666666666667,
-            128.66666666666666
-          ],
-          "slopes": [
-            0.0,
-            0.0018780638139399167,
-            0.008714481710961553
-          ],
-          "average_effect": 0.056983673496823754
+          "intercept": -2.4183585516260426,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.0889049526117347,
+                0.058379442878220826,
+                0.029898078330081512
+              ],
+              "average_effect": 3.9384875812479962
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3185943702746287
+              ],
+              "average_effect": 0.15477175174768443
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.031728032692123195,
+                0.09525831917082421,
+                0.0455989413857679
+              ],
+              "average_effect": 1.1321546420508688
+            },
+            {
+              "name": "systolic_bp",
+              "logarithm": false,
+              "median": 122.0,
+              "mean": 124.30670139519857,
+              "min": 70.66666666666667,
+              "max": 234.66666666666666,
+              "knots": [
+                115.66666666666667,
+                128.66666666666666
+              ],
+              "slopes": [
+                0.0,
+                0.003298865797822347,
+                0.008250696802040991
+              ],
+              "average_effect": 0.06367878809254619
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3735029377915078,
+              "min": 0.13,
+              "max": 4.89,
+              "knots": [
+                1.16,
+                1.47
+              ],
+              "slopes": [
+                -1.3679207589012619,
+                -1.8211043036880943,
+                -0.9065761145879574
+              ],
+              "average_effect": -1.8935130655655406
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.760595978956935
+              ],
+              "average_effect": 0.2883621195887974
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0299049695572464
+              ],
+              "average_effect": 0.45122676387470856
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.4443575224007896
+              ],
+              "average_effect": 0.04601926566011359
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.2911156165152289
+              ],
+              "average_effect": -0.17704287296704205
+            }
+          ]
         },
         {
-          "name": "hdl_cholesterol",
-          "median": 1.32,
-          "mean": 1.3735029377915078,
-          "min": 0.13,
-          "max": 4.89,
-          "knots": [
-            1.16,
-            1.47
-          ],
-          "slopes": [
-            -1.2882273643068711,
-            -1.9151916132608526,
-            -0.9548427845614275
-          ],
-          "average_effect": -1.8260848519740127
+          "intercept": -2.397750162338177,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.08781207340606478,
+                0.05693361765506432,
+                0.03408246378810055
+              ],
+              "average_effect": 3.8980445248261923
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7040488370967151
+              ],
+              "average_effect": 0.3420238459940429
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.07770633022009814,
+                0.12324527475232457,
+                0.04550226183719819
+              ],
+              "average_effect": 2.345471005377001
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8263686808299335
+              ],
+              "average_effect": 0.3132982962816981
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0565442230674371
+              ],
+              "average_effect": 0.46289807774224806
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.507102999344888
+              ],
+              "average_effect": 0.04801842495944097
+            },
+            {
+              "name": "pulse",
+              "logarithm": false,
+              "median": 70.0,
+              "mean": 71.5068043693339,
+              "min": 36.0,
+              "max": 140.0,
+              "knots": [
+                66.0,
+                74.33333333333333
+              ],
+              "slopes": [
+                0.03652418195834427,
+                0.03085395000055477,
+                0.02122578575405555
+              ],
+              "average_effect": 2.5386011955815846
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.30996270322559283
+              ],
+              "average_effect": -0.1885047877148799
+            }
+          ]
         },
         {
-          "name": "hypertension",
-          "median": 0.0,
-          "mean": 0.3791265370404022,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.7494380673692169
-          ],
-          "average_effect": 0.28413185920794287
+          "intercept": -2.4186358342704257,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.08982082089873493,
+                0.05927119416775725,
+                0.0325719951212734
+              ],
+              "average_effect": 3.989878134772508
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.31581672351790796
+              ],
+              "average_effect": 0.15342238310095233
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.027475137231008483,
+                0.0953804018857533,
+                0.046004619052821924
+              ],
+              "average_effect": 1.0279378825549697
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3735029377915078,
+              "min": 0.13,
+              "max": 4.89,
+              "knots": [
+                1.16,
+                1.47
+              ],
+              "slopes": [
+                -1.3813438115064272,
+                -1.7793532624213901,
+                -0.9149302898198379
+              ],
+              "average_effect": -1.9028511966812374
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.79901564408721
+              ],
+              "average_effect": 0.30292803418389047
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0308738094225125
+              ],
+              "average_effect": 0.451651236510572
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.4315979736574642
+              ],
+              "average_effect": 0.04561272845985984
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.2892679403226591
+              ],
+              "average_effect": -0.17591920290989746
+            }
+          ]
         },
         {
-          "name": "family_history",
-          "median": 0.0,
-          "mean": 0.4829486946514023,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.941626704541468
-          ],
-          "average_effect": 0.4547573878072036
+          "intercept": -2.3601021803091333,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.08644650999160562,
+                0.050548891926384724,
+                0.02749105156638549
+              ],
+              "average_effect": 3.762256224273731
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6652680447702087
+              ],
+              "average_effect": 0.32318430668466136
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.07463119185427228,
+                0.12678439415778456,
+                0.04999793792928672
+              ],
+              "average_effect": 2.2878497190909015
+            },
+            {
+              "name": "systolic_bp",
+              "logarithm": false,
+              "median": 122.0,
+              "mean": 124.30670139519857,
+              "min": 70.66666666666667,
+              "max": 234.66666666666666,
+              "knots": [
+                115.66666666666667,
+                128.66666666666666
+              ],
+              "slopes": [
+                0.0,
+                0.0019801061804232195,
+                0.007704916037951787
+              ],
+              "average_effect": 0.05242663693410461
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8052202577768596
+              ],
+              "average_effect": 0.3052803678857207
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0547505580705931
+              ],
+              "average_effect": 0.46211222887664904
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.4941713381954795
+              ],
+              "average_effect": 0.04760640401543536
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.364548794438321
+              ],
+              "average_effect": -0.2217014898637557
+            }
+          ]
         },
         {
-          "name": "active",
-          "median": 1.0,
-          "mean": 0.6081531285965232,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            -0.2947673129343764
-          ],
-          "average_effect": -0.1792636635690314
+          "intercept": -2.360953474458592,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 49.94814949421528,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.08718649220093858,
+                0.051324978179572815,
+                0.02989334255747118
+              ],
+              "average_effect": 3.8051420445996103
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.48579562662789993,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.661484376301396
+              ],
+              "average_effect": 0.32134621708990224
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.47099158035011,
+              "min": 13.4,
+              "max": 92.3,
+              "knots": [
+                25.8,
+                31.2
+              ],
+              "slopes": [
+                0.07079347589128188,
+                0.12631410867492504,
+                0.05038184129393128
+              ],
+              "average_effect": 2.192300694705294
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.3791265370404022,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8392379184919401
+              ],
+              "average_effect": 0.3181773657908446
+            },
+            {
+              "name": "family_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.43812465927675814,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0551807228784948
+              ],
+              "average_effect": 0.46230069468654394
+            },
+            {
+              "name": "gestational_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.031861408928463265,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.485233650502243
+              ],
+              "average_effect": 0.04732163669296624
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6081531285965232,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.362673334311695
+              ],
+              "average_effect": -0.22056092292019006
+            }
+          ]
         }
       ]
     },
@@ -304,111 +1435,398 @@
         ],
         "brier": 0.1227
       },
-      "intercept": -1.9096877061248851,
-      "features": [
+      "variants": [
         {
-          "name": "age",
-          "median": 50.0,
-          "mean": 50.045894919885725,
-          "min": 20.0,
-          "max": 80.0,
-          "knots": [
-            40.0,
-            60.0
-          ],
-          "slopes": [
-            0.0,
-            0.011103445486010473,
-            0.0896222001673568
-          ],
-          "average_effect": 0.41415707776126043
+          "intercept": -1.9096877061248851,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 50.045894919885725,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.0,
+                0.011103445486010473,
+                0.0896222001673568
+              ],
+              "average_effect": 0.41415707776126043
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.411414731089305,
+              "min": 13.4,
+              "max": 86.2,
+              "knots": [
+                25.7,
+                31.2
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.02322818614346298
+              ],
+              "average_effect": 0.04693992016888403
+            },
+            {
+              "name": "systolic_bp",
+              "logarithm": false,
+              "median": 122.0,
+              "mean": 124.3963896824411,
+              "min": 64.66666666666667,
+              "max": 234.66666666666666,
+              "knots": [
+                115.33333333333333,
+                128.66666666666666
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.02381481744427384
+              ],
+              "average_effect": 0.12430135731952757
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.377300335362067,
+              "min": 0.13,
+              "max": 5.84,
+              "knots": [
+                1.16,
+                1.5
+              ],
+              "slopes": [
+                -0.7358914838455504,
+                -0.129126038020229,
+                0.0
+              ],
+              "average_effect": -0.8300533587108592
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.37597813936157,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.5997809924015306
+              ],
+              "average_effect": 0.22550454154756341
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6109800024841635,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.24192664525141683
+              ],
+              "average_effect": -0.14781234231669604
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.14209414979505652,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.036928837527829
+              ],
+              "average_effect": 0.14734152156649316
+            }
+          ]
         },
         {
-          "name": "bmi",
-          "median": 28.3,
-          "mean": 29.411414731089305,
-          "min": 13.4,
-          "max": 86.2,
-          "knots": [
-            25.7,
-            31.2
-          ],
-          "slopes": [
-            0.0,
-            0.0,
-            0.02322818614346298
-          ],
-          "average_effect": 0.04693992016888403
+          "intercept": -1.9133971743332092,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 50.045894919885725,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.0,
+                0.015460972829917964,
+                0.09505370234950704
+              ],
+              "average_effect": 0.4761816416707462
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.411414731089305,
+              "min": 13.4,
+              "max": 86.2,
+              "knots": [
+                25.7,
+                31.2
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.024267082610152195
+              ],
+              "average_effect": 0.049039340111058524
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.377300335362067,
+              "min": 0.13,
+              "max": 5.84,
+              "knots": [
+                1.16,
+                1.5
+              ],
+              "slopes": [
+                -0.675450812199347,
+                -0.05761939812164716,
+                0.0
+              ],
+              "average_effect": -0.7518625711517508
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.37597813936157,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6946472599288307
+              ],
+              "average_effect": 0.26117218430065464
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6109800024841635,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.23165914702546106
+              ],
+              "average_effect": -0.14153910622509538
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.14209414979505652,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0115165819493956
+              ],
+              "average_effect": 0.143730588715701
+            }
+          ]
         },
         {
-          "name": "systolic_bp",
-          "median": 122.0,
-          "mean": 124.3963896824411,
-          "min": 64.66666666666667,
-          "max": 234.66666666666666,
-          "knots": [
-            115.33333333333333,
-            128.66666666666666
-          ],
-          "slopes": [
-            0.0,
-            0.0,
-            0.02381481744427384
-          ],
-          "average_effect": 0.12430135731952757
+          "intercept": -1.907048470528864,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 50.045894919885725,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.0,
+                0.009657329370816954,
+                0.08902600532479088
+              ],
+              "average_effect": 0.397650133794372
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.411414731089305,
+              "min": 13.4,
+              "max": 86.2,
+              "knots": [
+                25.7,
+                31.2
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.024982371267200744
+              ],
+              "average_effect": 0.050484807796404074
+            },
+            {
+              "name": "systolic_bp",
+              "logarithm": false,
+              "median": 122.0,
+              "mean": 124.3963896824411,
+              "min": 64.66666666666667,
+              "max": 234.66666666666666,
+              "knots": [
+                115.33333333333333,
+                128.66666666666666
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.02339290360919283
+              ],
+              "average_effect": 0.12209917951593217
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.37597813936157,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6168091864849148
+              ],
+              "average_effect": 0.2319067702757219
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6109800024841635,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.2449669480764736
+              ],
+              "average_effect": -0.1496699065443018
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.14209414979505652,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.079923947248899
+              ],
+              "average_effect": 0.15345087512765382
+            }
+          ]
         },
         {
-          "name": "hdl_cholesterol",
-          "median": 1.32,
-          "mean": 1.377300335362067,
-          "min": 0.13,
-          "max": 5.84,
-          "knots": [
-            1.16,
-            1.5
-          ],
-          "slopes": [
-            -0.7358914838455504,
-            -0.129126038020229,
-            0.0
-          ],
-          "average_effect": -0.8300533587108592
-        },
-        {
-          "name": "hypertension",
-          "median": 0.0,
-          "mean": 0.37597813936157,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.5997809924015306
-          ],
-          "average_effect": 0.22550454154756341
-        },
-        {
-          "name": "active",
-          "median": 1.0,
-          "mean": 0.6109800024841635,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            -0.24192664525141683
-          ],
-          "average_effect": -0.14781234231669604
-        },
-        {
-          "name": "diagnosed_diabetes",
-          "median": 0.0,
-          "mean": 0.14209414979505652,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            1.036928837527829
-          ],
-          "average_effect": 0.14734152156649316
+          "intercept": -1.9114002358743445,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 50.0,
+              "mean": 50.045894919885725,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                40.0,
+                60.0
+              ],
+              "slopes": [
+                0.0,
+                0.014219271640063723,
+                0.09448555354528032
+              ],
+              "average_effect": 0.4618179978732026
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.3,
+              "mean": 29.411414731089305,
+              "min": 13.4,
+              "max": 86.2,
+              "knots": [
+                25.7,
+                31.2
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.025631329541301352
+              ],
+              "average_effect": 0.05179623389705087
+            },
+            {
+              "name": "hypertension",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.37597813936157,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7078344330063036
+              ],
+              "average_effect": 0.2661302730977619
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6109800024841635,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.23443704351631542
+              ],
+              "average_effect": -0.14323634542997832
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.14209414979505652,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                1.0475559874257203
+              ],
+              "average_effect": 0.14885157739597865
+            }
+          ]
         }
       ]
     },
@@ -430,111 +1848,4006 @@
         ],
         "brier": 0.1671
       },
-      "intercept": -0.7610671525864801,
-      "features": [
+      "variants": [
         {
-          "name": "age",
-          "median": 52.0,
-          "mean": 50.61727202472952,
-          "min": 20.0,
-          "max": 80.0,
-          "knots": [
-            41.0,
-            61.0
-          ],
-          "slopes": [
-            0.02398804835987576,
-            0.02186289723610433,
-            0.0
-          ],
-          "average_effect": 1.1206215522163818
+          "intercept": -0.8443768576046797,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.022139780917839472,
+                0.015287315533082007,
+                0.00743640478249741
+              ],
+              "average_effect": 1.007195061967776
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.2789984172116082
+              ],
+              "average_effect": 0.14009213414470048
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.31586014094307197,
+                0.163361918504602,
+                0.12128964807879734
+              ],
+              "average_effect": 8.586403699587159
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.07656941748177919,
+                0.023209980380065696
+              ],
+              "average_effect": 0.03510291945318169
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -0.8964247367412927,
+                -0.6689947919992861,
+                -0.23207778154848877
+              ],
+              "average_effect": -1.1303269331532546
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.185448501159482
+              ],
+              "average_effect": -0.1181625109783562
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6913740835187691
+              ],
+              "average_effect": 0.10298481808210411
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.22137083292944368,
+                0.822804930080961,
+                0.5577864659673234
+              ],
+              "average_effect": 0.8098233159307695
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.7912071397350493,
+                0.0,
+                0.0
+              ],
+              "average_effect": 4.886524070871081
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.0,
+                1.7934580209290227,
+                0.3390239558860826
+              ],
+              "average_effect": 0.4212078050454627
+            }
+          ]
         },
         {
-          "name": "sex_male",
-          "median": 1.0,
-          "mean": 0.5021251931993818,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.5757056739376671
-          ],
-          "average_effect": 0.2890763227519314
+          "intercept": -0.8436947799349731,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02292836101274051,
+                0.015146400814783018,
+                0.0065713138926913025
+              ],
+              "average_effect": 1.0327449450764226
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.2790378685893747
+              ],
+              "average_effect": 0.14011194367538343
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3170462174714041,
+                0.16329429011636856,
+                0.12095089654730821
+              ],
+              "average_effect": 8.615227631917957
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -0.82986565006344,
+                -0.6371583805793748,
+                -0.20199913099808486
+              ],
+              "average_effect": -1.047362184500373
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.18602183132795344
+              ],
+              "average_effect": -0.11852782065679876
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6768831718917164
+              ],
+              "average_effect": 0.10082629936795079
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.2209800752619683,
+                0.8166810924613345,
+                0.5561074821995297
+              ],
+              "average_effect": 0.807426632115731
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.7970178639451804,
+                0.0,
+                0.0
+              ],
+              "average_effect": 4.9023760865827875
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.0010354624182608723,
+                1.846218888032956,
+                0.3731687028906287
+              ],
+              "average_effect": 0.43693660669047374
+            }
+          ]
         },
         {
-          "name": "bmi",
-          "median": 28.7,
-          "mean": 29.712982998454404,
-          "min": 14.6,
-          "max": 82.0,
-          "knots": [
-            26.1,
-            31.6
-          ],
-          "slopes": [
-            0.3418453059544816,
-            0.19232921612412401,
-            0.12142539692636077
-          ],
-          "average_effect": 9.315167269512433
+          "intercept": -0.8466171453320851,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02012584691170892,
+                0.01294800661476277,
+                0.0060569600943281565
+              ],
+              "average_effect": 0.9038737211797179
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3827559047531213
+              ],
+              "average_effect": 0.19219138262236524
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.32495609991755475,
+                0.1652059596722297,
+                0.12616528415700862
+              ],
+              "average_effect": 8.828692477240704
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "average_effect": 0.0
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.20081824428150383
+              ],
+              "average_effect": -0.12795567419636777
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7289845273028382
+              ],
+              "average_effect": 0.10858714655148537
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.13973988904481832,
+                0.8541004362659248,
+                0.5447732377986385
+              ],
+              "average_effect": 0.6007490913956074
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.7790219783126795,
+                0.0,
+                0.0
+              ],
+              "average_effect": 4.853282195446966
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.11384163013596504,
+                2.0228620718120247,
+                0.5296212202687824
+              ],
+              "average_effect": 0.4871423027689118
+            }
+          ]
         },
         {
-          "name": "total_cholesterol",
-          "median": 4.73,
-          "mean": 4.794615533230294,
-          "min": 1.84,
-          "max": 11.15,
-          "knots": [
-            4.34,
-            5.09
-          ],
-          "slopes": [
-            0.08546826777630594,
-            0.43671263495867757,
-            0.1559111347270909
-          ],
-          "average_effect": 0.5609752938231332
+          "intercept": -0.8205280969595976,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.020606378468778455,
+                0.015651731633041326,
+                0.00028914014589036827
+              ],
+              "average_effect": 0.931885617727306
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3911624248547508
+              ],
+              "average_effect": 0.1964125081525304
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.32521035319218844,
+                0.1724743051851806,
+                0.11974286455698943
+              ],
+              "average_effect": 8.84192071662554
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.05218007346193181,
+                0.012483615205459079
+              ],
+              "average_effect": 0.02301142463987051
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.0111638563051388,
+                -0.6560798528542495,
+                -0.17051500483485016
+              ],
+              "average_effect": -1.250852450081292
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.16620086514632862
+              ],
+              "average_effect": -0.1058984646933137
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6569485785774841
+              ],
+              "average_effect": 0.09785690766677749
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.9772338052457086,
+                0.20729350741627708,
+                0.18504102139371592
+              ],
+              "average_effect": 5.475835726428018
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.06767788351148564,
+                1.855578271470646,
+                0.34632853199572383
+              ],
+              "average_effect": 0.42996352484776906
+            }
+          ]
         },
         {
-          "name": "hdl_cholesterol",
-          "median": 1.32,
-          "mean": 1.3818817619783619,
-          "min": 0.28,
-          "max": 4.84,
-          "knots": [
-            1.19,
-            1.47
-          ],
-          "slopes": [
-            -2.0723857703783692,
-            -1.447919556209449,
-            -0.537196827025386
-          ],
-          "average_effect": -2.5996332524261154
+          "intercept": -0.8376398882886685,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.022594186926558683,
+                0.017283202912377324,
+                0.005768057204714039
+              ],
+              "average_effect": 1.039395575890965
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.36908543842800906
+              ],
+              "average_effect": 0.18532709707774256
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.32419643739792803,
+                0.16562146792561488,
+                0.12673085232381875
+              ],
+              "average_effect": 8.811929636249378
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.12039961321326587,
+                0.014734110684022675
+              ],
+              "average_effect": 0.049253804745827065
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -0.8215997494981301,
+                -0.7090808282961752,
+                -0.24653557080593314
+              ],
+              "average_effect": -1.0531005855337807
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.22487467965796767
+              ],
+              "average_effect": -0.14328375067851187
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6824905708892004
+              ],
+              "average_effect": 0.10166155914906753
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.5631233352371345,
+                1.088137300010147,
+                0.5946796394912183
+              ],
+              "average_effect": 1.75634790323184
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.07274607712833782,
+                1.8391651044718298,
+                0.4050846960406471
+              ],
+              "average_effect": 0.4344640445379716
+            }
+          ]
         },
         {
-          "name": "active",
-          "median": 1.0,
-          "mean": 0.6371715610510046,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            -0.2060898071787894
-          ],
-          "average_effect": -0.13131456415680978
+          "intercept": -0.8193667490330974,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02321009347800522,
+                0.018107603535718813,
+                0.012639743366355928
+              ],
+              "average_effect": 1.0914832683678957
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.20674070274248868
+              ],
+              "average_effect": 0.10380971530674808
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.31608799167753715,
+                0.16797032631358252,
+                0.11653709265625921
+              ],
+              "average_effect": 8.59510577078701
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.030365814634167584,
+                0.3729509303533756,
+                0.13154164667949964
+              ],
+              "average_effect": 0.3019200083124814
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.7454080697696597,
+                -1.3749225413576518,
+                -0.5840679844140065
+              ],
+              "average_effect": -2.2261338989280026
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.18485285018965963
+              ],
+              "average_effect": -0.11778297912007292
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7701702657986592
+              ],
+              "average_effect": 0.1147220392060986
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.3217656904975772,
+                0.9354300669463372,
+                0.5919255090920945
+              ],
+              "average_effect": 1.0976303598650214
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.9297891990911595,
+                0.019738558689190194,
+                0.024660373040039773
+              ],
+              "average_effect": 5.273779255015402
+            }
+          ]
         },
         {
-          "name": "diagnosed_diabetes",
-          "median": 0.0,
-          "mean": 0.1489567233384853,
-          "min": 0.0,
-          "max": 1.0,
-          "knots": [],
-          "slopes": [
-            0.7386896371002734
-          ],
-          "average_effect": 0.11003278790655154
+          "intercept": -0.8466175023142278,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02012922761397679,
+                0.012944945325761157,
+                0.006057964262421165
+              ],
+              "average_effect": 0.90397258612141
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.38280527991976154
+              ],
+              "average_effect": 0.19221617513745365
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.32493830619836156,
+                0.16520042998404694,
+                0.12617772211440592
+              ],
+              "average_effect": 8.828257001692837
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.20085139643299132
+              ],
+              "average_effect": -0.1279767978044833
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7289466639629161
+              ],
+              "average_effect": 0.1085815065524359
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.1397030773942922,
+                0.8541797449651837,
+                0.5447809856651886
+              ],
+              "average_effect": 0.6006688636430088
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.7789364911840042,
+                0.0,
+                0.0
+              ],
+              "average_effect": 4.853048981262656
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.11360881846640712,
+                2.0232202519395597,
+                0.5294892107784042
+              ],
+              "average_effect": 0.48721609906685603
+            }
+          ]
+        },
+        {
+          "intercept": -0.82072444000484,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02109478688499365,
+                0.015459771414161669,
+                0.0
+              ],
+              "average_effect": 0.9473933146064101
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3909743528071613
+              ],
+              "average_effect": 0.1963180724392991
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3258562100048238,
+                0.1723690391023216,
+                0.11959513102325432
+              ],
+              "average_effect": 8.857504414595422
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -0.9684468392230456,
+                -0.6356651856128126,
+                -0.15034850060450392
+              ],
+              "average_effect": -1.1975087254763368
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.1662401812232355
+              ],
+              "average_effect": -0.10592351577941087
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6474391425923959
+              ],
+              "average_effect": 0.09644041324164165
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.9799008226442596,
+                0.20672652035807593,
+                0.18408109259808042
+              ],
+              "average_effect": 5.482797237648261
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.0889046104501744,
+                1.8788758888455885,
+                0.3683445299116847
+              ],
+              "average_effect": 0.43629209928806645
+            }
+          ]
+        },
+        {
+          "intercept": -0.8375991089913847,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.023562428034352163,
+                0.017047534385682156,
+                0.004674746948302414
+              ],
+              "average_effect": 1.0700396467976774
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3698254545560417
+              ],
+              "average_effect": 0.18569867781900162
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3256246250077372,
+                0.16552450537784097,
+                0.12640089263534166
+              ],
+              "average_effect": 8.846750328810261
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -0.7356134117269283,
+                -0.6658756326735789,
+                -0.20473797831016988
+              ],
+              "average_effect": -0.9452931633392585
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.22582639882593236
+              ],
+              "average_effect": -0.1438901590664461
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6628690841773498
+              ],
+              "average_effect": 0.09873880678144063
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.563901636822676,
+                1.0827729373742216,
+                0.5913465952524607
+              ],
+              "average_effect": 1.7569092689121917
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.11677717171108624,
+                1.8887612142230938,
+                0.4466359126702502
+              ],
+              "average_effect": 0.4472736980134865
+            }
+          ]
+        },
+        {
+          "intercept": -0.808823673596959,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02885429113836054,
+                0.017521107991769435,
+                0.008253633686725173
+              ],
+              "average_effect": 1.2840487316121654
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.18584856390024102
+              ],
+              "average_effect": 0.09331924605423615
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3236060978411951,
+                0.16848834152312567,
+                0.11280100591204936
+              ],
+              "average_effect": 8.777208733553676
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.6325279045271368,
+                -1.352686440127662,
+                -0.47508720892390577
+              ],
+              "average_effect": -2.0830672432464463
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.1859245221168972
+              ],
+              "average_effect": -0.11846581799488544
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6963684048484898
+              ],
+              "average_effect": 0.10372875582267883
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.34842809092884575,
+                0.8905822452740344,
+                0.5761968029521476
+              ],
+              "average_effect": 1.156647707007623
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.9728326567745036,
+                0.0834488902563308,
+                0.057236247395869445
+              ],
+              "average_effect": 5.411506819159164
+            }
+          ]
+        },
+        {
+          "intercept": -0.8271704536744107,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.01861867781157411,
+                0.0129276326398635,
+                0.0
+              ],
+              "average_effect": 0.828936258679423
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.49839169133037864
+              ],
+              "average_effect": 0.250255024298233
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3345593381967604,
+                0.17401206093673044,
+                0.12499288064083823
+              ],
+              "average_effect": 9.09045806110831
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "average_effect": 0.0
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.182333046059726
+              ],
+              "average_effect": -0.11617743158906034
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7023484141871718
+              ],
+              "average_effect": 0.10461951841930243
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.9818668061784104,
+                0.1971838533597587,
+                0.13564198243148787
+              ],
+              "average_effect": 5.47643409762282
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.20020396153307882,
+                2.0589141538677405,
+                0.5495272653780914
+              ],
+              "average_effect": 0.49081652563333655
+            }
+          ]
+        },
+        {
+          "intercept": -0.8404781270360666,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.0207267794828952,
+                0.014830173217730887,
+                0.0043579322699699745
+              ],
+              "average_effect": 0.9403278490843552
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.47252025068599784
+              ],
+              "average_effect": 0.237264322166327
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3325951339033502,
+                0.16787568815400927,
+                0.13152100718113335
+              ],
+              "average_effect": 9.03770837140512
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "average_effect": 0.0
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.23920238472067976
+              ],
+              "average_effect": -0.15241295687959847
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7159751490236909
+              ],
+              "average_effect": 0.10664931219035272
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.48691131916553454,
+                1.1179573922216925,
+                0.578772921316279
+              ],
+              "average_effect": 1.5607323103222501
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.22806230758798618,
+                2.0597704733414965,
+                0.5929135736656364
+              ],
+              "average_effect": 0.49498534362058927
+            }
+          ]
+        },
+        {
+          "intercept": -0.8074792823262245,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02108234604077086,
+                0.01209225087960897,
+                0.010628823272655259
+              ],
+              "average_effect": 0.9448392738902904
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.44656924759937416
+              ],
+              "average_effect": 0.2242336697277383
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.34539988122927223,
+                0.1779352331832441,
+                0.125656776061924
+              ],
+              "average_effect": 9.373646144953737
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.19999702644939016,
+                0.13694949681916305
+              ],
+              "average_effect": 0.11253136240985391
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.22909459557734999
+              ],
+              "average_effect": -0.14597256109236867
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.9065978744295672
+              ],
+              "average_effect": 0.13504384876066391
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.15068135656724244,
+                1.1069991151713912,
+                0.6001607807244572
+              ],
+              "average_effect": 0.6841886601560098
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                2.0265555756370794,
+                0.060871591063793085,
+                0.0
+              ],
+              "average_effect": 5.541760925840157
+            }
+          ]
+        },
+        {
+          "intercept": -0.8044298923683582,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.022704245430324385,
+                0.016222610581395402,
+                0.0
+              ],
+              "average_effect": 1.0154644004010824
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6156212285306887
+              ],
+              "average_effect": 0.3091189283136128
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.33829971991964697,
+                0.18412175489882865,
+                0.12733052345244317
+              ],
+              "average_effect": 9.216012453043025
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.09329709426194463,
+                0.010666297977210876
+              ],
+              "average_effect": 0.03796142718864487
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -0.9298334140089168,
+                -0.5794609335176238,
+                -0.10467437639878566
+              ],
+              "average_effect": -1.1409101247502125
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.200541030617038
+              ],
+              "average_effect": -0.12777904153303543
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6323057872283987
+              ],
+              "average_effect": 0.09418619821350374
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.26745211022561505,
+                1.9903274436097322,
+                0.4958652459700441
+              ],
+              "average_effect": 0.4637817567126897
+            }
+          ]
+        },
+        {
+          "intercept": -0.7834902053903692,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02156660532701399,
+                0.018715805541437782,
+                0.005394003900033788
+              ],
+              "average_effect": 1.0142132852910848
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.31585539124692874
+              ],
+              "average_effect": 0.1585989493529304
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3244236448034631,
+                0.1778960237093636,
+                0.11461963641729694
+              ],
+              "average_effect": 8.826694801510344
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.38243893371669707,
+                0.11470415141646867
+              ],
+              "average_effect": 0.17499376018017973
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.9063305620180113,
+                -1.3913758843079351,
+                -0.5521895031774107
+              ],
+              "average_effect": -2.406250672100769
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.1615264258968765
+              ],
+              "average_effect": -0.10292004493970223
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7230478645142939
+              ],
+              "average_effect": 0.1077028407149383
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                2.049811135471929,
+                0.37588125822336205,
+                0.2880106928198376
+              ],
+              "average_effect": 5.730898001835633
+            }
+          ]
+        },
+        {
+          "intercept": -0.8099112542005091,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.024038194938472153,
+                0.02046550471050123,
+                0.011110750523131999
+              ],
+              "average_effect": 1.1417767273164567
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.3015571160876984
+              ],
+              "average_effect": 0.15141942517618395
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.32578104642613076,
+                0.1703294683742212,
+                0.12203943944506178
+              ],
+              "average_effect": 8.85497343043973
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.08785349429258663,
+                0.40831725080567527,
+                0.1412539340053502
+              ],
+              "average_effect": 0.556194221599766
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.763445982727642,
+                -1.4724634942863315,
+                -0.6238561212692045
+              ],
+              "average_effect": -2.2645210107516203
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.22863258941155154
+              ],
+              "average_effect": -0.1456781839024917
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7767033941163148
+              ],
+              "average_effect": 0.11569519259344643
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.6914724738087749,
+                1.2448375940983456,
+                0.65313319233235
+              ],
+              "average_effect": 2.1287560149990012
+            }
+          ]
+        },
+        {
+          "intercept": -0.8271774392518136,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.01861830323513895,
+                0.012926864389901422,
+                0.0
+              ],
+              "average_effect": 0.8289144455155352
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.49837054062256203
+              ],
+              "average_effect": 0.2502444039949843
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.33454170112066045,
+                0.1740394106088221,
+                0.12498213225596336
+              ],
+              "average_effect": 9.090069226414428
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.18233225742991518
+              ],
+              "average_effect": -0.11617692909657268
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7023728043582707
+              ],
+              "average_effect": 0.10462315149927098
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                1.981781473849459,
+                0.1972717990689724,
+                0.13564344897014902
+              ],
+              "average_effect": 5.476220657243879
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.20038187909493227,
+                2.058958699666846,
+                0.5494553278370308
+              ],
+              "average_effect": 0.4908019404030523
+            }
+          ]
+        },
+        {
+          "intercept": -0.8404917368685778,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.020727546780258364,
+                0.014830531981932175,
+                0.004357956452063732
+              ],
+              "average_effect": 0.9403603244925385
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.4725653542550398
+              ],
+              "average_effect": 0.23728696980464617
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.33261294593064017,
+                0.16785344153755238,
+                0.13152746689683217
+              ],
+              "average_effect": 9.038106842803794
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.23920619137994875
+              ],
+              "average_effect": -0.15241538237462732
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7159158045096812
+              ],
+              "average_effect": 0.10664047242599772
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.48699781937187075,
+                1.1179101160358564,
+                0.5787170614548937
+              ],
+              "average_effect": 1.560941362260357
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.2279873772417159,
+                2.0598099492948414,
+                0.5929737902196516
+              ],
+              "average_effect": 0.4950078370645863
+            }
+          ]
+        },
+        {
+          "intercept": -0.800403978245507,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.0250400459658484,
+                0.012238249741447549,
+                0.007666980747218773
+              ],
+              "average_effect": 1.0858399822283258
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.4220384245949699
+              ],
+              "average_effect": 0.21191612548731198
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3491193510511925,
+                0.17743485534054204,
+                0.1222562405019228
+              ],
+              "average_effect": 9.458609213367271
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.22748131107522893
+              ],
+              "average_effect": -0.1449446220877328
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8578756967141298
+              ],
+              "average_effect": 0.12778635281425696
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.18212987633965316,
+                1.0552269229148943,
+                0.609202261266864
+              ],
+              "average_effect": 0.7579192642194675
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                2.0310153756895155,
+                0.1408174212222901,
+                0.0
+              ],
+              "average_effect": 5.571252933498894
+            }
+          ]
+        },
+        {
+          "intercept": -0.8044566910127657,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02355877601916785,
+                0.015744152188670354,
+                0.0
+              ],
+              "average_effect": 1.0426763624651296
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6159153976752195
+              ],
+              "average_effect": 0.30926663805214366
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3393604196633023,
+                0.1840361386276607,
+                0.1271861659595644
+              ],
+              "average_effect": 9.242036857133627
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -0.865266910452617,
+                -0.5464648601549248,
+                -0.07289386322670934
+              ],
+              "average_effect": -1.059836315507825
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.20059726654306953
+              ],
+              "average_effect": -0.12781487346581208
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6160063650513229
+              ],
+              "average_effect": 0.09175828969369589
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.3031919993233141,
+                2.026548773005984,
+                0.5270324434841114
+              ],
+              "average_effect": 0.4729774671237748
+            }
+          ]
+        },
+        {
+          "intercept": -0.774658495576527,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02671102890813978,
+                0.01831088157576172,
+                0.0014942409779040292
+              ],
+              "average_effect": 1.1913325941641268
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.29559652333919784
+              ],
+              "average_effect": 0.1484264613907603
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.33075857239685874,
+                0.17816974843740968,
+                0.11146449748578023
+              ],
+              "average_effect": 8.979685263765477
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.7959367251620066,
+                -1.3752667417036117,
+                -0.4490233377681591
+              ],
+              "average_effect": -2.2675070586254904
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.16192927580228686
+              ],
+              "average_effect": -0.10317672944280179
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6563715897295096
+              ],
+              "average_effect": 0.09777096129858034
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                2.0985143820355234,
+                0.41905826373932065,
+                0.31357953697881574
+              ],
+              "average_effect": 5.8782188026015065
+            }
+          ]
+        },
+        {
+          "intercept": -0.799346294960134,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.031084218933847614,
+                0.019885210099577184,
+                0.005805097693701785
+              ],
+              "average_effect": 1.3842143637974207
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.2848279797030519
+              ],
+              "average_effect": 0.14301930433698454
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.33592926100832554,
+                0.17148287895060377,
+                0.11810153929098137
+              ],
+              "average_effect": 9.104206662577873
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.6175869412082906,
+                -1.4377467995542828,
+                -0.490994114978433
+              ],
+              "average_effect": -2.0797572958076334
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.23458619788028717
+              ],
+              "average_effect": -0.14947165390440245
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6871013682196185
+              ],
+              "average_effect": 0.10234836841138444
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.7388367803678834,
+                1.232650136555802,
+                0.6684170843868191
+              ],
+              "average_effect": 2.252272318881546
+            }
+          ]
+        },
+        {
+          "intercept": -0.8100709222980323,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02116357368265924,
+                0.013807656300396334,
+                0.0
+              ],
+              "average_effect": 0.9332741333794365
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7009823185471261
+              ],
+              "average_effect": 0.3519808821298262
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3461840574431502,
+                0.18490235369618813,
+                0.13184122222103178
+              ],
+              "average_effect": 9.424383822759628
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "average_effect": 0.0
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.2127783894090655
+              ],
+              "average_effect": -0.13557633853769283
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6621389656325883
+              ],
+              "average_effect": 0.09863005071536429
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.38609913087268927,
+                2.162966058983118,
+                0.6781646496587298
+              ],
+              "average_effect": 0.5163586985310639
+            }
+          ]
+        },
+        {
+          "intercept": -0.7731370763681991,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.019336905367526153,
+                0.01254395437213123,
+                0.002884411834540567
+              ],
+              "average_effect": 0.8606648681721824
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.5687849516248938
+              ],
+              "average_effect": 0.28560125372355083
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3566636515858584,
+                0.1878736649389742,
+                0.12404574698526098
+              ],
+              "average_effect": 9.679151152358136
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.19184364109351984,
+                0.12185225787050374
+              ],
+              "average_effect": 0.10534554374502547
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.20970226863659877
+              ],
+              "average_effect": -0.13361632186311875
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8709102151637199
+              ],
+              "average_effect": 0.1297279319728029
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                2.1259045304954602,
+                0.49728439359865995,
+                0.22598688169826733
+              ],
+              "average_effect": 5.952428150548744
+            }
+          ]
+        },
+        {
+          "intercept": -0.798350137523391,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.021826157933596966,
+                0.014331249695820884,
+                0.008772621825165063
+              ],
+              "average_effect": 0.9897861602059339
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.562265611901871
+              ],
+              "average_effect": 0.2823277290055956
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.35732828008501955,
+                0.1821427131049012,
+                0.1318487940320798
+              ],
+              "average_effect": 9.695814341832586
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.2637536302206936,
+                0.14174344402399303
+              ],
+              "average_effect": 0.13779175123851276
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.27580616967312577
+              ],
+              "average_effect": -0.1757358476781238
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.9161971021941058
+              ],
+              "average_effect": 0.13647371827504937
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.5448626283184136,
+                1.447388780861507,
+                0.651855500057375
+              ],
+              "average_effect": 1.7836052970435103
+            }
+          ]
+        },
+        {
+          "intercept": -0.7610671525864801,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02398804835987576,
+                0.02186289723610433,
+                0.0
+              ],
+              "average_effect": 1.1206215522163818
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.5757056739376671
+              ],
+              "average_effect": 0.2890763227519314
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3418453059544816,
+                0.19232921612412401,
+                0.12142539692636077
+              ],
+              "average_effect": 9.315167269512433
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.08546826777630594,
+                0.43671263495867757,
+                0.1559111347270909
+              ],
+              "average_effect": 0.5609752938231332
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -2.0723857703783692,
+                -1.447919556209449,
+                -0.537196827025386
+              ],
+              "average_effect": -2.5996332524261154
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.2060898071787894
+              ],
+              "average_effect": -0.13131456415680978
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7386896371002734
+              ],
+              "average_effect": 0.11003278790655154
+            }
+          ]
+        },
+        {
+          "intercept": -0.8100454116378826,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.021167321087854025,
+                0.013808722012907431,
+                0.0
+              ],
+              "average_effect": 0.9334254466387971
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.7010382272933862
+              ],
+              "average_effect": 0.35200895531984366
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.346163488459849,
+                0.18487929711339943,
+                0.13187302801583428
+              ],
+              "average_effect": 9.423870058446267
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.21280787257098288
+              ],
+              "average_effect": -0.1355951243699964
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6620707489308713
+              ],
+              "average_effect": 0.09861988937899956
+            },
+            {
+              "name": "triglycerides",
+              "logarithm": true,
+              "median": 1.264,
+              "mean": 1.3133478804499747,
+              "min": 0.294,
+              "max": 33.001,
+              "knots": [
+                0.026641930946421092,
+                0.4434029474485566
+              ],
+              "slopes": [
+                0.3857662891774979,
+                2.1630580212235255,
+                0.6782037141987647
+              ],
+              "average_effect": 0.5164089661929734
+            }
+          ]
+        },
+        {
+          "intercept": -0.7672454032738836,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02282913569982828,
+                0.012712792348423693,
+                0.00030136942940777356
+              ],
+              "average_effect": 0.9855782761127517
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.5450820276083715
+              ],
+              "average_effect": 0.27369941842236434
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.36008778900239946,
+                0.18723343179848095,
+                0.12123223894644145
+              ],
+              "average_effect": 9.757513131049418
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.20756141612823933
+              ],
+              "average_effect": -0.13225223152838744
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8244711790110488
+              ],
+              "average_effect": 0.12281052531250361
+            },
+            {
+              "name": "ggt",
+              "logarithm": true,
+              "median": 21.0,
+              "mean": 23.200398519020478,
+              "min": 2.0,
+              "max": 708.0,
+              "knots": [
+                2.833213344056216,
+                3.258096538021482
+              ],
+              "slopes": [
+                2.1442278416480733,
+                0.5322035779560365,
+                0.2495817668393996
+              ],
+              "average_effect": 6.014687423694921
+            }
+          ]
+        },
+        {
+          "intercept": -0.7913604462454986,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.026775624341530514,
+                0.014560548131998639,
+                0.005201085976574398
+              ],
+              "average_effect": 1.1669909804646164
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.5382036897798751
+              ],
+              "average_effect": 0.2702456317113399
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.36255155613009243,
+                0.1818289646272324,
+                0.1281173835353283
+              ],
+              "average_effect": 9.818254596965897
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.27725651357457387
+              ],
+              "average_effect": -0.1766599655658703
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8578096166213974
+              ],
+              "average_effect": 0.12777650974016563
+            },
+            {
+              "name": "alt",
+              "logarithm": true,
+              "median": 17.999999999999996,
+              "mean": 18.87053480574118,
+              "min": 2.0,
+              "max": 682.0,
+              "knots": [
+                2.70805020110221,
+                3.091042453358316
+              ],
+              "slopes": [
+                0.5889129333579673,
+                1.4244687712719049,
+                0.6712542261308339
+              ],
+              "average_effect": 1.897059229035426
+            }
+          ]
+        },
+        {
+          "intercept": -0.7479314049557151,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.03201313111014452,
+                0.0193138045139916,
+                0.0
+              ],
+              "average_effect": 1.395826373401979
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.5673517318017144
+              ],
+              "average_effect": 0.28488159794293966
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.35214737145201574,
+                0.19418051599532898,
+                0.1182859803179978
+              ],
+              "average_effect": 9.571722989271871
+            },
+            {
+              "name": "hdl_cholesterol",
+              "logarithm": false,
+              "median": 1.32,
+              "mean": 1.3818817619783619,
+              "min": 0.28,
+              "max": 4.84,
+              "knots": [
+                1.19,
+                1.47
+              ],
+              "slopes": [
+                -1.9315545543839248,
+                -1.4070077441833984,
+                -0.3912996430726785
+              ],
+              "average_effect": -2.4181762585581486
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.20540941609235644
+              ],
+              "average_effect": -0.13088103830614212
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.6316433956757883
+              ],
+              "average_effect": 0.09408753053825981
+            }
+          ]
+        },
+        {
+          "intercept": -0.7501318372255661,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.02211558101246411,
+                0.014482280499694895,
+                0.0
+              ],
+              "average_effect": 0.9757967425543002
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8569987645388054
+              ],
+              "average_effect": 0.43032067021567905
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.3775390961252083,
+                0.20367784426706298,
+                0.1322698494536783
+              ],
+              "average_effect": 10.260573199128348
+            },
+            {
+              "name": "total_cholesterol",
+              "logarithm": false,
+              "median": 4.73,
+              "mean": 4.794615533230294,
+              "min": 1.84,
+              "max": 11.15,
+              "knots": [
+                4.34,
+                5.09
+              ],
+              "slopes": [
+                0.0,
+                0.29605412793103075,
+                0.15835391128809745
+              ],
+              "average_effect": 0.15446207547550592
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.25419761404074803
+              ],
+              "average_effect": -0.1619674905537842
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8797530084992135
+              ],
+              "average_effect": 0.13104512549321742
+            }
+          ]
+        },
+        {
+          "intercept": -0.7414000697941068,
+          "features": [
+            {
+              "name": "age",
+              "logarithm": false,
+              "median": 52.0,
+              "mean": 50.61727202472952,
+              "min": 20.0,
+              "max": 80.0,
+              "knots": [
+                41.0,
+                61.0
+              ],
+              "slopes": [
+                0.027956951519740692,
+                0.01335403376828794,
+                0.0
+              ],
+              "average_effect": 1.1834656987473076
+            },
+            {
+              "name": "sex_male",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.5021251931993818,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8369974219052485
+              ],
+              "average_effect": 0.4202774921815573
+            },
+            {
+              "name": "bmi",
+              "logarithm": false,
+              "median": 28.7,
+              "mean": 29.712982998454404,
+              "min": 14.6,
+              "max": 82.0,
+              "knots": [
+                26.1,
+                31.6
+              ],
+              "slopes": [
+                0.38349712741381997,
+                0.20361693124531696,
+                0.12892752238516406
+              ],
+              "average_effect": 10.402856239331234
+            },
+            {
+              "name": "active",
+              "logarithm": false,
+              "median": 1.0,
+              "mean": 0.6371715610510046,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                -0.2505712077491706
+              ],
+              "average_effect": -0.1596568475959746
+            },
+            {
+              "name": "diagnosed_diabetes",
+              "logarithm": false,
+              "median": 0.0,
+              "mean": 0.1489567233384853,
+              "min": 0.0,
+              "max": 1.0,
+              "knots": [],
+              "slopes": [
+                0.8048368723097509
+              ],
+              "average_effect": 0.11988586332125538
+            }
+          ]
         }
       ]
     }

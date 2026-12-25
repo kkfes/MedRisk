@@ -116,4 +116,5 @@ export const sources = {
   'source.nbt_high_calcium': 'North Bristol NHS Trust, UK: high calcium',
   'source.norwich_neutropenia': 'Norfolk and Norwich NHS, UK: low neutrophils',
   'source.healthdirect_neutropenia': 'Healthdirect Australia: low neutrophils',
+  'source.healthdirect_pulse': 'Healthdirect Australia: resting heart rate',
 } as const

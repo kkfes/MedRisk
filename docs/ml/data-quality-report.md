@@ -6,7 +6,7 @@
 
 | | NHANES, used by the service | Cleveland, benchmark | Pima, benchmark |
 |---|---|---|---|
-| Source | CDC, 57 files, cycles 2011 to March 2020; 15 files of 2021 to 2023 for the final check only | UCI, `processed.cleveland.data` | pinned public copy |
+| Source | CDC, 61 files, cycles 2011 to March 2020; 16 files of 2021 to 2023 for the final check only | UCI, `processed.cleveland.data` | pinned public copy |
 | Rows | 24,538 (heart), 23,581 (diabetes), 23,003 (kidney), 7,395 (liver) | 303 | 768 |
 | Positive label | 2,791 (11.4 %), 4,553 (19.3 %), 4,356 (18.9 %), 2,748 (37.2 %) | 139 (45.9 %) | 268 (34.9 %) |
 | Population | adults of the USA, 20 years and older | patients referred for angiography | women of Pima heritage |
@@ -49,9 +49,14 @@ the coming years. Type 1 and type 2 diabetes cannot be separated.
 | Activity of 150 minutes per week | work, transport and leisure; vigorous minutes count twice (WHO) | 0.6 % |
 | Diagnosed hypertension | interview | 0.1 % |
 | Diagnosed diabetes | interview; borderline counts as no | 0.1 % |
-| Family history | close relative with diabetes, or with a heart attack or angina before 50 | 2.2 % |
+| Diabetes in the family | a close relative with diabetes | 1.8 % |
+| Early heart disease in the family | a close relative with a heart attack or angina before the age of 50 | 2.4 % |
+| Diabetes in a pregnancy | women: told by a doctor; men, women who were never pregnant and borderline results count as no | 0 % |
+| Resting pulse | measured with the pressure; a zero means "not measured" | 8.5 % / 8.1 % |
+| ALT, GGT, triglycerides | laboratory; the models use the logarithm. Many participants had eaten before the test | 6.7 % / 2.7 %, liver data 6.6 % |
 
-Missing values are replaced by the median of the training folds only.
+In the training, missing values are replaced by the median of the training folds only. For a visitor who skips an
+answer the service uses a model that was trained without it (since version 0.5.0).
 
 ## Answers left out on purpose
 
@@ -60,14 +65,13 @@ Missing values are replaced by the median of the training folds only.
   cholesterol and pressure, and some have stopped smoking. With them the report would say that high
   cholesterol lowers the risk. The loss in cross-validated AUC is at most 0.005.
 - **Smoking (kidney, liver)**: former smokers would look healthier than the average person. **Sex and
-  family history (kidney)** have an unexpected sign. **Pressure, hypertension and family history
+  the family (kidney)** have an unexpected sign. **Pressure, hypertension and the family
   (liver)** add nothing. The loss in cross-validated AUC is at most 0.001 in each model.
-- **Diagnosed diabetes** is a part of the diabetes outcome. In the heart model it would add 0.0035,
-  less than the 0.01 the project asks for a change.
+- **Diagnosed diabetes** is a part of the diabetes outcome. The heart, kidney and liver models use it.
 - **Fasting glucose** defines the diabetes outcome, so using it as a predictor would be circular.
   It is also missing for more than half of the participants.
 
-The API reports fasting glucose as `unused_inputs`. The other twelve of the thirteen answers influence
+The API reports fasting glucose as `unused_inputs`. All other answers influence
 at least one model.
 
 ## Known limits

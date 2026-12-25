@@ -3,8 +3,8 @@ import pandas as pd
 import pytest
 import shap
 
-from app.ml.bundle import RiskModel
-from ml.train.curves import CurvedLogisticRegression, export_model, pieces
+from app.ml.bundle import RiskModel, Variant
+from ml.train.curves import CurvedLogisticRegression, answered_sets, export_model, pieces
 
 FEATURES = ["age", "bmi", "active"]
 
@@ -31,12 +31,12 @@ def served(model, frame) -> RiskModel:
     """The model as the server reads it."""
     return RiskModel(
         algorithm="curved_logistic_regression", dataset="", outcome="", horizon_years=None,
-        category_thresholds=(0.1, 0.2, 0.3), metrics={}, **export_model(model, frame),
+        category_thresholds=(0.1, 0.2, 0.3), metrics={}, variants=[export_model(model, frame)],
     )  # fmt: skip
 
 
 def contributions(served: RiskModel, row: pd.Series) -> dict[str, float]:
-    return served.contributions({k: None if pd.isna(v) else v for k, v in row.items()})
+    return served.variants[0].contributions({k: None if pd.isna(v) else v for k, v in row.items()})
 
 
 def test_pieces_add_up_to_the_value():
@@ -48,7 +48,7 @@ def test_pieces_add_up_to_the_value():
 def test_server_reproduces_the_training_prediction_also_for_a_skipped_answer(model, served, frame):
     for row_number in (0, 1500, 2999):
         row = frame.loc[row_number, FEATURES]
-        logit = served.intercept + sum(contributions(served, row).values())
+        logit = served.variants[0].intercept + sum(contributions(served, row).values())
         expected = model.predict_proba(frame.loc[[row_number], FEATURES])[0, 1]
         assert 1 / (1 + np.exp(-logit)) == pytest.approx(expected)
 
@@ -64,6 +64,27 @@ def test_served_contributions_equal_the_shap_library(model, served, frame):
     assert list(contributions(served, frame.loc[5, FEATURES]).values()) == pytest.approx(
         expected, abs=1e-6
     )
+
+
+def test_a_laboratory_value_works_by_its_logarithm_and_is_exported_in_its_unit(frame):
+    rng = np.random.default_rng(2)
+    train = frame.assign(alt=np.exp(rng.normal(3, 0.5, len(frame))))
+    model = CurvedLogisticRegression().fit(train[["age", "alt"]], train["target"])
+    variant = Variant(**export_model(model, train))
+    _, alt = variant.features
+
+    assert alt.median == pytest.approx(train["alt"].median(), rel=0.01)
+    for row_number in (0, 1500):
+        row = train.loc[row_number, ["age", "alt"]]
+        logit = variant.intercept + sum(variant.contributions(row.to_dict()).values())
+        expected = model.predict_proba(train.loc[[row_number], ["age", "alt"]])[0, 1]
+        assert 1 / (1 + np.exp(-logit)) == pytest.approx(expected)
+
+
+def test_every_combination_of_skipped_answers_gets_a_model():
+    assert answered_sets(["age", "pulse", "alt"]) == [
+        ["age", "pulse", "alt"], ["age", "alt"], ["age", "pulse"], ["age"],
+    ]  # fmt: skip
 
 
 def test_a_change_of_the_slope_is_found(model):

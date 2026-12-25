@@ -118,4 +118,5 @@ export const sourcesKk: Record<keyof typeof sources, string> = {
   'source.nbt_high_calcium': 'North Bristol NHS Trust, Ұлыбритания: жоғары кальций',
   'source.norwich_neutropenia': 'Norfolk and Norwich NHS, Ұлыбритания: төмен нейтрофилдер',
   'source.healthdirect_neutropenia': 'Healthdirect, Австралия: төмен нейтрофилдер',
+  'source.healthdirect_pulse': 'Healthdirect, Австралия: тыныш күйдегі тамыр соғысы',
 }

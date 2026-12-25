@@ -2,12 +2,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ml.pipeline.nhanes import active_in_leisure, filtration_rate, prepare
+from ml.pipeline.nhanes import active_in_leisure, filtration_rate, prepare, resting_pulse
 
 NOBODY = {
     "RIDAGEYR": 50, "RIAGENDR": 2, "RIDEXPRG": np.nan, "survey_weight": 1.0, "BMXBMI": 25.0,
     "systolic_bp": 120.0, "LBDTCSI": 5.0, "LBDHDDSI": 1.4, "LBDGLUSI": np.nan, "LBXGH": 5.4,
     "BPQ020": 2, "SMQ020": 2, "SMQ040": np.nan, "MCQ300A": 2, "MCQ300C": 2, "DIQ010": 2,
+    "RHQ162": np.nan, "pulse": 70.0, "LBXSATSI": 20.0, "LBXSGTSI": 20.0, "LBDSTRSI": 1.2,
     "LBXSCR": 0.7, "URDACT": 5.0, "liver_cap": 220.0,
     **{f"MCQ160{letter}": 2 for letter in "BCDEF"},
     **{question: 2 for question in ("PAQ605", "PAQ620", "PAQ635", "PAQ650", "PAQ665")},
@@ -83,9 +84,25 @@ def test_smoking_separates_current_and_former():
     assert (former["smoking_current"], former["smoking_former"]) == (0, 1)
 
 
-def test_family_history_is_heart_disease_or_diabetes():
-    assert person(MCQ300C=1, MCQ300A=9)["family_history"] == 1
-    assert np.isnan(person(MCQ300A=9)["family_history"])
+def test_the_family_answers_are_kept_apart():
+    row = person(MCQ300C=1, MCQ300A=9)
+
+    assert row["family_diabetes"] == 1
+    assert np.isnan(row["family_heart"])
+
+
+def test_diabetes_in_a_pregnancy_is_a_diagnosis_of_a_woman():
+    # 3 is a borderline result; women who were never pregnant and men were not asked.
+    assert [person(RHQ162=answer)["gestational_diabetes"] for answer in (1, 2, 3)] == [1, 0, 0]
+    assert person()["gestational_diabetes"] == person(RIAGENDR=1)["gestational_diabetes"] == 0
+
+
+def test_a_pulse_of_zero_was_not_measured():
+    old = resting_pulse(pd.DataFrame({"BPXPLS": [72.0, 5e-79]}))
+    new = resting_pulse(pd.DataFrame({f"BPXOPLS{i}": [70.0 + i] for i in (1, 2, 3)}))
+
+    assert old[0] == new[0] == 72
+    assert np.isnan(old[1])
 
 
 def test_vigorous_minutes_count_twice():

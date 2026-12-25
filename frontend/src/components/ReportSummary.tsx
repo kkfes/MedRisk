@@ -8,6 +8,7 @@ import { firstSteps, knownRecommendations } from '../risk/firstSteps'
 import {
   estimateFor,
   formatProbability,
+  isWithheld,
   raisedTargets,
   RISK_TARGETS,
   sortFactorsByContribution,
@@ -87,6 +88,11 @@ export function ReportSummary({ result }: { result: AssessmentResult }) {
                 <a href={`#risk-${target}`}>{t(`risk_short.${target}`)}</a>
                 <strong>{formatProbability(risk.probability)}</strong>
                 <RiskBadge category={risk.category} />
+              </li>
+            ) : isWithheld(target, result.input) ? (
+              <li key={target}>
+                <a href={`#risk-${target}`}>{t(`risk_short.${target}`)}</a>
+                <span>{t('report.no_estimate')}</span>
               </li>
             ) : null
           })}

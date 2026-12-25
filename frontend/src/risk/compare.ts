@@ -54,10 +54,12 @@ export interface AnswerChange {
 
 /** The answers that differ, in the order of the questionnaire. */
 export function answerChanges(before: AssessmentInput, after: AssessmentInput): AnswerChange[] {
-  const newer = describeInput(after)
-  return describeInput(before).flatMap(({ id, label, value }, index) =>
-    value === newer[index].value ? [] : [{ id, label, before: value, after: newer[index].value }],
-  )
+  const older = new Map(describeInput(before).map(({ key, value }) => [key, value]))
+  return describeInput(after).flatMap(({ id, key, label, value }) => {
+    const old = older.get(key)
+    // A question that only one of the two questionnaires had says nothing about a change.
+    return old === undefined || old === value ? [] : [{ id, label, before: old, after: value }]
+  })
 }
 
 export interface Driver {

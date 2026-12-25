@@ -16,13 +16,15 @@ class BundleError(RuntimeError):
 
 FeatureName = Literal[
     "age", "sex_male", "bmi", "systolic_bp", "total_cholesterol", "hdl_cholesterol",
-    "hypertension", "smoking_current", "smoking_former", "family_history", "active",
-    "diagnosed_diabetes",
+    "hypertension", "smoking_current", "smoking_former", "family_diabetes", "family_heart",
+    "gestational_diabetes", "pulse", "active", "diagnosed_diabetes", "alt", "ggt", "triglycerides",
 ]  # fmt: skip
 
 
 class Feature(BaseModel):
     name: FeatureName
+    # The knots and the slopes belong to the logarithm of the value.
+    logarithm: bool
     median: float
     mean: float
     min: float
@@ -40,6 +42,8 @@ class Feature(BaseModel):
 
     def effect(self, value: float) -> float:
         """The curve of this feature: straight pieces joined at the knots."""
+        if self.logarithm:
+            value = math.log(value)
         edges = [-math.inf, *self.knots, math.inf]
         return sum(
             slope * (min(max(value, low), high) - (low if math.isfinite(low) else 0))
@@ -47,13 +51,9 @@ class Feature(BaseModel):
         )
 
 
-class RiskModel(BaseModel):
-    algorithm: Literal["curved_logistic_regression"]
-    dataset: str
-    outcome: str
-    horizon_years: None
-    category_thresholds: tuple[float, float, float]
-    metrics: dict[str, float | tuple[float, float]]
+class Variant(BaseModel):
+    """The model of one disease for one set of answers."""
+
     intercept: float
     features: list[Feature]
 
@@ -68,8 +68,49 @@ class RiskModel(BaseModel):
         return result
 
 
+# A person can skip these answers, and every combination has a variant of its own.
+SKIPPABLE = frozenset(
+    {"systolic_bp", "pulse", "total_cholesterol", "hdl_cholesterol", "alt", "ggt", "triglycerides"}
+)
+
+
+class RiskModel(BaseModel):
+    algorithm: Literal["curved_logistic_regression"]
+    dataset: str
+    outcome: str
+    horizon_years: None
+    category_thresholds: tuple[float, float, float]
+    metrics: dict[str, float | tuple[float, float]]
+    # The first one uses every answer.
+    variants: list[Variant]
+
+    @model_validator(mode="after")
+    def check_variants(self):
+        optional = self.names & SKIPPABLE
+        found = {frozenset(feature.name for feature in item.features) for item in self.variants}
+        if len(found) != len(self.variants) or len(found) != 2 ** len(optional):
+            raise ValueError("There must be one variant for every combination of skipped answers")
+        if any(self.names - names - optional for names in found):
+            raise ValueError("A variant lacks an answer that nobody can skip")
+        return self
+
+    @property
+    def names(self) -> frozenset[str]:
+        return frozenset(feature.name for feature in self.variants[0].features)
+
+    def variant_for(self, values: dict[str, float | None]) -> Variant:
+        """The variant that was trained without the answers this person has skipped."""
+        skipped = {name for name in self.names & SKIPPABLE if values[name] is None}
+        answered = self.names - skipped
+        return next(
+            item
+            for item in self.variants
+            if frozenset(feature.name for feature in item.features) == answered
+        )
+
+
 class ModelBundle(BaseModel):
-    schema_version: Literal[2]
+    schema_version: Literal[3]
     version: str
     trained_at: AwareDatetime
     models: dict[Target, RiskModel]

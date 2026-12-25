@@ -27,6 +27,17 @@ export const serverKk: ServerWords = {
     'Diagnosed diabetes': '«Диабет» диагнозы',
     Smoking: 'Темекі шегу',
     'Family history': 'Отбасындағы аурулар',
+    'Diabetes in the family': 'Отбасындағы диабет',
+    'Early heart disease in the family': 'Отбасындағы ерте жүрек ауруы',
+    'Diabetes in a pregnancy': 'Жүктілік кезіндегі диабет',
+    'Resting pulse': 'Тыныш күйдегі тамыр соғысы',
+    ALT: 'АЛТ',
+    GGT: 'ГГТ',
+    Triglycerides: 'Триглицеридтер',
+    'Your fasting glucose says more than this estimate. In the survey, fewer than 1 % of the people with such a value and without a diagnosis had diabetes.':
+      'Ашқарынға глюкозаңыз бұл бағалаудан көбірек айтады. Зерттеуде мұндай мәні бар, диагнозы жоқ адамдардың 1 %-дан азында диабет болған.',
+    'Your fasting glucose says more than this estimate. It is above the normal range, but below the range of diabetes.':
+      'Ашқарынға глюкозаңыз бұл бағалаудан көбірек айтады. Ол нормадан жоғары, бірақ диабет шегінен төмен.',
     'Physical activity': 'Дене белсенділігі',
 
     /* The demo mode (src/api/mock.ts). */
@@ -65,6 +76,7 @@ export const serverKk: ServerWords = {
   units: {
     'kg/m²': 'кг/м²',
     mmHg: 'мм сын. бағ.',
+    'beats/min': 'соғу/мин',
     'mmol/L': 'ммоль/л',
     'µmol/L': 'мкмоль/л',
     'nmol/L': 'нмоль/л',

@@ -68,10 +68,10 @@ def test_answers_without_the_diabetes_question_are_still_accepted(client):
     body = client.post(URL, json=old).json()
 
     assert body["input"] == old
-    assert body["imputed_inputs"] == ["diagnosed_diabetes"]
+    assert "diagnosed_diabetes" in body["imputed_inputs"]
 
 
-@pytest.mark.parametrize("field", ["age", "sex", "height_cm", "weight_kg", "family_history"])
+@pytest.mark.parametrize("field", ["age", "sex", "height_cm", "weight_kg", "family_diabetes"])
 def test_missing_required_answer_is_rejected(client, field):
     answers = {key: value for key, value in INPUT.items() if key != field}
 
@@ -139,7 +139,7 @@ def test_log_names_the_model_but_no_answers(client, caplog):
         client.post(URL, json={**INPUT, "weight_kg": 71.5})
 
     (record,) = caplog.records
-    assert "model=0.4.0" in record.getMessage()
+    assert "model=0.5.0" in record.getMessage()
     assert "71.5" not in record.getMessage()
 
 

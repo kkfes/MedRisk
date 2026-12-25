@@ -21,6 +21,8 @@ const FROM_ADVICE: Array<[RecommendationId, TranslationKey]> = [
   ['pressure_high', 'doctor.q_pressure_high'],
   ['pressure_low', 'doctor.q_pressure_low'],
   ['glucose_low', 'doctor.q_glucose_low'],
+  ['liver_outside', 'doctor.q_liver_outside'],
+  ['pulse_outside', 'doctor.q_pulse'],
   ['underweight', 'doctor.q_underweight'],
   ['lipids_outside', 'doctor.q_lipids'],
   ['raised_estimates', 'doctor.q_specialist'],
@@ -38,6 +40,7 @@ const FROM_ADVICE: Array<[RecommendationId, TranslationKey]> = [
 
 /** A test that is already among the saved results does not need to be asked for. */
 const ANSWERED_BY: Partial<Record<RecommendationId, LabTestId[]>> = {
+  liver_outside: ['alt'],
   check_glucose: ['glucose', 'hba1c'],
   check_lipids: ['total_cholesterol', 'ldl'],
 }

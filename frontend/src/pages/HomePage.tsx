@@ -31,7 +31,7 @@ import { useInView } from '../components/useInView'
 import { formatNumber, t, type TranslationKey } from '../i18n'
 import { metricName, serverText, unitText } from '../i18n/serverText'
 import type { LabTestId, Range } from '../labs/tests'
-import { RISK_TARGETS, riskTargetTitle } from '../risk/format'
+import { RISK_TARGETS, riskTargetTitle, withoutWithheld } from '../risk/format'
 import { formatDate } from '../risk/trend'
 import { CellScene } from '../scene/CellScene'
 import { useSceneSupport } from '../scene/useSceneSupport'
@@ -300,7 +300,7 @@ function LatestResult() {
     api
       .listAssessments()
       .then((list) => {
-        if (active) setLatest(list[0] ?? null)
+        if (active) setLatest(list[0] ? withoutWithheld(list[0]) : null)
       })
       // The history page reports a failure; here the example is enough.
       .catch(() => {

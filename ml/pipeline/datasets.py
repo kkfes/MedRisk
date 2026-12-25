@@ -66,6 +66,8 @@ class Dataset:
     subgroups: dict[str, Callable[[pd.DataFrame], pd.Series]]
     # The models of the service. The others are benchmarks.
     served: bool = False
+    # Answers that make the served model more exact when a person has them.
+    second_step: tuple[str, ...] = ()
 
 
 # The direction known from medicine. A predictor is served only if the training data agree:
@@ -74,8 +76,14 @@ class Dataset:
 EXPECTED_SIGN = {
     "age": 1, "sex_male": 1, "bmi": 1, "systolic_bp": 1, "total_cholesterol": 1,
     "hdl_cholesterol": -1, "hypertension": 1, "smoking_current": 1, "smoking_former": 1,
-    "family_history": 1, "active": -1, "diagnosed_diabetes": 1,
+    "family_diabetes": 1, "family_heart": 1, "gestational_diabetes": 1, "pulse": 1,
+    "active": -1, "diagnosed_diabetes": 1, "alt": 1, "ggt": 1, "triglycerides": 1,
 }  # fmt: skip
+# The questionnaire lets a person skip these. Every combination of skipped answers gets a model of
+# its own, because a typical value in their place made some estimates too low.
+SKIPPABLE = ("systolic_bp", "pulse", "total_cholesterol", "hdl_cholesterol")
+# The second, voluntary step: values of a blood test that few people have at hand.
+LIVER_TESTS = ("alt", "ggt", "triglycerides")
 ALL_ANSWERS = tuple(EXPECTED_SIGN)
 # A diagnosis of diabetes is a part of the diabetes outcome.
 ALL_BUT_DIABETES = tuple(name for name in ALL_ANSWERS if name != "diagnosed_diabetes")
@@ -102,7 +110,9 @@ DATASETS = {
             "hypertension",
             "smoking_current",
             "smoking_former",
-            "family_history",
+            "family_diabetes",
+            "family_heart",
+            "diagnosed_diabetes",
             "active",
         ),  # fmt: skip
         references={"age_only": ("age",), "all_answers": ALL_ANSWERS},
@@ -121,7 +131,9 @@ DATASETS = {
             "systolic_bp",
             "hdl_cholesterol",
             "hypertension",
-            "family_history",
+            "family_diabetes",
+            "gestational_diabetes",
+            "pulse",
             "active",
         ),  # fmt: skip
         references={"age_only": ("age",), "all_answers": ALL_BUT_DIABETES},
@@ -159,6 +171,7 @@ DATASETS = {
             "active",
             "diagnosed_diabetes",
         ),  # fmt: skip
+        second_step=LIVER_TESTS,
         references={"age_only": ("age",), "all_answers": ALL_ANSWERS},
         subgroups=SURVEY_SUBGROUPS,
         served=True,

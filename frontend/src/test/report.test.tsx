@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { AppShell } from '../App'
 import { MockMedRiskApi } from '../api/mock'
 import type { AssessmentResult } from '../api/types'
+import { LabEvidence } from '../components/LabEvidence'
+import { EMPTY_LABS, LabContext, type LabState } from '../labs/store'
 import { ReportPage } from '../pages/ReportPage'
 
 const RESULT: AssessmentResult = {
@@ -196,11 +198,11 @@ describe('the risk report', () => {
       term.textContent,
       term.nextElementSibling?.textContent,
     ])
-    expect(entered).toHaveLength(13)
+    expect(entered).toHaveLength(17)
     expect(entered).toContainEqual(['Age', '52 years'])
     expect(entered).toContainEqual(['Sex', 'Female'])
-    // The three optional measurements that were not answered.
-    expect(screen.getAllByText('not answered')).toHaveLength(3)
+    // The optional measurements that were not answered.
+    expect(screen.getAllByText('not answered')).toHaveLength(7)
   })
 
   it('shows that the tool does not diagnose and where to seek help', async () => {
@@ -312,6 +314,70 @@ describe('the risk report', () => {
 
     expect(await screen.findByText('The model saw few people of this age.')).toBeInTheDocument()
     expect(screen.getByText(/does not use these answers: Smoking, HDL cholesterol\./)).toBeInTheDocument()
-    expect(screen.getByText(/used a typical value: Fasting glucose\./)).toBeInTheDocument()
+    expect(screen.getByText(/You skipped these answers: Fasting glucose\./)).toBeInTheDocument()
+  })
+
+  describe('the kidneys below 40 years', () => {
+    const kidneys: AssessmentResult = {
+      ...RESULT,
+      risks: [
+        ...RESULT.risks,
+        { target: 'ckd', probability: 0.123, category: 'moderate', summary: 'About the kidneys.' },
+      ],
+    }
+
+    it('gives no percentage and names the tests instead', async () => {
+      renderReport({ ...kidneys, input: { ...RESULT.input, age: 39 } })
+
+      expect(await screen.findByText(/albumin in urine\. Ask a family doctor/)).toBeInTheDocument()
+      expect(screen.getAllByText('No percentage under 40')).toHaveLength(2)
+      expect(screen.queryByText('12.3 %')).toBeNull()
+      expect(screen.queryByText('About the kidneys.')).toBeNull()
+    })
+
+    it('gives the percentage from 40 years', async () => {
+      renderReport({ ...kidneys, input: { ...RESULT.input, age: 40 } })
+
+      expect(await screen.findAllByText('12.3 %')).not.toHaveLength(0)
+      expect(screen.queryByText('No percentage under 40')).toBeNull()
+    })
+  })
+
+  describe('the results of the laboratory page', () => {
+    const LABS: LabState = {
+      ...EMPTY_LABS,
+      sex: 'female',
+      entries: [
+        { testId: 'hba1c', value: '6.1', unit: '%' },
+        { testId: 'creatinine', value: '80', unit: 'µmol/L' },
+      ],
+    }
+    const renderEvidence = (labs: LabState, input: Partial<AssessmentResult['input']> = {}) =>
+      render(
+        <MemoryRouter>
+          <LabContext.Provider value={[labs, () => {}]}>
+            <LabEvidence target="t2d" input={{ ...RESULT.input, ...input }} />
+            <LabEvidence target="ckd" input={{ ...RESULT.input, ...input }} />
+          </LabContext.Provider>
+        </MemoryRouter>,
+      )
+
+    it('stand above the estimate of their disease', () => {
+      renderEvidence(LABS)
+
+      expect(screen.getByText(/Glycated haemoglobin.* 6\.1 % \(above the range\)/)).toBeInTheDocument()
+      expect(screen.getByText(/Creatinine \(kidneys\) 80 µmol\/L \(normal\)/)).toBeInTheDocument()
+      expect(screen.getByText(/does not rule out kidney disease/)).toBeInTheDocument()
+    })
+
+    it('are left out for another person and beside a known diabetes', () => {
+      const { unmount } = renderEvidence({ ...LABS, sex: 'male' })
+      expect(screen.queryByRole('note')).toBeNull()
+      unmount()
+
+      renderEvidence(LABS, { diagnosed_diabetes: 'yes' })
+      expect(screen.getAllByRole('note')).toHaveLength(1)
+      expect(screen.getByText(/Creatinine/)).toBeInTheDocument()
+    })
   })
 })

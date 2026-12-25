@@ -1651,6 +1651,19 @@
             ],
             "title": "Systolic Bp"
           },
+          "pulse": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 220.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse"
+          },
           "total_cholesterol": {
             "anyOf": [
               {
@@ -1689,6 +1702,45 @@
               }
             ],
             "title": "Fasting Glucose"
+          },
+          "alt": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alt"
+          },
+          "ggt": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ggt"
+          },
+          "triglycerides": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60.0,
+                "minimum": 0.1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Triglycerides"
           },
           "smoking_status": {
             "type": "string",
@@ -1730,11 +1782,63 @@
             ],
             "title": "Diagnosed Diabetes"
           },
+          "gestational_diabetes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gestational Diabetes"
+          },
+          "family_diabetes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Diabetes"
+          },
+          "family_heart": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Heart"
+          },
           "family_history": {
-            "type": "string",
-            "enum": [
-              "yes",
-              "no"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Family History"
           }
@@ -1748,11 +1852,10 @@
           "weight_kg",
           "smoking_status",
           "physical_activity_150min",
-          "diagnosed_hypertension",
-          "family_history"
+          "diagnosed_hypertension"
         ],
         "title": "AssessmentInput",
-        "description": "The questionnaire (FR-01). The four laboratory and pressure values are optional."
+        "description": "The questionnaire (FR-01). The laboratory values, the pressure and the pulse are optional."
       },
       "AssessmentResult": {
         "properties": {
@@ -1812,7 +1915,7 @@
             },
             "type": "array",
             "title": "Imputed Inputs",
-            "description": "Skipped answers replaced by a typical value."
+            "description": "Skipped answers: the estimates were made without them."
           }
         },
         "type": "object",
@@ -3078,6 +3181,7 @@
               "pressure_urgent",
               "glucose_urgent",
               "glucose_very_low",
+              "liver_urgent",
               "quit_smoking",
               "move_more",
               "lose_weight",
@@ -3091,8 +3195,10 @@
               "check_lipids",
               "check_kidneys",
               "check_liver",
+              "liver_outside",
               "pressure_high",
               "pressure_low",
+              "pulse_outside",
               "glucose_high",
               "glucose_low",
               "underweight",
