@@ -1112,6 +1112,24 @@ body {
 .lab-hidden h3 { margin: var(--space-5) 0 var(--space-1); }
 .lab-hidden h2 svg { vertical-align: -0.1em; color: var(--color-primary); }
 
+.lab-links__values {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-links__values li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.lab-links__values li > span:first-child { flex: 1 1 9rem; }
+.lab-links__values strong { color: var(--color-text-heading); white-space: nowrap; }
+
 .sources {
   display: grid;
   grid-template-columns: auto 1fr;
