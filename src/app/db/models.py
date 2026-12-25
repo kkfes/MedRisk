@@ -7,6 +7,7 @@ from sqlalchemy import (
     JSON,
     DateTime,
     ForeignKey,
+    Index,
     MetaData,
     String,
     Text,
@@ -69,6 +70,9 @@ class User(Base):
         cascade="all, delete-orphan", passive_deletes=True
     )
     lab_reports: Mapped[list["LabReport"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
+    lab_connection: Mapped["LabConnection | None"] = relationship(
         cascade="all, delete-orphan", passive_deletes=True
     )
     push_subscriptions: Mapped[list["PushSubscription"]] = relationship(
@@ -138,9 +142,13 @@ class FactorRow(Base):
 
 
 class LabReport(Base):
-    """Blood test values that a user chose to keep. The PDF they come from never gets here."""
+    """Blood test values that a user chose to keep, or that a connected laboratory sent.
+
+    A PDF they come from never gets here.
+    """
 
     __tablename__ = "lab_reports"
+    __table_args__ = (Index("ix_lab_reports_external", "user_id", "external_id", unique=True),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -152,6 +160,27 @@ class LabReport(Base):
     others: Mapped[list] = mapped_column(JSON)
     # Fasting, an illness, medicines and a pregnancy at the test; NULL when nothing was answered.
     conditions: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    # The laboratory that sent the values, NULL when the user entered or changed them.
+    received_from: Mapped[str | None] = mapped_column(String(20))
+    # The number that the laboratory gave the report: the same one is not stored twice.
+    external_id: Mapped[str | None] = mapped_column(String(130))
+    # When the user first opened a report that came by itself.
+    opened_at: Mapped[datetime | None]
+
+
+class LabConnection(Base):
+    """The consent of a user to receive results from the laboratory (FR-31).
+
+    The user tells the laboratory the code; without the key of a laboratory it opens nothing.
+    """
+
+    __tablename__ = "lab_connections"
+
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    code: Mapped[str] = mapped_column(String(8), unique=True)
+    consented_at: Mapped[datetime] = mapped_column(default=now)
 
 
 class PushSubscription(Base):
