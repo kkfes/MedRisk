@@ -245,6 +245,10 @@ export const labs = {
   'labs.ldl.high_advice':
     'Eat less fatty meat, butter and pastry and more vegetables, beans and whole grains, and do ' +
     'not smoke. Ask a doctor which value is right for you.',
+  'labs.ldl.very_high':
+    'A value this high can be inherited (familial hypercholesterolaemia). A doctor first rules ' +
+    'out other causes, such as a slow thyroid, diabetes or a kidney disease. Tell the doctor if ' +
+    'close relatives have high cholesterol or had a heart attack before the age of 60.',
   'labs.hdl': 'HDL cholesterol',
   'labs.hdl.about':
     'The "good" cholesterol that carries extra fat away from the vessels.',
@@ -305,7 +309,9 @@ export const labs = {
     'Ask a doctor whether to check vitamin B12, folate and TSH, and cut down on alcohol.',
   'labs.mch': 'Haemoglobin in one red cell (MCH)',
   'labs.mch.about': 'How much oxygen-carrying protein one red cell holds.',
-  'labs.mch.low': 'There is little haemoglobin in each red cell. A lack of iron is the most common cause.',
+  'labs.mch.low':
+    'There is little haemoglobin in each red cell. A lack of iron is the most common cause. If ' +
+    'ferritin is normal, doctors look for another one.',
   'labs.mch.low_advice': 'Look at haemoglobin, MCV and ferritin too, and discuss them with a doctor.',
   'labs.mch.high': 'It usually rises together with the size of the red cells (MCV).',
   'labs.mch.high_advice':

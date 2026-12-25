@@ -36,6 +36,7 @@ import { ASKED_BEFORE, diseaseNote, type Disease, type DiseaseNote } from '../la
 import {
   factorOf,
   interpret,
+  isInheritedLdlPossible,
   otherRange,
   otherStatus,
   parseValue,
@@ -65,7 +66,7 @@ import { EMPTY_LABS, useLabs } from '../labs/store'
 import { LAB_TESTS, labTest, type LabTestId, type Range, type UrgentId } from '../labs/tests'
 import { otherName, rangeText, testName } from '../labs/text'
 import { useDraft } from '../questionnaire/draft'
-import { DIABETES_RANGE_SOURCES, LAB_SOURCES, URGENT_SOURCES } from '../sources'
+import { DIABETES_RANGE_SOURCES, INHERITED_LDL_SOURCES, LAB_SOURCES, URGENT_SOURCES } from '../sources'
 import { usePageTitle } from './usePageTitle'
 
 /** What the page knows about the person and the day of the test. */
@@ -815,6 +816,7 @@ function Finding({ row }: { row: Row }) {
     : note?.replaces === 'card'
       ? t(`known.${note.id}`)
       : finding(row.testId, side, '')
+  const isInherited = !isCardReplaced && isInheritedLdlPossible(row)
   const hasWarning = inPregnancy !== null && WITH_WARNING_SIGNS.includes(inPregnancy)
   const advice = inPregnancy
       ? t(
@@ -865,6 +867,7 @@ function Finding({ row }: { row: Row }) {
             <div>
               <h4>{t('labs.why')}</h4>
               <p>{why}</p>
+              {isInherited ? <p>{t('labs.ldl.very_high')}</p> : null}
             </div>
           </div>
           <div className="finding__text">
@@ -880,6 +883,7 @@ function Finding({ row }: { row: Row }) {
             ids={[
               ...own,
               ...(row.diabetesRange && !isCardReplaced ? DIABETES_RANGE_SOURCES : []),
+              ...(isInherited ? INHERITED_LDL_SOURCES : []),
               ...(isCardReplaced ? [] : (LAB_SOURCES[row.testId][side] ?? [])),
             ]}
           />

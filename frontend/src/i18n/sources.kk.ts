@@ -64,6 +64,7 @@ export const sourcesKk: Record<keyof typeof sources, string> = {
   'source.ada_pregnancy': 'Америкалық диабет қауымдастығы: жүктілік, 2026',
   'source.ada_goals': 'Америкалық диабет қауымдастығы: қант бойынша мақсаттар, 2026',
   'source.esc_lipids': 'Еуропалық кардиологтар қоғамы: ТТЛП мақсаттары',
+  'source.hee_inherited_cholesterol': 'NHS England, Ұлыбритания: тұқым қуалайтын жоғары холестерин',
   'source.pregnancy_creatinine': 'Kidney International Reports: жүктіліктегі креатинин, 2019',
   'source.pregnancy_liver': 'Шолу: жүктілік кезіндегі бауыр, 2022',
   'source.pregnancy_white_cells': 'EBioMedicine: жүктіліктегі лейкоциттер, 2021',

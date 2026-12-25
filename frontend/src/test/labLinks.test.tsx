@@ -46,6 +46,7 @@ const CASES: Record<LinkId, [Values, Values]> = {
   iron_stores: [{ hemoglobin: 120, ferritin: 23 }, { ferritin: 24 }],
   inflammation_anaemia: [{ hemoglobin: 119, ferritin: 24, crp: 9 }, { crp: 8 }],
   small_cells: [{ mcv: 79, ferritin: 24 }, { mcv: 80 }],
+  small_cells_alone: [{ mch: 26, ferritin: 24, hemoglobin: 120 }, { hemoglobin: 119 }],
   large_cells: [{ mcv: 99, hemoglobin: 119 }, { mcv: 98 }],
   kidneys_potassium: [{ creatinine: 98, potassium: 5.1 }, { potassium: 5 }],
   kidneys_anaemia: [{ creatinine: 98, hemoglobin: 119 }, { hemoglobin: 120 }],
