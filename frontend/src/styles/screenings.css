@@ -1,0 +1,51 @@
+/* ============================================================================
+ * The free screenings in Kazakhstan (FR-20): the page and the block of the report.
+ * ========================================================================== */
+
+.screenings-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4) var(--space-8);
+  margin-top: var(--space-6);
+}
+
+.screenings-form .field,
+.screenings-form .choice-group,
+.screenings-form .sheet__note { margin: 0; }
+.screenings-form .field__input { max-width: 10rem; }
+
+.screenings-form .field__hint { margin: var(--space-2) 0 0; }
+.screenings-form .sheet__note { grid-column: 1 / -1; }
+
+.screenings-count {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.screenings-count:empty { margin: 0; }
+.screenings-count + .section { margin-top: var(--space-5); }
+
+.screenings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screenings h3 { margin: var(--space-3) 0 var(--space-2); }
+.screenings li > :last-child { margin-bottom: 0; }
+
+.icon-list h3 { margin: 0 0 var(--space-1); font-size: var(--font-size-base); }
+
+.screenings-short { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.screenings-short h4 { margin: 0; }
+
+.screenings-sources li { padding: var(--space-2) 0; }
+
+@media (max-width: 760px) {
+  .screenings-form { grid-template-columns: minmax(0, 1fr); }
+}
