@@ -66,7 +66,9 @@ export function LabSummary({ brief }: { brief: LabBrief }) {
       ? 'complaints.verdict_unknown'
       : kind === 'none' && isPregnancyUnjudged
         ? 'pregnancy.verdict_none'
-        : `labs.verdict_${kind}`
+        : kind !== 'none' && (kind === 'urgent' ? urgent.length : count) === 1
+          ? `labs.verdict_${kind}_one`
+          : `labs.verdict_${kind}`
   const isAllWell = kind === 'none' && urgency === 'none' && !isPregnancyUnjudged
   const paces = PACES.filter((step) => pace[step].length > 0)
   const hasDoctor = paces.length > 0 || count > 0 || brief.hasRiskyMedicine
@@ -79,7 +81,7 @@ export function LabSummary({ brief }: { brief: LabBrief }) {
           <Siren aria-hidden="true" />
           <div>
             <h3>{t('labs.urgent_title')}</h3>
-            <p>{t('labs.urgent_text')}</p>
+            <p>{t(urgent.length === 1 ? 'labs.urgent_text_one' : 'labs.urgent_text')}</p>
             <ul>
               {urgent.map(({ name, value, unit, target }) => (
                 <li key={target}>
@@ -113,7 +115,7 @@ export function LabSummary({ brief }: { brief: LabBrief }) {
             <ComplaintCalls />
             <p className="verdict__summary">
               {count > 0
-                ? t('labs.summary_some', { count, total: judged })
+                ? t(count === 1 ? 'labs.summary_one' : 'labs.summary_some', { count, total: judged })
                 : t('labs.summary_none', { total: judged })}
             </p>
             {count > 0 || (urgency !== 'none' && links.length === 0) ? null : (

@@ -109,9 +109,9 @@ describe('the brief result of the lab page (FR-30)', () => {
     const user = open('/labs')
     await add(user, 'glucose', '7.3')
     await add(user, 'tsh', '2')
-    const brief = screen.getByRole('region', { name: t('labs.verdict_many') })
+    const brief = screen.getByRole('region', { name: 'One value needs attention' })
     expect(isBefore(brief, screen.getByRole('heading', { name: t('complaints.title') }))).toBe(true)
-    expect(brief).toHaveTextContent('1 of 2 values are outside their range.')
+    expect(brief).toHaveTextContent('1 of 2 values is outside its range.')
     expect(brief).toHaveTextContent('In the coming days: Glucose.')
     for (const link of within(brief).getAllByRole('link')) {
       const target = link.getAttribute('href') as string
@@ -123,9 +123,10 @@ describe('the brief result of the lab page (FR-30)', () => {
     const user = open('/labs')
     await add(user, 'glucose', '7.3')
     await add(user, 'potassium', '6.9')
-    const brief = within(screen.getByRole('region', { name: t('labs.verdict_urgent') }))
+    const brief = within(screen.getByRole('region', { name: 'One value should not wait' }))
     expect(brief.getByRole('alert')).toHaveTextContent(t('labs.urgent_title'))
     expect(brief.getByRole('alert')).toHaveTextContent('Potassium: 6.9 mmol/L')
+    expect(brief.getByRole('alert')).toHaveTextContent('This value is far outside the range.')
     expect(brief.getByText('Today:').parentElement).toHaveTextContent('Today: Potassium.')
   })
 
