@@ -211,6 +211,27 @@ class LabOther(BaseModel):
     sample: Literal["blood", "urine", "stool"]
 
 
+# The medicines that the site asks about, the same as in frontend/src/labs/conditions.ts.
+LabMedicine = Literal[
+    "steroids", "diuretics", "ace_arb", "statins", "glucose_lowering", "iron", "biotin",
+]  # fmt: skip
+LabAnswer = Literal["yes", "no", "unknown"]
+
+
+class LabConditions(BaseModel):
+    """How the test was taken (FR-20). A question without an answer is null."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fasting: LabAnswer | None = Field(
+        default=None, description="Nothing but water for at least 8 hours before the test."
+    )
+    ill: LabAnswer | None = Field(
+        default=None, description="An infection at the test or in the two weeks before it."
+    )
+    medicines: list[LabMedicine] = Field(default=[], max_length=7)
+
+
 class LabReportInput(BaseModel):
     """The values of one laboratory report. The PDF itself is never sent (NFR-04)."""
 
@@ -220,6 +241,7 @@ class LabReportInput(BaseModel):
     sex: Literal["female", "male"] | None = None
     entries: list[LabEntry] = Field(max_length=50)
     others: list[LabOther] = Field(max_length=300)
+    conditions: LabConditions | None = None
 
     @field_validator("taken_on")
     @classmethod

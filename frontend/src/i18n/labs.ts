@@ -129,7 +129,7 @@ export const labs = {
 
   'labs.save_title': 'Keep these results',
   'labs.save_text':
-    'The values and the date are saved in your account, not the file. Save your next report too, ' +
+    'The values, the date and your answers about the test are saved in your account, not the file. Save your next report too, ' +
     'and you will see how every value changed. You can delete them at any time.',
   'labs.save_guest':
     'Sign in to save the values and see how they change from one report to the next. The values ' +

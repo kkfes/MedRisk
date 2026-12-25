@@ -1100,6 +1100,18 @@ body {
 .finding__text h4 { margin-bottom: var(--space-1); }
 .finding__text p { margin-bottom: var(--space-2); }
 
+.finding__effects {
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-note-subtle);
+}
+
+.finding__effects p:last-child { margin-bottom: 0; }
+
+.lab-conditions .choice { border-radius: var(--radius-md); }
+.lab-hidden h3 { margin: var(--space-5) 0 var(--space-1); }
+.lab-hidden h2 svg { vertical-align: -0.1em; color: var(--color-primary); }
+
 .labs-table tbody th { white-space: normal; }
 
 .labs-value {

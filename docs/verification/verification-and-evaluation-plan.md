@@ -108,6 +108,7 @@ Assess each outcome as `PASS`, `FAIL`, `NOT RUN` or `BLOCKED`; absence of tests 
 | FR-17 | Integration tests of the reminders with a test push service; UI tests of the installation page; a manual check on an iPhone and an Android phone at an https address (not done) | `tests/integration/test_push.py`, `frontend/src/test/app.test.tsx` |
 | FR-18 | Integration tests of the stored date of birth; UI tests of the filled-in questionnaire | `tests/integration/test_profile.py`, `frontend/src/test/prefill.test.tsx` |
 | FR-19 | The changed estimates equal those of a new assessment; limits of the controls; UI tests of the block | `tests/unit/test_risk.py`, `tests/integration/test_assessments_api.py`, `frontend/src/test/whatIf.test.tsx` |
+| FR-20 | Unit tests of the rules and of the texts in three languages; UI tests of the questions; integration tests of the saved answers; review of the texts by a physician (not done) | `frontend/src/test/labConditions.test.tsx`, `tests/integration/test_lab_reports_api.py` |
 | NFR-01 | Recorded load test on specified hardware | [load-test.md](load-test.md), PASS on 23 December 2026 on a cloud machine |
 | NFR-03 | Scan source/config for secrets; password hash checks | CI + test DB inspection |
 | NFR-04 | Account deletion and guest privacy integration tests | test report |

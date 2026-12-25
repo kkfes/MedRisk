@@ -154,6 +154,7 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/parse.ts` | Finds the test, the value, the unit and the printed range in a line. What is not clear is reported as unread, never guessed. A test without its own rules is shown with the name and the range of the report, and without an explanation. |
 | `src/labs/tests.ts` | The 29 tests with their units, general ranges, urgent limits and sources. |
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
+| `src/labs/conditions.ts` | What food, an infection and medicines may have done to a result (FR-20), one rule with a source for each. A rule applies only to the results it can explain, and never to an urgent one. |
 | `src/labs/takenOn.ts` | Finds the date of the sample. A date that can be read in two ways, or two different dates, leave the field empty. |
 | `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. Unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
@@ -161,7 +162,17 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 The page starts with an overall verdict and a ring with the number of normal values. Every value
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
-Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire.
+Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire. Glucose stays out
+when the person had eaten before the test.
+
+### How the test was taken (FR-20)
+
+Below the verdict the page asks about food, an infection and medicines, but only about what can change one of
+the entered tests. The answers add a reason with its source to the cards, and list normal values that may
+look better than they are, for example ferritin during an infection. The two weeks in the question about an
+infection are our choice: the sources give no common period. Effects without an opened source are left out,
+also likely ones. No physician has reviewed the rules or the texts yet.
+
 ### Photos
 
 Two small open models of PaddleOCR ([`src/labs/photo/models`](src/labs/photo/models/README.md)) run in a
