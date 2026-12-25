@@ -9,7 +9,7 @@ import { choose, next, skipToLast, typeAnswer } from './answers'
 import { MockMedRiskApi } from '../api/mock'
 import { t } from '../i18n'
 import { en } from '../i18n/en'
-import { interpret, otherStatus, questionnaireAnswers, type LabEntry } from '../labs/interpret'
+import { interpret, otherStatus, questionnaireAnswers, type LabEntry , urgentId } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
 import { FileError, readPdfLines, toLines } from '../labs/readPdf'
 import { LAB_TESTS } from '../labs/tests'
@@ -212,6 +212,14 @@ describe('the comparison with the range', () => {
     expect(interpret(hemoglobin, '').status).toBeNull()
   })
 
+  it('takes the side of an urgent value from its own limit, in every unit', () => {
+    expect(urgentId(entry('potassium', '2.5', 'mmol/L'))).toBe('potassium.low')
+    expect(urgentId(entry('potassium', '2.6', 'mmol/L'))).toBeNull()
+    expect(urgentId(entry('creatinine', '4.1', 'mg/dL'))).toBe('creatinine.high')
+    expect(urgentId(entry('platelets', '1000', '10⁹/L'))).toBe('platelets.high')
+    expect(urgentId(entry('crp', '', 'mg/L'))).toBeNull()
+  })
+
   it('marks urgent values and the diabetes range, whatever the printed range is', () => {
     const printedRange = { low: 0, high: 100 }
     expect(interpret({ ...entry('potassium', '6.5', 'mmol/L'), printedRange }, '').urgent).toBe(true)
@@ -372,10 +380,33 @@ describe('the lab results page', () => {
     expect(row).toHaveTextContent('Below the range')
     expect(screen.getByRole('alert')).toHaveTextContent('Contact a doctor today')
     const card = screen.getByRole('article', { name: 'Haemoglobin' })
-    expect(card).toHaveTextContent(t('labs.urgent_advice'))
+    for (const part of ['why', 'do', 'call'] as const) {
+      expect(card).toHaveTextContent(t(`urgent.hemoglobin.low.${part}`))
+    }
     expect(card).not.toHaveTextContent(t('labs.hemoglobin.low_advice'))
     await user.click(within(row).getByRole('button', { name: 'Remove Haemoglobin' }))
     expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it('does not wait for the sex to report an urgent value, and links to its advice', async () => {
+    const { user } = renderPage()
+    await user.selectOptions(screen.getByLabelText('Add a test by hand'), 'Haemoglobin')
+    await user.type(screen.getByRole('textbox', { name: /^Haemoglobin/ }), '75')
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Haemoglobin: 75 g/L')
+    expect(within(alert).getByRole('link', { name: 'Haemoglobin' })).toHaveAttribute('href', '#finding-hemoglobin')
+    expect(document.querySelector('#finding-hemoglobin')).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Haemoglobin' })).toHaveTextContent('Below the range')
+  })
+
+  it('gives an urgent glucose no advice that allows to wait', async () => {
+    const { user } = renderPage()
+    await user.selectOptions(screen.getByLabelText('Add a test by hand'), 'Glucose')
+    await user.type(screen.getByRole('textbox', { name: /^Glucose/ }), '28')
+    const card = screen.getByRole('article', { name: 'Glucose' })
+    expect(card).toHaveTextContent(t('urgent.glucose.high.do'))
+    expect(card).not.toHaveTextContent(t('labs.diabetes_range'))
+    expect(card).not.toHaveTextContent(t('labs.glucose.high'))
   })
 
   it('explains why a file could not be read', async () => {
