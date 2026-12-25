@@ -1,4 +1,4 @@
-"""The second measurement of MedRisk. `python score_after.py` writes results_after.json, prints it."""
+"""The second measurement of MedRisk. `python score_after.py` writes results_after.json."""
 
 import json
 from pathlib import Path
