@@ -7,6 +7,7 @@ import { HistoryHeader } from '../components/HistoryHeader'
 import { LabSigns } from '../components/LabSigns'
 import { LabStatusBadge } from '../components/LabStatusBadge'
 import { LabTrend } from '../components/LabTrend'
+import { LabVariation, VariationMethod } from '../components/LabVariation'
 import { formatNumber, t } from '../i18n'
 import { unitText } from '../i18n/serverText'
 import {
@@ -238,6 +239,7 @@ function Changes({ reports }: { reports: LabReport[] }) {
       {single > 0 && compared.length > 0 ? (
         <p className="field__hint labs-history__single">{t('labs.history_single', { count: single })}</p>
       ) : null}
+      {compared.length > 0 ? <VariationMethod /> : null}
     </>
   )
 }
@@ -273,6 +275,7 @@ function ChangeCard({ series, change }: ComparedSeries) {
               date: formatDay(before.takenOn),
             })}
       </p>
+      <LabVariation series={series} />
       <LabTrend series={series} />
       <details className="labs-history__values">
         <summary>{t('labs.trend_values')}</summary>
