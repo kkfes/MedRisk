@@ -8,7 +8,8 @@ import type { Sex } from '../api/types'
  *
  * Sources: ABIM Laboratory Test Reference Ranges (January 2026); WHO 2024 for
  * the lower limit of haemoglobin; NHS and British Heart Foundation for the
- * lipids; ADA Standards of Care for glucose and HbA1c. The `urgent` limits
+ * lipids; ADA Standards of Care for glucose and HbA1c; MedlinePlus (003638) for the
+ * ESR from the age of 50. The `urgent` limits
  * follow the Royal College of Pathologists (G158), except haemoglobin: 80 g/L
  * is the severe anaemia of the WHO.
  */
@@ -60,6 +61,8 @@ export interface LabTest {
   id: LabTestId
   units: LabUnit[]
   range: Range | Record<Sex, Range>
+  /** Replaces `range` from the age of 50. */
+  rangeFrom50?: Record<Sex, Range>
   /** A value outside cannot be a result of this test: it was misread. */
   plausible: [number, number]
   /** At or beyond these limits a doctor should see the result the same day. */
@@ -171,6 +174,7 @@ export const LAB_TESTS: LabTest[] = [
     id: 'esr',
     units: [{ label: 'mm/h', factor: 1 }],
     range: { female: { low: null, high: 20 }, male: { low: null, high: 15 } },
+    rangeFrom50: { female: { low: null, high: 30 }, male: { low: null, high: 20 } },
     plausible: [0, 160],
   },
   {

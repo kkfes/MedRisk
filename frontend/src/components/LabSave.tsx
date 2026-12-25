@@ -22,7 +22,8 @@ export function LabSave({ sex }: { sex: Sex | '' }) {
   const report = toReportInput(labs, sex)
   if (report.entries.length + report.others.length === 0) return null
 
-  const content = JSON.stringify(report)
+  // Without the sex that the page filled in: a report opened again is not a changed one.
+  const content = JSON.stringify(toReportInput(labs, ''))
   const isSaved = labs.saved?.content === content
 
   async function save() {

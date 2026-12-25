@@ -24,16 +24,20 @@ import { en } from '../i18n/en'
 import { unitText } from '../i18n/serverText'
 import {
   interpret,
+  otherRange,
   otherStatus,
   parseValue,
   questionnaireAnswers,
   type Interpretation,
   type LabEntry,
+  type LabStatus,
   type OtherResult,
 } from '../labs/interpret'
 import { parseReport } from '../labs/parse'
 import { FileError } from '../labs/readPdf'
 import { readReport, releasePhotos } from '../labs/readReport'
+import { ageAt, usePerson } from '../labs/person'
+import { findReference, REFERENCE_TESTS, type ReferenceId } from '../labs/reference'
 import { EMPTY_LABS, useLabs } from '../labs/store'
 import { LAB_TESTS, labTest, type LabTestId, type Range } from '../labs/tests'
 import { otherName, rangeText } from '../labs/text'
@@ -47,6 +51,11 @@ const SOURCES: Array<[TranslationKey, string]> = [
   ['labs.source_who', 'https://www.who.int/publications-detail-redirect/9789240088542'],
   ['labs.source_nhs', 'https://www.nhs.uk/conditions/high-cholesterol/cholesterol-levels/'],
   ['labs.source_ada', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183'],
+  ['labs.source_medlineplus_esr', 'https://medlineplus.gov/ency/article/003638.htm'],
+  ['labs.source_mft', 'https://mft.nhs.uk/app/uploads/2024/07/Blood-counts-reference-ranges.pdf'],
+  ['labs.source_medlineplus_cells', 'https://medlineplus.gov/ency/article/003657.htm'],
+  ['labs.source_bre', 'https://bigenc.ru/c/leikotsity-20bf24'],
+  ['labs.source_nkf', 'https://www.kidney.org/kidney-topics/estimated-glomerular-filtration-rate-egfr'],
   ['labs.source_rcpath', 'https://www.rcpath.org/asset/BB86B370-1545-4C5A-B5826A2C431934F5/'],
 ]
 
@@ -70,14 +79,29 @@ export function LabsPage() {
   const sexRef = useRef<HTMLInputElement>(null)
   usePageTitle(t('labs.title'))
 
-  const sex = labs.sex || (draft.values.sex as Sex | '')
-  const rows: Row[] = labs.entries.map((entry) => ({ ...entry, ...interpret(entry, sex) }))
+  const person = usePerson()
+  const ownSex = labs.sex || (draft.values.sex as Sex | '')
+  const sex = ownSex || person.sex
+  const isSexFromAccount = !ownSex && person.sex !== ''
+  // A guest may have answered the questionnaire; its age is of the person with its sex.
+  const draftAge = draft.values.sex === sex ? parseValue(draft.values.age) : null
+  const age = person.birthDate ? ageAt(person, sex, labs.takenOn) : draftAge
+  const rows: Row[] = labs.entries.map((entry) => ({ ...entry, ...interpret(entry, sex, age) }))
+  const others: OtherRowData[] = labs.others.map((result) => ({
+    result,
+    isKnown: findReference(result) !== null,
+    range: otherRange(result, sex),
+    status: otherStatus(result, sex),
+  }))
   const hasValues = rows.length + labs.others.length > 0
   const answers = questionnaireAnswers(labs.entries)
   const answered = Object.keys(answers)
   const photos = labs.file?.photos ?? []
   const hasFileResult = labs.file !== null && labs.file.found > 0
-  const needsSex = !sex && rows.some((row) => row.range === null)
+  const needsSex =
+    !sex &&
+    (rows.some((row) => row.range === null) ||
+      others.some(({ isKnown, range }) => isKnown && range === null))
 
   // The result stands below the form, often outside the screen: without this step a
   // person sees no change after the upload and chooses the file again.
@@ -138,6 +162,25 @@ export function LabsPage() {
       ...current,
       entries: [...current.entries, entry],
       unread: current.unread.filter((id) => id !== testId),
+    }))
+  }
+
+  /** Without a range of its own the result is judged by the general one, like any other. */
+  function addReference(id: ReferenceId) {
+    const { units } = REFERENCE_TESTS.find((test) => test.id === id) as (typeof REFERENCE_TESTS)[number]
+    const other: OtherResult = {
+      name: t(`labs.ref.${id}`),
+      value: '',
+      unit: units[0].label,
+      sample: 'blood',
+    }
+    setLabs((current) => ({ ...current, others: [...current.others, other] }))
+  }
+
+  function changeOther(result: OtherResult, change: Partial<OtherResult>) {
+    setLabs((current) => ({
+      ...current,
+      others: current.others.map((other) => (other === result ? { ...other, ...change } : other)),
     }))
   }
 
@@ -258,6 +301,7 @@ export function LabsPage() {
               </label>
             ))}
           </div>
+          {isSexFromAccount ? <p className="field__hint">{t('labs.sex_known')}</p> : null}
         </fieldset>
       </div>
 
@@ -297,7 +341,7 @@ export function LabsPage() {
         <span>{t('labs.disclaimer')}</span>
       </p>
 
-      <Findings rows={rows} others={labs.others} />
+      <Findings rows={rows} others={others} />
 
       <section className="card section" aria-labelledby="labs-table-title">
         <h2 id="labs-table-title">{t('labs.table_title')}</h2>
@@ -317,19 +361,27 @@ export function LabsPage() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <LabRow key={row.testId} row={row} onChange={changeEntry} onRemove={removeTest} />
+                <LabRow
+                  key={row.testId}
+                  row={row}
+                  age={age}
+                  onChange={changeEntry}
+                  onRemove={removeTest}
+                />
               ))}
-              {labs.others.map((result) => (
+              {others.map((row, index) => (
                 <OtherRow
-                  key={otherKey(result)}
-                  result={result}
+                  // The value is typed here, so it cannot be a part of the key.
+                  key={`${row.result.name} ${index}`}
+                  row={row}
+                  onChange={changeOther}
                   onRemove={removeOther}
                 />
               ))}
             </tbody>
           </table>
         ) : null}
-        {labs.others.length > 0 ? <p className="field__hint">{t('labs.others_note')}</p> : null}
+        {labs.others.length > 0 && (labs.file || labs.saved) ? <p className="field__hint">{t('labs.others_note')}</p> : null}
 
         <div className="field labs-add">
           <label className="field__label" htmlFor="labs-add">
@@ -339,16 +391,30 @@ export function LabsPage() {
             className="field__input"
             id="labs-add"
             value=""
-            onChange={(event) => addTest(event.target.value as LabTestId)}
+            onChange={({ target }) => {
+              if (target.value in REFERENCE_KEYS) addReference(REFERENCE_KEYS[target.value])
+              else addTest(target.value as LabTestId)
+            }}
           >
             <option value="" disabled>
               {t('labs.add_choose')}
             </option>
-            {LAB_TESTS.filter(({ id }) => !rows.some((row) => row.testId === id)).map(({ id }) => (
-              <option key={id} value={id}>
-                {t(`labs.${id}`)}
-              </option>
-            ))}
+            <optgroup label={t('labs.add_explained')}>
+              {LAB_TESTS.filter(({ id }) => !rows.some((row) => row.testId === id)).map(({ id }) => (
+                <option key={id} value={id}>
+                  {t(`labs.${id}`)}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={t('labs.add_compared')}>
+              {REFERENCE_TESTS.filter(
+                ({ id }) => !labs.others.some((other) => findReference(other)?.test.id === id),
+              ).map(({ id }) => (
+                <option key={id} value={`ref.${id}`}>
+                  {t(`labs.ref.${id}`)}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
 
@@ -410,6 +476,19 @@ export function LabsPage() {
   )
 }
 
+/** The tests of `reference.ts` in the list, where some share their id with an explained test. */
+const REFERENCE_KEYS: Record<string, ReferenceId> = Object.fromEntries(
+  REFERENCE_TESTS.map(({ id }) => [`ref.${id}`, id]),
+)
+
+interface OtherRowData {
+  result: OtherResult
+  /** `reference.ts` has a general range for it. */
+  isKnown: boolean
+  range: Range | null
+  status: LabStatus | null
+}
+
 function names(ids: LabTestId[]): string {
   return ids.map((id) => t(`labs.${id}`)).join(', ')
 }
@@ -422,10 +501,6 @@ function inSentence(name: string): string {
 /** The value the way the report prints it, for example "<0.25 mg/L". */
 function otherValue({ value, unit }: OtherResult): string {
   return `${formatNumber(value)} ${unitText(unit)}`.trim()
-}
-
-function otherKey(result: OtherResult): string {
-  return `${otherName(result)} ${result.value} ${result.unit}`
 }
 
 /** The text of a test for one side of the range, if it has its own. */
@@ -476,12 +551,12 @@ function Verdict({ total, outside, others }: { total: number; outside: Row[]; ot
 }
 
 /** The verdict and the values outside their range, the urgent ones first, with what to do. */
-function Findings({ rows, others }: { rows: Row[]; others: OtherResult[] }) {
+function Findings({ rows, others }: { rows: Row[]; others: OtherRowData[] }) {
   const judged = rows.filter((row) => row.status !== null)
-  const judgedOthers = others.filter((result) => otherStatus(result) !== null)
+  const judgedOthers = others.filter(({ status }) => status !== null)
   const total = judged.length + judgedOthers.length
   if (total === 0) return null
-  const outsideOthers = judgedOthers.filter((result) => otherStatus(result) !== 'normal')
+  const outsideOthers = judgedOthers.filter(({ status }) => status !== 'normal')
   // A value in the diabetes range counts even if the laboratory calls it normal.
   const outside = judged
     .filter((row) => row.status !== 'normal' || row.diabetesRange || row.urgent)
@@ -511,8 +586,8 @@ function Findings({ rows, others }: { rows: Row[]; others: OtherResult[] }) {
             <h3 id="finding-others">{t('labs.others_title')}</h3>
             <p className="finding__about">{t('labs.others_text')}</p>
             <ul className="finding__others">
-              {outsideOthers.map((result) => (
-                <OtherFinding key={otherKey(result)} result={result} />
+              {outsideOthers.map((row, index) => (
+                <OtherFinding key={`${row.result.name} ${index}`} row={row} />
               ))}
             </ul>
           </article>
@@ -562,15 +637,14 @@ function Finding({ row }: { row: Row }) {
   )
 }
 
-/** A value outside the printed range, of a test that has no explanation here. */
-function OtherFinding({ result }: { result: OtherResult }) {
-  const range = result.printedRange as Range
+/** A value outside its range, of a test that has no explanation here. */
+function OtherFinding({ row: { result, range, status } }: { row: OtherRowData }) {
   const value = parseValue(result.value.replace(/^[<>≤≥=]+/, ''))
   return (
     <li>
       <div className="finding__head">
         <h4>{otherName(result)}</h4>
-        <LabStatusBadge status={otherStatus(result)} />
+        <LabStatusBadge status={status} />
       </div>
       <p className="finding__about">
         {t('labs.your_value', {
@@ -579,17 +653,26 @@ function OtherFinding({ result }: { result: OtherResult }) {
           range: rangeText(range),
         })}
       </p>
-      {value !== null ? <RangeBar value={value} range={range} /> : null}
+      {value !== null && range ? <RangeBar value={value} range={range} /> : null}
     </li>
   )
 }
 
+/** Where the range of a row comes from; the general one can depend on the age. */
+function rangeOrigin({ testId, printedRange }: Row, age: number | null): TranslationKey {
+  if (printedRange) return 'labs.range_printed'
+  if (!labTest(testId).rangeFrom50) return 'labs.range_general'
+  return age !== null && age >= 50 ? 'labs.range_general_from_50' : 'labs.range_general_to_50'
+}
+
 function LabRow({
   row,
+  age,
   onChange,
   onRemove,
 }: {
   row: Row
+  age: number | null
   onChange: (testId: LabTestId, change: Partial<LabEntry>) => void
   onRemove: (testId: LabTestId) => void
 }) {
@@ -634,7 +717,7 @@ function LabRow({
         {rangeText(row.range)}
         {row.range ? (
           <span className="labs-source">
-            {t(row.printedRange ? 'labs.range_printed' : 'labs.range_general')}
+            {t(rangeOrigin(row, age))}
           </span>
         ) : null}
       </td>
@@ -658,27 +741,65 @@ function LabRow({
 
 /** A test without its own rules, shown the way the report prints it. */
 function OtherRow({
-  result,
+  row: { result, isKnown, range, status },
+  onChange,
   onRemove,
 }: {
-  result: OtherResult
+  row: OtherRowData
+  onChange: (result: OtherResult, change: Partial<OtherResult>) => void
   onRemove: (result: OtherResult) => void
 }) {
   const name = otherName(result)
+  const units = findReference(result)?.test.units ?? []
+  // A range of the report shows that the row was read; without it the value may need a hand.
+  const isTyped = isKnown && !result.printedRange
   return (
     <tr>
       <th scope="row">{name}</th>
       <td data-label={t('labs.column_value')}>
-        {result.value ? otherValue(result) : t('labs.value_missing')}
+        {isTyped ? (
+          <span className="labs-value">
+            <input
+              className="field__input"
+              type="text"
+              inputMode="decimal"
+              value={result.value}
+              onChange={(event) => onChange(result, { value: event.target.value })}
+              aria-label={t('labs.value_label', { test: name, unit: unitText(result.unit) })}
+            />
+            {units.length > 1 && units.some(({ label }) => label === result.unit) ? (
+              <select
+                className="field__input"
+                value={result.unit}
+                onChange={(event) => onChange(result, { unit: event.target.value })}
+                aria-label={t('labs.unit_label', { test: name })}
+              >
+                {units.map(({ label }) => (
+                  <option key={label} value={label}>
+                    {unitText(label)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span>{unitText(result.unit)}</span>
+            )}
+          </span>
+        ) : result.value ? (
+          otherValue(result)
+        ) : (
+          t('labs.value_missing')
+        )}
       </td>
       <td data-label={t('labs.column_range')}>
-        {result.printedRange ? rangeText(result.printedRange) : t('labs.range_missing')}
-        {result.printedRange ? (
-          <span className="labs-source">{t('labs.range_printed')}</span>
+        {range || isKnown ? rangeText(range) : t('labs.range_missing')}
+        {range ? (
+          <span className="labs-source">
+            {t(result.printedRange ? 'labs.range_printed' : 'labs.range_general')}
+          </span>
         ) : null}
       </td>
       <td data-label={t('labs.column_status')}>
-        <LabStatusBadge status={otherStatus(result)} />
+        <LabStatusBadge status={status} />
       </td>
       <td>
         <button

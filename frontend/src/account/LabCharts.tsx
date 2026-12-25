@@ -5,6 +5,7 @@ import type { LabReport } from '../api/types'
 import { LabTrend } from '../components/LabTrend'
 import { t } from '../i18n'
 import { buildSeries, comparedSeries } from '../labs/history'
+import { usePerson } from '../labs/person'
 import { seriesName } from '../labs/text'
 
 /** More charts than this would hide the rest of the account page. */
@@ -13,6 +14,7 @@ const SHOWN = 4
 /** The lab values over time (FR-14); the history of lab results has all of them. */
 export function LabCharts() {
   const api = useApi()
+  const person = usePerson()
   const [reports, setReports] = useState<LabReport[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -31,7 +33,7 @@ export function LabCharts() {
     }
   }, [api])
 
-  const compared = comparedSeries(buildSeries(reports ?? []))
+  const compared = comparedSeries(buildSeries(reports ?? [], person))
   const hint =
     reports === null
       ? t('labs.history_loading')

@@ -1,6 +1,7 @@
 import { advice } from './advice'
 import { install } from './install'
 import { labs } from './labs'
+import { labsReference } from './labsReference'
 import { whatIf } from './whatIf'
 
 /**
@@ -12,6 +13,7 @@ import { whatIf } from './whatIf'
  */
 export const en = {
   ...labs,
+  ...labsReference,
   ...advice,
   ...install,
   ...whatIf,

@@ -153,9 +153,11 @@ how every test changed. Without a press on "Save" nothing leaves the browser.
 | `src/labs/photo/` | Recognises the text of a photo, see below. |
 | `src/labs/parse.ts` | Finds the test, the value, the unit and the printed range in a line. What is not clear is reported as unread, never guessed. A test without its own rules is shown with the name and the range of the report, and without an explanation. |
 | `src/labs/tests.ts` | The 29 tests with their units, general ranges, urgent limits and sources. |
+| `src/labs/reference.ts` | 34 more tests with a general range and its source, but without an explanation. Used when the report prints no range and in the list of tests to type in. A test is recognised by name and unit; the file says which tests are left out and why. |
+| `src/labs/person.ts` | Sex and date of birth of the signed-in person: some ranges depend on the sex, the one of ESR also on the age. |
 | `src/labs/interpret.ts` | Compares a value with its range. The printed range wins over the general one. |
 | `src/labs/takenOn.ts` | Finds the date of the sample. A date that can be read in two ways, or two different dates, leave the field empty. |
-| `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. Unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
+| `src/labs/history.ts` | Puts the values of a test from several reports into one unit and compares the last two. The range of the report decides, not the direction of the change. A test of `reference.ts` keeps its series under another name, unknown tests are matched by name and unit; "<0.25" is listed but not compared. |
 | `src/i18n/labs.ts`, `labs.ru.ts` | What a test shows, what a value may mean and what to do, in plain words. No text names a medicine to take. No physician has reviewed the texts yet. |
 
 The page starts with an overall verdict and a ring with the number of normal values. Every value
