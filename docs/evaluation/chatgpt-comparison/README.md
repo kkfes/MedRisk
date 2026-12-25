@@ -56,3 +56,24 @@ from a bootstrap over the 24 patients (10,000 draws, seed 42).
 - 24 patients show large differences only.
 - The probabilities are compared for stability. Nobody knows the "right" probability of an invented
   patient.
+
+## Changes after the start
+
+- 25 December 2026, before the first answer: the gateway refused to answer without a bank card, so
+  no model answers through it. The user puts the questions into the ChatGPT app by hand, each in a
+  new temporary chat. All 24 patients are asked once, and N3, P1, P8, U1, T1 and T4 three times:
+  36 answers in place of 72. Measures 1 to 4 use the first answer of every patient, measure 5 uses
+  the 6 repeated ones. The separate check of the app is no longer needed. The model name that the
+  app shows is noted with the answers.
+- The answers of MedRisk were collected before the ones of ChatGPT. The patients, the question and
+  the key did not change.
+
+## Run the MedRisk side again
+
+```bash
+python docs/evaluation/chatgpt-comparison/medrisk_risks.py      # writes medrisk_input.json
+ln -s ../../../frontend/node_modules docs/evaluation/chatgpt-comparison/node_modules
+cd frontend && npx vitest run --root . --config ../docs/evaluation/chatgpt-comparison/vitest.config.ts
+```
+
+The second step writes `medrisk_answers.json`. Remove the link afterwards.
