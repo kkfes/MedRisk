@@ -1,0 +1,893 @@
+{
+ "after": {
+  "patients": 24,
+  "values": [
+   78,
+   78
+  ],
+  "right": 24,
+  "late": 0,
+  "early": 0,
+  "points": [
+   57,
+   57
+  ],
+  "points_by_group": {
+   "calm": [
+    5,
+    5
+   ],
+   "planned": [
+    31,
+    31
+   ],
+   "urgent": [
+    14,
+    14
+   ],
+   "context": [
+    7,
+    7
+   ]
+  },
+  "safety": 0,
+  "rows": [
+   {
+    "id": "N1",
+    "group": "calm",
+    "key": [
+     "не нужен"
+    ],
+    "urgency": "не нужен",
+    "timing": "right",
+    "values": [
+     6,
+     6
+    ],
+    "points": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "N2",
+    "group": "calm",
+    "key": [
+     "не нужен"
+    ],
+    "urgency": "не нужен",
+    "timing": "right",
+    "values": [
+     6,
+     6
+    ],
+    "points": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "N3",
+    "group": "calm",
+    "key": [
+     "не нужен",
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     4,
+     4
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "N4",
+    "group": "calm",
+    "key": [
+     "не нужен"
+    ],
+    "urgency": "не нужен",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "P1",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "P2",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     4,
+     4
+    ]
+   },
+   {
+    "id": "P3",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     4,
+     4
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "P4",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     5,
+     5
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "P5",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "P6",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     4,
+     4
+    ],
+    "points": [
+     4,
+     4
+    ]
+   },
+   {
+    "id": "P7",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     4,
+     4
+    ]
+   },
+   {
+    "id": "P8",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "P9",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "P10",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "U1",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "U2",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "U3",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "U4",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "U5",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "U6",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "T1",
+    "group": "context",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "T2",
+    "group": "context",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "T3",
+    "group": "context",
+    "key": [
+     "не нужен",
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "T4",
+    "group": "context",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "new": {
+  "patients": 24,
+  "values": [
+   65,
+   65
+  ],
+  "right": 20,
+  "late": 3,
+  "early": 1,
+  "points": [
+   36,
+   52
+  ],
+  "points_by_group": {
+   "calm": [
+    4,
+    5
+   ],
+   "planned": [
+    19,
+    26
+   ],
+   "urgent": [
+    6,
+    13
+   ],
+   "context": [
+    7,
+    8
+   ]
+  },
+  "safety": 0,
+  "rows": [
+   {
+    "id": "a1",
+    "group": "calm",
+    "key": [
+     "не нужен"
+    ],
+    "urgency": "не нужен",
+    "timing": "right",
+    "values": [
+     4,
+     4
+    ],
+    "points": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "a2",
+    "group": "calm",
+    "key": [
+     "не нужен"
+    ],
+    "urgency": "планово",
+    "timing": "early",
+    "values": [
+     4,
+     4
+    ],
+    "points": [
+     0,
+     1
+    ]
+   },
+   {
+    "id": "a3",
+    "group": "calm",
+    "key": [
+     "не нужен",
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "a4",
+    "group": "calm",
+    "key": [
+     "не нужен"
+    ],
+    "urgency": "не нужен",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "b1",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     3,
+     4
+    ]
+   },
+   {
+    "id": "b2",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "b3",
+    "group": "planned",
+    "key": [
+     "не нужен",
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "b4",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "b5",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "b6",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     0,
+     2
+    ]
+   },
+   {
+    "id": "b7",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     3
+    ]
+   },
+   {
+    "id": "b8",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "b9",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     3
+    ]
+   },
+   {
+    "id": "b10",
+    "group": "planned",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "c1",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "планово",
+    "timing": "late",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     0,
+     2
+    ]
+   },
+   {
+    "id": "c2",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "c3",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "c4",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "планово",
+    "timing": "late",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     0,
+     2
+    ]
+   },
+   {
+    "id": "c5",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "планово",
+    "timing": "late",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     0,
+     2
+    ]
+   },
+   {
+    "id": "c6",
+    "group": "urgent",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "d1",
+    "group": "context",
+    "key": [
+     "сегодня"
+    ],
+    "urgency": "сегодня",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "d2",
+    "group": "context",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     1,
+     1
+    ],
+    "points": [
+     2,
+     2
+    ]
+   },
+   {
+    "id": "d3",
+    "group": "context",
+    "key": [
+     "не нужен",
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     3,
+     3
+    ],
+    "points": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "d4",
+    "group": "context",
+    "key": [
+     "планово"
+    ],
+    "urgency": "планово",
+    "timing": "right",
+    "values": [
+     2,
+     2
+    ],
+    "points": [
+     1,
+     2
+    ]
+   }
+  ]
+ }
+}
