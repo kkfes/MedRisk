@@ -6,7 +6,7 @@ import type {
 } from '../api/types'
 import { t } from '../i18n'
 import {
-  QUESTIONS,
+  stepsFor,
   type ChoiceQuestion,
   type NumberQuestion,
   type Question,
@@ -107,7 +107,7 @@ export function validateQuestionnaire(values: QuestionnaireValues): ValidationOu
   const numbers: Partial<Record<QuestionId, number>> = {}
   const choices: Partial<Record<QuestionId, string>> = {}
 
-  for (const question of QUESTIONS) {
+  for (const question of stepsFor(values).flatMap(({ questions }) => questions)) {
     const rawValue = values[question.id] ?? ''
     if (question.kind === 'number') {
       const result = validateNumber(question, rawValue)
@@ -133,6 +133,18 @@ export function validateQuestionnaire(values: QuestionnaireValues): ValidationOu
   return { valid: true, errors, input: toAssessmentInput(numbers, choices) }
 }
 
+/** The optional answers; they have the same names in the form and in the API. */
+const MEASUREMENTS = [
+  'systolic_bp',
+  'pulse',
+  'total_cholesterol',
+  'hdl_cholesterol',
+  'fasting_glucose',
+  'alt',
+  'ggt',
+  'triglycerides',
+] as const satisfies QuestionId[]
+
 /** Builds the payload of the API from the validated answers. */
 function toAssessmentInput(
   numbers: Partial<Record<QuestionId, number>>,
@@ -147,13 +159,16 @@ function toAssessmentInput(
     physical_activity_150min: choices.physical_activity as YesNo,
     diagnosed_hypertension: choices.hypertension as YesNo,
     diagnosed_diabetes: choices.diabetes as YesNo,
-    family_history: choices.family_history as YesNo,
+    family_diabetes: choices.family_diabetes as YesNo,
+    family_heart: choices.family_heart as YesNo,
   }
 
-  if (numbers.systolic_bp !== undefined) input.systolic_bp = numbers.systolic_bp
-  if (numbers.total_cholesterol !== undefined) input.total_cholesterol = numbers.total_cholesterol
-  if (numbers.hdl_cholesterol !== undefined) input.hdl_cholesterol = numbers.hdl_cholesterol
-  if (numbers.fasting_glucose !== undefined) input.fasting_glucose = numbers.fasting_glucose
+  if (choices.gestational_diabetes !== undefined) {
+    input.gestational_diabetes = choices.gestational_diabetes as YesNo
+  }
+  for (const id of MEASUREMENTS) {
+    if (numbers[id] !== undefined) input[id] = numbers[id]
+  }
 
   return input
 }

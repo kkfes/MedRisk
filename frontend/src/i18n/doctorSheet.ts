@@ -73,6 +73,12 @@ export const doctorSheet = {
   'doctor.diabetes_not': 'no diagnosis of diabetes',
   'doctor.family': 'Heart disease or diabetes in parents or siblings',
   'doctor.family_not': 'no heart disease or diabetes in parents or siblings',
+  'doctor.gestational': 'Diabetes during a pregnancy',
+  'doctor.gestational_not': 'no diabetes during a pregnancy',
+  'doctor.family_diabetes': 'Diabetes in parents or siblings',
+  'doctor.family_diabetes_not': 'no diabetes in parents or siblings',
+  'doctor.family_heart': 'Heart attack or angina before 50 in parents or siblings',
+  'doctor.family_heart_not': 'no heart attack or angina before 50 in parents or siblings',
   'doctor.pressure_unknown': 'blood pressure not measured',
 
   'doctor.questions_title': 'Questions for the doctor',
@@ -86,6 +92,9 @@ export const doctorSheet = {
   'doctor.q_pressure_high': 'My upper pressure is 140 or higher. How should I measure it at home, and what level is right for me?',
   'doctor.q_pressure_low': 'My pressure is low. Is this normal for me?',
   'doctor.q_glucose_low': 'My sugar was below the normal range. What can cause it?',
+  'doctor.q_liver_outside':
+    'My ALT or GGT is above normal. What can cause it, and what should be checked?',
+  'doctor.q_pulse': 'My resting pulse is unusual. Do I need an ECG?',
   'doctor.q_underweight': 'My weight is low for my height. What should be checked?',
   'doctor.q_lipids': 'Which cholesterol level is right for me, and how do I reach it?',
   'doctor.q_specialist': 'Do I need to see a specialist: {list}?',

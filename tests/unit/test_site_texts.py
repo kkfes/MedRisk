@@ -29,12 +29,14 @@ from tests.conftest import INPUT
 FIXTURE = ROOT / "frontend" / "src" / "test" / "fixtures" / "server-texts.json"
 HEALTHY = {
     "age": 25, "smoking_status": "no", "physical_activity_150min": "yes",
-    "diagnosed_hypertension": "no", "family_history": "no",
+    "diagnosed_hypertension": "no", "family_diabetes": "no",
+    "family_heart": "no", "fasting_glucose": 5.0, "pulse": 60, "alt": 20, "ggt": 20,
+    "triglycerides": 1.0,
 }  # fmt: skip
 EXTREME = {
     "age": 18, "height_cm": 120, "weight_kg": 250, "systolic_bp": 250,
     "total_cholesterol": 15, "hdl_cholesterol": 4, "fasting_glucose": 9,
-    "diagnosed_diabetes": "yes",
+    "diagnosed_diabetes": "yes", "pulse": 220, "alt": 20000, "ggt": 20000, "triglycerides": 60,
 }  # fmt: skip
 
 

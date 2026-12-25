@@ -5,7 +5,7 @@ from html import escape
 
 from app.config import Settings
 from app.schemas import AssessmentResult, Language
-from app.services.risk import DISCLAIMER, percent_text
+from app.services.risk import DISCLAIMER, is_withheld, percent_text
 
 
 @dataclass(frozen=True)
@@ -118,6 +118,12 @@ CATEGORIES = {
         "very_high": "Өте жоғары қауіп",
     },
 }
+# Below 40 years the kidney model is hardly better than chance.
+WITHHELD = {
+    "en": "Under 40 only blood and urine tests can tell",
+    "ru": "До 40 лет это покажут только анализы крови и мочи",
+    "kk": "40 жасқа дейін мұны тек қан мен зәр талдауы көрсетеді",
+}
 # The text colour and the background, as on the site.
 COLORS = {
     "low": ("#0b5c3c", "#e0f6ea"),
@@ -138,6 +144,13 @@ FACTORS = {
         "Diagnosed diabetes": "диагноз «диабет»",
         "Smoking": "курение",
         "Family history": "семейная история",
+        "Diabetes in the family": "диабет у близких родственников",
+        "Early heart disease in the family": "ранняя болезнь сердца у близких родственников",
+        "Diabetes in a pregnancy": "диабет при беременности",
+        "Resting pulse": "пульс в покое",
+        "ALT": "АЛТ",
+        "GGT": "ГГТ",
+        "Triglycerides": "триглицериды",
         "Physical activity": "физическая активность",
     },
     "kk": {
@@ -151,6 +164,13 @@ FACTORS = {
         "Diagnosed diabetes": "«диабет» диагнозы",
         "Smoking": "темекі шегу",
         "Family history": "отбасындағы аурулар",
+        "Diabetes in the family": "жақын туыстардағы диабет",
+        "Early heart disease in the family": "жақын туыстардағы ерте басталған жүрек ауруы",
+        "Diabetes in a pregnancy": "жүктілік кезіндегі диабет",
+        "Resting pulse": "тыныш күйдегі тамыр соғысы",
+        "ALT": "АЛТ",
+        "GGT": "ГГТ",
+        "Triglycerides": "триглицеридтер",
         "Physical activity": "дене белсенділігі",
     },
 }
@@ -161,6 +181,7 @@ RECOMMENDATIONS = {
         "pressure_urgent": "Your upper blood pressure is 180 or more",
         "glucose_urgent": "Your blood sugar is far above the normal range",
         "glucose_very_low": "Your blood sugar is far below the normal range",
+        "liver_urgent": "Your ALT is far above the normal range",
         "quit_smoking": "Stop smoking",
         "move_more": "Move more",
         "lose_weight": "Lose some weight",
@@ -174,8 +195,10 @@ RECOMMENDATIONS = {
         "check_lipids": "Check your cholesterol",
         "check_kidneys": "Check your kidneys",
         "check_liver": "Check your liver",
+        "liver_outside": "Show your liver test results to a doctor",
         "pressure_high": "Show your blood pressure to a doctor in the coming weeks",
         "pressure_low": "Your blood pressure is low",
+        "pulse_outside": "Tell a doctor about your resting pulse",
         "glucose_high": "See a doctor about your blood sugar in the coming days",
         "glucose_low": "Tell a doctor about the low blood sugar",
         "underweight": "Your weight is low for your height",
@@ -186,6 +209,7 @@ RECOMMENDATIONS = {
         "pressure_urgent": "Верхнее давление 180 или выше",
         "glucose_urgent": "Сахар в крови намного выше нормы",
         "glucose_very_low": "Сахар в крови намного ниже нормы",
+        "liver_urgent": "АЛТ намного выше нормы",
         "quit_smoking": "Бросьте курить",
         "move_more": "Больше двигайтесь",
         "lose_weight": "Немного снизьте вес",
@@ -199,8 +223,10 @@ RECOMMENDATIONS = {
         "check_lipids": "Проверьте холестерин",
         "check_kidneys": "Проверьте почки",
         "check_liver": "Проверьте печень",
+        "liver_outside": "Покажите врачу анализы печени",
         "pressure_high": "Покажите давление врачу в ближайшие недели",
         "pressure_low": "У вас низкое давление",
+        "pulse_outside": "Расскажите врачу о своём пульсе в покое",
         "glucose_high": "Обратитесь к врачу из-за сахара в крови в ближайшие дни",
         "glucose_low": "Расскажите врачу о низком сахаре",
         "underweight": "Ваш вес мал для вашего роста",
@@ -211,6 +237,7 @@ RECOMMENDATIONS = {
         "pressure_urgent": "Жоғарғы қан қысымыңыз 180 немесе одан көп",
         "glucose_urgent": "Қандағы қант нормадан әлдеқайда жоғары",
         "glucose_very_low": "Қандағы қант нормадан әлдеқайда төмен",
+        "liver_urgent": "АЛТ нормадан әлдеқайда жоғары",
         "quit_smoking": "Темекіні тастаңыз",
         "move_more": "Көбірек қозғалыңыз",
         "lose_weight": "Салмағыңызды аздап азайтыңыз",
@@ -224,8 +251,10 @@ RECOMMENDATIONS = {
         "check_lipids": "Холестеринді тексеріңіз",
         "check_kidneys": "Бүйректі тексеріңіз",
         "check_liver": "Бауырды тексеріңіз",
+        "liver_outside": "Бауыр талдауларын дәрігерге көрсетіңіз",
         "pressure_high": "Қан қысымын алдағы апталарда дәрігерге көрсетіңіз",
         "pressure_low": "Қан қысымыңыз төмен",
+        "pulse_outside": "Тыныш күйдегі тамыр соғысыңызды дәрігерге айтыңыз",
         "glucose_high": "Қандағы қантқа байланысты алдағы күндері дәрігерге барыңыз",
         "glucose_low": "Қанттың төмендігін дәрігерге айтыңыз",
         "underweight": "Салмағыңыз бойыңызға шаққанда аз",
@@ -266,10 +295,14 @@ def result_letter(result: AssessmentResult, language: Language, settings: Settin
     lines, rows = [], ""
     for risk in result.risks:
         name = RISKS[language].get(risk.target, risk.target)
-        value = percent(risk.probability, language)
-        category = CATEGORIES[language][risk.category]
-        color, background = COLORS[risk.category]
-        lines.append(f"{name}: {value}, {category.lower()}")
+        if is_withheld(risk.target, result.input.age):
+            value, category = "–", WITHHELD[language]
+            color, background = "#48616b", "#eef4f6"
+        else:
+            value = percent(risk.probability, language)
+            category = CATEGORIES[language][risk.category]
+            color, background = COLORS[risk.category]
+        lines.append(f"{name}: {value}, {category[0].lower()}{category[1:]}")
         rows += (
             '<tr><td style="padding:14px 0;border-bottom:1px solid #d9e6ea">'
             f'<div style="font-weight:600;color:#0b2a33">{escape(name)}</div>'
@@ -330,9 +363,10 @@ def advice_parts(result: AssessmentResult, language: Language) -> tuple[str, lis
 
 def main_factors(result: AssessmentResult, language: Language) -> list[str]:
     """The names of the largest contributions over all risks, each once."""
-    names = list(dict.fromkeys(factor.name for factor in result.factors))[:FACTORS_SHOWN]
+    shown = [f.name for f in result.factors if not is_withheld(f.target, result.input.age)]
+    names = list(dict.fromkeys(shown))[:FACTORS_SHOWN]
     if language == "en":
-        return [name if name.startswith("HDL") else name[0].lower() + name[1:] for name in names]
+        return [name if name[:2].isupper() else name[0].lower() + name[1:] for name in names]
     return [FACTORS[language].get(name, name) for name in names]
 
 

@@ -6,7 +6,7 @@ import type { AssessmentSummary, RiskTarget } from '../api/types'
 import { HistoryHeader } from '../components/HistoryHeader'
 import { t } from '../i18n'
 import { RiskBadge } from '../components/RiskLevel'
-import { RISK_TARGETS, formatProbability } from '../risk/format'
+import { RISK_TARGETS, formatProbability, withoutWithheld } from '../risk/format'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
 
@@ -31,7 +31,7 @@ export function HistoryPage() {
     api
       .listAssessments()
       .then((list) => {
-        if (active) setAssessments(list)
+        if (active) setAssessments(list.map(withoutWithheld))
       })
       .catch((cause: unknown) => {
         if (active) {

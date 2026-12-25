@@ -20,7 +20,8 @@ import { Recommendations } from '../components/Recommendations'
 import { ReportScreenings } from '../components/ScreeningLinks'
 import { SendButton, SendStatus } from '../components/SendResult'
 import { useSendResult } from '../components/useSendResult'
-import { QUESTION_ICONS, factorIcon } from '../components/icons'
+import { LabEvidence } from '../components/LabEvidence'
+import { QUESTION_ICONS, TARGET_ICONS, factorIcon } from '../components/icons'
 import { ReportSummary } from '../components/ReportSummary'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
 import { WhatIf } from '../components/WhatIf'
@@ -30,10 +31,12 @@ import { serverText } from '../i18n/serverText'
 import { describeInput, inputLabels } from '../risk/describeInput'
 import {
   RISK_TARGETS,
+  isWithheld,
   largestContribution,
   riskTargetTitle,
   shareOfLargest,
   sortFactorsByContribution,
+  withoutWithheld,
 } from '../risk/format'
 import { formatDate } from '../risk/trend'
 import { usePageTitle } from './usePageTitle'
@@ -55,7 +58,8 @@ export function ReportPage() {
   const location = useLocation()
   const passed = (location.state as { result?: AssessmentResult } | null)?.result
   const [loaded, setLoaded] = useState<AssessmentResult | null>(null)
-  const result = passed ?? loaded
+  const record = passed ?? loaded
+  const result = useMemo(() => record && withoutWithheld(record), [record])
   const [error, setError] = useState<string | null>(null)
   const sending = useSendResult(result?.id)
   usePageTitle(t('report.title'))
@@ -127,8 +131,9 @@ export function ReportPage() {
         <p>{t('report.overview_note')}</p>
         <div className="risk-grid">
           {result.risks.map((risk) => (
-            <RiskBlock key={risk.target} risk={risk} />
+            <RiskBlock key={risk.target} risk={risk} result={result} />
           ))}
+          {isWithheld('ckd', result.input) ? <KidneysWithoutEstimate result={result} /> : null}
         </div>
       </section>
 
@@ -157,10 +162,10 @@ export function ReportPage() {
           </p>
         ) : null}
         <dl className="entered">
-          {describeInput(result.input).map(({ id: question, label, value }) => {
+          {describeInput(result.input).map(({ id: question, key, label, value }) => {
             const Icon = QUESTION_ICONS[question]
             return (
-              <div key={question}>
+              <div key={key}>
                 <dt>
                   <Icon aria-hidden="true" />
                   {label}
@@ -221,7 +226,7 @@ export function ReportPage() {
 }
 
 /** One risk: the number, the category and the plain-language summary (FR-03). */
-function RiskBlock({ risk }: { risk: RiskEstimate }) {
+function RiskBlock({ risk, result }: { risk: RiskEstimate; result: AssessmentResult }) {
   return (
     <article className="card risk-block" aria-labelledby={`risk-${risk.target}`}>
       <div className="risk-block__head">
@@ -231,7 +236,7 @@ function RiskBlock({ risk }: { risk: RiskEstimate }) {
           <RiskBadge category={risk.category} />
         </div>
       </div>
-      <p>{serverText(risk.summary)}</p>
+      <LabEvidence target={risk.target} input={result.input} />
       {risk.warnings?.length ? (
         <div className="notice">
           <h4>{t('report.warnings_title')}</h4>
@@ -242,6 +247,27 @@ function RiskBlock({ risk }: { risk: RiskEstimate }) {
           </ul>
         </div>
       ) : null}
+      <p>{serverText(risk.summary)}</p>
+    </article>
+  )
+}
+
+/** Under 40 the model says too little about the kidneys, so tests take the place of the number. */
+function KidneysWithoutEstimate({ result }: { result: AssessmentResult }) {
+  const Icon = TARGET_ICONS.ckd
+  return (
+    <article className="card risk-block" aria-labelledby="risk-ckd">
+      <div className="risk-block__head">
+        <span className="icon-tile icon-tile--large" aria-hidden="true">
+          <Icon />
+        </span>
+        <div>
+          <h3 id="risk-ckd">{riskTargetTitle('ckd')}</h3>
+          <p className="risk-block__none">{t('report.no_estimate')}</p>
+        </div>
+      </div>
+      <LabEvidence target="ckd" input={result.input} />
+      <p>{t('report.no_kidney_estimate')}</p>
     </article>
   )
 }

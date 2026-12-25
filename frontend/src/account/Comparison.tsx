@@ -8,7 +8,7 @@ import { RiskBadge } from '../components/RiskLevel'
 import { formatNumber, t } from '../i18n'
 import { serverText } from '../i18n/serverText'
 import { answerChanges, driversOf, riskChanges, type RiskChange } from '../risk/compare'
-import { riskTargetTitle, shareOfLargest } from '../risk/format'
+import { riskTargetTitle, shareOfLargest, withoutWithheld } from '../risk/format'
 import { formatDateTime } from '../risk/trend'
 
 const SHOWN_DRIVERS = 3
@@ -30,7 +30,7 @@ export function Comparison({ assessments }: { assessments: AssessmentSummary[] }
     let active = true
     Promise.all([api.getAssessment(before.id), api.getAssessment(after.id)])
       .then((pair) => {
-        if (active) setLoaded({ key, pair })
+        if (active) setLoaded({ key, pair: [withoutWithheld(pair[0]), withoutWithheld(pair[1])] })
       })
       .catch((cause: unknown) => {
         if (active) {

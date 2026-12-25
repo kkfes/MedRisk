@@ -7,7 +7,7 @@ the static prototype in `/prototype` (DIP-8) and uses the design system of
 | Task | What it adds |
 |---|---|
 | DIP-35 | The scaffold: build configuration, the typed API client, the mock adapter, the application shell with landmarks, navigation and the i18n table. |
-| DIP-36 | The questionnaire: 13 questions, validation and progress; later the new look, one question per screen and the Russian and Kazakh languages. |
+| DIP-36 | The questionnaire: its questions, validation and progress; later the new look, one question per screen and the Russian and Kazakh languages. |
 | DIP-37 | The risk report: every risk, the categories, the factor list and the disclaimer. |
 | DIP-38 | The history, the charts and the comparison of the account page. |
 | DIP-31 | The accounts: registration, sign-in, session and account deletion; the new start page, the questionnaire in three steps and the phone layout. |
@@ -109,7 +109,7 @@ the scene, so a changed shape needs a new picture. The numbers of the report are
 
 ## The questionnaire
 
-The 13 questions of FR-01 are defined as data in `src/questionnaire/questions.ts`:
+The questions of FR-01 (15 screens, 16 for women) are defined as data in `src/questionnaire/questions.ts`:
 the question, the hint, the range and whether the question is required.
 The form (`src/pages/QuestionnairePage.tsx`) and the validation
 (`src/questionnaire/validation.ts`) both read that list, so a question cannot
@@ -117,13 +117,14 @@ appear in the form without its rule.
 
 | Group | Questions | Rule |
 |---|---|---|
-| Required (9) | age, sex, height, weight, smoking, physical activity, diagnosed hypertension, diagnosed diabetes, family history | a value is required |
-| Optional (4) | systolic blood pressure, total cholesterol, HDL cholesterol, fasting glucose | may stay empty |
+| Required (10, 11 for women) | age, sex, height, weight, smoking, physical activity, diagnosed hypertension, diagnosed diabetes, diabetes in a pregnancy (women only), diabetes in the family, early heart disease in the family | a value is required |
+| Optional (8) | systolic blood pressure and resting pulse on one screen, total cholesterol, HDL cholesterol, fasting glucose, and ALT, GGT and triglycerides on one screen | may stay empty |
 
 The ranges are the ones of the prototype (DIP-8): age 18–90 years, height
 120–230 cm, weight 30–250 kg (step 0.5), systolic blood pressure 80–250 mmHg,
 total cholesterol 2–15 mmol/L, HDL cholesterol 0.5–4 mmol/L, fasting glucose
-2–30 mmol/L.
+2–30 mmol/L. Added later: pulse 30–220 beats/min, ALT and GGT 1–20,000 U/L, triglycerides
+0.1–60 mmol/L.
 
 For a signed-in person `src/questionnaire/prefill.ts` fills in the age from the saved date of birth, and
 sex and height from the last assessment of somebody of that age (FR-18). The form then opens on the first
@@ -218,7 +219,7 @@ they were tried on made-up reports only. Everything is calculated in the browser
 The page of one report starts with an overall verdict and a ring with the number of normal values. Every value
 outside its range gets a card with a bar that shows where it lies (`src/components/RangeBar.tsx`).
 
-Total cholesterol, HDL cholesterol and glucose can be taken over into the questionnaire. Glucose stays out
+Total and HDL cholesterol, triglycerides, glucose, ALT and GGT can be taken over into the questionnaire. Glucose stays out
 when the person had eaten before the test.
 
 ### What several values say together (FR-28)
@@ -365,7 +366,9 @@ half of the values, mostly because of table lines and coloured cells.
   shown as “not answered”;
 - **every risk** (heart and vessels, diabetes, kidneys, liver): the numeric value
   in a ring that fills to the percentage, the category with its symbol **and** its text label, and the
-  plain-language summary of the API;
+  plain-language summary of the API. HbA1c, glucose and creatinine from the lab page stand above it
+  (`src/components/LabEvidence.tsx`), because a measured value says more than the estimate. Below 40 years the
+  kidneys get no percentage (`isWithheld` in `src/risk/format.ts`, the same rule as in the service);
 - the **warnings** of the API, the answers the model did not use and the skipped
   measurements it replaced with a typical value;
 - the **factor list**, one per risk when the API names the risk of a factor: every factor with its direction (a word and a symbol, never
@@ -446,7 +449,7 @@ after a confirmation.
 | `LatestResult` | the last estimates and their change since the assessment before |
 | `RiskCharts` | one line chart per disease (FR-07); with less than two assessments a hint |
 | `Comparison` | any two records: the estimates, the answers that differ, what moved each estimate |
-| `MeasureCharts` | weight, body mass index, blood pressure, cholesterol and glucose from the questionnaires |
+| `MeasureCharts` | weight, body mass index, blood pressure, pulse and blood values from the questionnaires |
 | `LabCharts` | up to four saved lab values over time (FR-14), those that need attention first; all of them are on `/history/labs` |
 
 - `src/components/LineChart.tsx` draws one value over time as an inline SVG. The points stand at

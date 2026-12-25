@@ -1,6 +1,7 @@
 import type { AssessmentInput, AssessmentSummary, RiskTarget } from '../api/types'
 import type { QuestionId } from '../questionnaire/questions'
 import { getLocale } from '../i18n'
+import { REFERENCE_TESTS, type ReferenceTest } from '../labs/reference'
 import { labTest, type Range } from '../labs/tests'
 
 /**
@@ -71,9 +72,13 @@ export type MeasureId =
   | 'weight'
   | 'bmi'
   | 'systolic_bp'
+  | 'pulse'
   | 'total_cholesterol'
   | 'hdl_cholesterol'
   | 'fasting_glucose'
+  | 'alt'
+  | 'ggt'
+  | 'triglycerides'
 
 export interface Measure {
   id: MeasureId
@@ -83,8 +88,12 @@ export interface Measure {
   range: (input: AssessmentInput) => Range | null
 }
 
-function labRange(id: 'total_cholesterol' | 'hdl' | 'glucose', { sex }: AssessmentInput): Range {
-  const { range } = labTest(id)
+const GGT = REFERENCE_TESTS.find(({ id }) => id === 'ggt') as ReferenceTest
+
+type AskedTest = 'total_cholesterol' | 'hdl' | 'glucose' | 'alt' | 'triglycerides' | 'ggt'
+
+function labRange(id: AskedTest, { sex }: AssessmentInput): Range {
+  const { range } = id === 'ggt' ? GGT : labTest(id)
   return 'low' in range ? range : range[sex]
 }
 
@@ -111,6 +120,13 @@ export const MEASURES: Measure[] = [
     range: () => ({ low: null, high: 140 }),
   },
   {
+    id: 'pulse',
+    question: 'pulse',
+    value: (input) => input.pulse,
+    // Healthdirect; the lower limit is the one of the advice `pulse_outside`.
+    range: () => ({ low: 50, high: 100 }),
+  },
+  {
     id: 'total_cholesterol',
     question: 'total_cholesterol',
     value: (input) => input.total_cholesterol,
@@ -127,6 +143,24 @@ export const MEASURES: Measure[] = [
     question: 'fasting_glucose',
     value: (input) => input.fasting_glucose,
     range: (input) => labRange('glucose', input),
+  },
+  {
+    id: 'alt',
+    question: 'alt',
+    value: (input) => input.alt,
+    range: (input) => labRange('alt', input),
+  },
+  {
+    id: 'ggt',
+    question: 'ggt',
+    value: (input) => input.ggt,
+    range: (input) => labRange('ggt', input),
+  },
+  {
+    id: 'triglycerides',
+    question: 'triglycerides',
+    value: (input) => input.triglycerides,
+    range: (input) => labRange('triglycerides', input),
   },
 ]
 

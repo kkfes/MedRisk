@@ -31,6 +31,11 @@ export const advice = {
     'Check that you entered the value correctly. If you feel shaky, sweaty or confused now, take ' +
     'something sweet at once. Contact a doctor today.',
 
+  'advice.liver_urgent.title': 'Your ALT is far above the normal range',
+  'advice.liver_urgent.text':
+    'Check that you entered the value correctly. If it is right, contact a doctor today. Do ' +
+    'not drink alcohol or take paracetamol until then. If the skin or eyes turn yellow, or ' +
+    'with confusion or bleeding, call an ambulance.',
   'advice.quit_smoking.title': 'Stop smoking',
   'advice.quit_smoking.text':
     'One year after the last cigarette the risk of coronary heart disease is about half that of ' +
@@ -73,8 +78,9 @@ export const advice = {
     'test confirms it, check it every year. Movement and a healthy weight help to lower it.',
   'advice.lipids_outside.title': 'Show your cholesterol to a doctor',
   'advice.lipids_outside.text':
-    'At least one of your cholesterol values is outside the general range. Ask for a full lipid ' +
-    'profile with LDL cholesterol and which values are right for you.',
+    'At least one of your blood fats, cholesterol or triglycerides, is outside the general ' +
+    'range. Ask for a full lipid profile with LDL cholesterol and which values are right for ' +
+    'you.',
   'advice.check_lipids.title': 'Check your cholesterol',
   'advice.check_lipids.text':
     'Adults should have a lipid profile every four to six years. With heart disease, diabetes or ' +
@@ -104,6 +110,16 @@ export const advice = {
   'advice.glucose_low.text':
     'It can follow a long time without food or alcohol, or come from diabetes medicines. If you ' +
     'are treated for diabetes, tell your doctor soon.',
+  'advice.liver_outside.title': 'Show your liver test results to a doctor',
+  'advice.liver_outside.text':
+    'ALT or GGT is above the general range. Fat in the liver, alcohol, medicines and viral ' +
+    'hepatitis are common causes. Ask whether to repeat the test and what else to check.',
+  'advice.pulse_outside.title': 'Tell a doctor about your resting pulse',
+  'advice.pulse_outside.text':
+    'In most adults it is between 60 and 100 beats per minute. Fit people often have a slower ' +
+    'one, and coffee, worry or a fever make it faster. Measure it again after five minutes of ' +
+    'rest. If it stays above 100 or below 50, see a family doctor. With chest pain, ' +
+    'breathlessness or fainting call an ambulance.',
   'advice.underweight.title': 'Your weight is low for your height',
   'advice.underweight.text':
     'Your body mass index is {bmi}, the healthy range is 18.5 to 25. Do not lose weight. See a ' +

@@ -10,9 +10,13 @@ const UNITS: Record<MeasureId, TranslationKey> = {
   weight: 'unit.kg',
   bmi: 'unit.bmi',
   systolic_bp: 'unit.mmhg',
+  pulse: 'unit.bpm',
   total_cholesterol: 'unit.mmol',
   hdl_cholesterol: 'unit.mmol',
   fasting_glucose: 'unit.mmol',
+  alt: 'unit.per_litre',
+  ggt: 'unit.per_litre',
+  triglycerides: 'unit.mmol',
 }
 
 function measureTitle(id: MeasureId): string {

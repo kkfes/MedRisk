@@ -263,6 +263,18 @@ describe('the comparison with the range', () => {
     ).toEqual({ fasting_glucose: '5.55', hdl_cholesterol: '1.23' })
   })
 
+  it('takes the liver values too, GGT from the results without an explanation', () => {
+    const ggt = (value: string, unit = 'U/L') => ({ name: 'GGT', value, unit, sample: 'blood' as const })
+    const entries = [entry('alt', '34', 'U/L'), entry('triglycerides', '150', 'mg/dL')]
+    expect(questionnaireAnswers(entries, null, [ggt('28,5')])).toEqual({
+      alt: '34',
+      triglycerides: '1.69',
+      ggt: '28.5',
+    })
+    expect(questionnaireAnswers([], null, [ggt('<3')])).toEqual({})
+    expect(questionnaireAnswers([], null, [ggt('28', 'mmol/L')])).toEqual({})
+  })
+
   it('has a name for every test, and advice wherever it explains a result', () => {
     for (const { id } of LAB_TESTS) {
       expect(en).toHaveProperty([`labs.${id}`])
@@ -343,7 +355,7 @@ describe('the lab results page', () => {
     await next(user)
     await typeAnswer(user, 'weight', '70')
     await next(user)
-    for (const id of ['smoking', 'physical_activity', 'hypertension', 'diabetes', 'family_history'] as const) {
+    for (const id of ['smoking', 'physical_activity', 'hypertension', 'diabetes', 'gestational_diabetes', 'family_diabetes', 'family_heart'] as const) {
       await choose(user, id, 'no')
     }
     await skipToLast(user)

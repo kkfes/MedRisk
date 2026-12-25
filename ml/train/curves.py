@@ -1,10 +1,16 @@
-"""The served models (version 0.4.0): logistic regression whose slopes may change once or twice.
+"""The served models (since version 0.4.0): logistic regression whose slopes may change twice.
 
 Kidney disease, for example, hardly depends on age below 60 and strongly above it, which one
 straight line cannot express. Every measured answer gets three straight pieces, joined at the
 thirds of the training sample. No piece may point against medical knowledge, so a healthier answer
 never raises an estimate. The survey weights make the training sample resemble the population.
+
+Since version 0.5.0 every combination of skipped answers has a model of its own, trained without
+these answers. Before, a skipped answer counted as the median of the survey, and the kidney
+estimates of older people without a pressure value were too low.
 """
+
+from itertools import combinations
 
 import numpy as np
 import pandas as pd
@@ -16,7 +22,7 @@ from sklearn.model_selection import cross_val_score
 from data.download import fetch_nhanes
 from ml.evaluate.metrics import evaluate, paired_auc_difference, save_plots
 from ml.pipeline import nhanes
-from ml.pipeline.datasets import DATASETS, EXPECTED_SIGN, split
+from ml.pipeline.datasets import DATASETS, EXPECTED_SIGN, LIVER_TESTS, SKIPPABLE, split
 from ml.train import baseline
 from ml.train.baseline import (
     ROOT,
@@ -32,7 +38,15 @@ from ml.train.baseline import (
 
 REPORT_DIR = ROOT / "ml" / "reports" / "served"
 LATER_SURVEY = "NHANES August 2021 to August 2023"
-MEASURED = ("age", "bmi", "systolic_bp", "total_cholesterol", "hdl_cholesterol")
+MEASURED = (
+    "age", "bmi", "systolic_bp", "pulse", "total_cholesterol", "hdl_cholesterol", *LIVER_TESTS,
+)  # fmt: skip
+# A few people have values twenty times higher than others, so the models see the logarithm.
+LOGARITHMIC = LIVER_TESTS
+
+
+def to_scale(X: pd.DataFrame) -> pd.DataFrame:
+    return X.assign(**{name: np.log(X[name]) for name in X if name in LOGARITHMIC})
 
 
 def pieces(values: np.ndarray, knots: list[float]) -> np.ndarray:
@@ -55,6 +69,7 @@ class CurvedLogisticRegression(ClassifierMixin, BaseEstimator):
         weight = weight / weight.mean()
         self.classes_ = np.array([0, 1])
         self.features_ = list(X)
+        X = to_scale(X)
         self.medians_ = X.median()
         filled = X.fillna(self.medians_)
         self.knots_ = {
@@ -63,7 +78,7 @@ class CurvedLogisticRegression(ClassifierMixin, BaseEstimator):
             else []
             for name in self.features_
         }
-        columns = self.transform(X)
+        columns = self._columns(X)
         mean, scale = columns.mean(axis=0), columns.std(axis=0)
         design = np.column_stack([np.ones(len(y)), (columns - mean) / scale])
 
@@ -89,6 +104,9 @@ class CurvedLogisticRegression(ClassifierMixin, BaseEstimator):
         return self
 
     def transform(self, X: pd.DataFrame) -> np.ndarray:
+        return self._columns(to_scale(X))
+
+    def _columns(self, X: pd.DataFrame) -> np.ndarray:
         filled = X[self.features_].fillna(self.medians_)
         return np.column_stack(
             [pieces(filled[name].to_numpy(), self.knots_[name]) for name in self.features_]
@@ -114,15 +132,23 @@ class CurvedLogisticRegression(ClassifierMixin, BaseEstimator):
 def export_model(model: CurvedLogisticRegression, train: pd.DataFrame) -> dict:
     """The numbers needed for a prediction, so that the server needs no scikit-learn."""
     features, intercept = [], model.intercept_
+    scaled = to_scale(train[model.features_])
     for name, slopes in model.slopes().items():
-        filled = train[name].fillna(model.medians_[name])
+        logarithm = name in LOGARITHMIC
+
+        def in_unit(value: float, logarithm: bool = logarithm) -> float:
+            return float(np.exp(value) if logarithm else value)
+
+        filled = scaled[name].fillna(model.medians_[name])
         average_effect = float((pieces(filled.to_numpy(), model.knots_[name]) @ slopes).mean())
         intercept += average_effect
         features.append(
             {
                 "name": name,
-                "median": float(model.medians_[name]),
-                "mean": float(filled.mean()),
+                "logarithm": logarithm,
+                # In the unit of the answer; for a logarithm the mean is the geometric one.
+                "median": in_unit(model.medians_[name]),
+                "mean": in_unit(filled.mean()),
                 "min": float(train[name].min()),
                 "max": float(train[name].max()),
                 "knots": model.knots_[name],
@@ -152,6 +178,40 @@ def check(
     }
 
 
+def answered_sets(features: list[str]) -> list[list[str]]:
+    """The full list and what is left of it for every combination of skipped answers."""
+    optional = [name for name in features if name in (*SKIPPABLE, *LIVER_TESTS)]
+    return [
+        [name for name in features if name not in skipped]
+        for count in range(len(optional) + 1)
+        for skipped in combinations(optional, count)
+    ]
+
+
+def compare_answers(
+    train: pd.DataFrame, parts: dict[str, pd.DataFrame], sets: dict[str, list[str]]
+) -> dict:
+    """The served model against the models for people who skip answers or know more."""
+    report = {}
+    for title, features in sets.items():
+        weight = train["survey_weight"]
+        model = CurvedLogisticRegression().fit(train[features], train["target"], weight)
+        cv_auc = cross_val_score(
+            CurvedLogisticRegression(), train[features], train["target"],
+            cv=folds(), scoring="roc_auc", params=weights_for_fit(weight),
+        )  # fmt: skip
+        report[title] = {"features": features, "cv_roc_auc_mean": round(float(cv_auc.mean()), 4)}
+        for part, frame in parts.items():
+            probability = model.predict_proba(frame[features])[:, 1]
+            weighted = survey_weighted(frame, probability)
+            report[title][part] = {
+                "roc_auc": round(float(roc_auc_score(frame["target"], probability)), 4),
+                "observed_share": weighted["observed_share"],
+                "predicted_share": weighted["predicted_share"],
+            }
+    return report
+
+
 def run(name: str) -> tuple[dict, dict]:
     dataset = DATASETS[name]
     train, test = split(dataset.load())
@@ -172,7 +232,15 @@ def run(name: str) -> tuple[dict, dict]:
         f"{name}: {dataset.title}",
         REPORT_DIR / f"{name}.png",
     )
-    exported = export_model(model, train)
+    variants = [
+        export_model(
+            CurvedLogisticRegression().fit(train[answered], train["target"], weight), train
+        )
+        for answered in answered_sets([*features, *dataset.second_step])
+    ]
+    sets = {"skipped": [feature for feature in features if feature not in SKIPPABLE]}
+    if dataset.second_step:
+        sets["with_second_step"] = [*features, *dataset.second_step]
     report = {
         "features": features,
         "cv_roc_auc_mean": round(float(cv_auc.mean()), 4),
@@ -180,6 +248,7 @@ def run(name: str) -> tuple[dict, dict]:
         "test": check(test, *checked) | {
             "subgroups": subgroup_report(test, probability, dataset.subgroups)
         },
+        "other_answers": compare_answers(train, {"test": test, "later_survey": later}, sets),
         "later_survey": check(later, *checked) | {
             "dataset": LATER_SURVEY,
             "subgroups": subgroup_report(
@@ -197,7 +266,7 @@ def run(name: str) -> tuple[dict, dict]:
             train, features, CurvedLogisticRegression(), weight
         ),
         "metrics": {key: metrics[key] for key in ("roc_auc", "roc_auc_ci95", "brier")},
-        **exported,
+        "variants": variants,
     }
     return report, bundle
 

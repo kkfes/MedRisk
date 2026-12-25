@@ -31,7 +31,8 @@ def answers() -> dict:
         "smoking_status": random.choice(["no", "yes", "former"]),
         "physical_activity_150min": random.choice(["yes", "no"]),
         "diagnosed_hypertension": random.choice(["yes", "no"]),
-        "family_history": random.choice(["yes", "no"]),
+        "family_diabetes": random.choice(["yes", "no"]),
+        "family_heart": random.choice(["yes", "no"]),
     }
 
 

@@ -131,7 +131,7 @@ describe('the accounts (FR-05)', () => {
     const connected = await signedInMock([])
     const user = renderApp(connected, '/assessment')
 
-    await screen.findByText('Question 1 of 13')
+    await screen.findByText('Question 1 of 16')
     await answerRequired(user)
     await skipToLast(user)
 

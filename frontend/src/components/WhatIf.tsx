@@ -5,7 +5,7 @@ import type { AssessmentResult, WhatIfAnswer, WhatIfChange, WhatIfResult } from 
 import { formatNumber, t, type TranslationKey } from '../i18n'
 import type { QuestionId } from '../questionnaire/questions'
 import { riskChanges } from '../risk/compare'
-import { formatProbability } from '../risk/format'
+import { formatProbability, isWithheld } from '../risk/format'
 import {
   PRESSURE_STEP,
   WEIGHT_STEP,
@@ -46,7 +46,8 @@ export function WhatIf({ result }: { result: AssessmentResult }) {
         .whatIf(input, JSON.parse(key) as WhatIfChange)
         .then((data) => {
           if (!active) return
-          setOutcome({ key, data })
+          const risks = data.risks.filter(({ target }) => !isWithheld(target, input))
+          setOutcome({ key, data: { ...data, risks } })
           setError(null)
         })
         .catch((cause: unknown) => {

@@ -7,8 +7,8 @@ import type { TranslationKey } from '../i18n'
  * and the tests all read the same list, so a question can never be added to the
  * form without its rule. The ranges are the ones of the prototype (DIP-8).
  *
- * Nine questions are required, four are optional measurements that a
- * participant may not know — that is the limit of the FR-01 questionnaire.
+ * Ten questions are required, eleven for women. Eight are optional measurements that a
+ * participant may not know. Measurements that belong together share a screen.
  */
 export type QuestionId =
   | 'age'
@@ -16,14 +16,20 @@ export type QuestionId =
   | 'height'
   | 'weight'
   | 'systolic_bp'
+  | 'pulse'
   | 'total_cholesterol'
   | 'hdl_cholesterol'
   | 'fasting_glucose'
+  | 'alt'
+  | 'ggt'
+  | 'triglycerides'
   | 'smoking'
   | 'physical_activity'
   | 'hypertension'
   | 'diabetes'
-  | 'family_history'
+  | 'gestational_diabetes'
+  | 'family_diabetes'
+  | 'family_heart'
 
 /** The raw answers of the form. Everything is a string while the user types. */
 export type QuestionnaireValues = Record<QuestionId, string>
@@ -122,6 +128,19 @@ export const QUESTIONS: Question[] = [
     required: false,
   },
   {
+    id: 'pulse',
+    kind: 'number',
+    labelKey: 'question.pulse.label',
+    titleKey: 'question.pulse.title',
+    hintKey: 'question.pulse.hint',
+    unitKey: 'unit.bpm',
+    min: 30,
+    max: 220,
+    step: 1,
+    integer: true,
+    required: false,
+  },
+  {
     id: 'total_cholesterol',
     kind: 'number',
     labelKey: 'question.total_cholesterol.label',
@@ -156,6 +175,45 @@ export const QUESTIONS: Question[] = [
     unitKey: 'unit.mmol',
     min: 2,
     max: 30,
+    step: 0.01,
+    integer: false,
+    required: false,
+  },
+  {
+    id: 'alt',
+    kind: 'number',
+    labelKey: 'question.alt.label',
+    titleKey: 'question.alt.title',
+    hintKey: 'question.alt.hint',
+    unitKey: 'unit.per_litre',
+    min: 1,
+    max: 20000,
+    step: 0.01,
+    integer: false,
+    required: false,
+  },
+  {
+    id: 'ggt',
+    kind: 'number',
+    labelKey: 'question.ggt.label',
+    titleKey: 'question.ggt.title',
+    hintKey: 'question.ggt.hint',
+    unitKey: 'unit.per_litre',
+    min: 1,
+    max: 20000,
+    step: 0.01,
+    integer: false,
+    required: false,
+  },
+  {
+    id: 'triglycerides',
+    kind: 'number',
+    labelKey: 'question.triglycerides.label',
+    titleKey: 'question.triglycerides.title',
+    hintKey: 'question.triglycerides.hint',
+    unitKey: 'unit.mmol',
+    min: 0.1,
+    max: 60,
     step: 0.01,
     integer: false,
     required: false,
@@ -202,9 +260,29 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    id: 'family_history',
+    id: 'gestational_diabetes',
     kind: 'choice',
-    labelKey: 'question.family_history.label',
+    labelKey: 'question.gestational_diabetes.label',
+    required: true,
+    options: [
+      { value: 'no', labelKey: 'option.yesno.no' },
+      { value: 'yes', labelKey: 'option.yesno.yes' },
+    ],
+  },
+  {
+    id: 'family_diabetes',
+    kind: 'choice',
+    labelKey: 'question.family_diabetes.label',
+    required: true,
+    options: [
+      { value: 'no', labelKey: 'option.yesno.no' },
+      { value: 'yes', labelKey: 'option.yesno.yes' },
+    ],
+  },
+  {
+    id: 'family_heart',
+    kind: 'choice',
+    labelKey: 'question.family_heart.label',
     required: true,
     options: [
       { value: 'no', labelKey: 'option.yesno.no' },
@@ -213,43 +291,68 @@ export const QUESTIONS: Question[] = [
   },
 ]
 
-/** The questions of the second group — they can be skipped. */
-export const OPTIONAL_QUESTIONS = QUESTIONS.filter((question) => !question.required)
-
-/** A few questions that belong together. */
-export interface QuestionnaireSection {
-  titleKey: TranslationKey
+/** The questions of one screen: a single one, or a few measurements that belong together. */
+export interface Step {
+  /** The question over several measurements, for example of one blood test. */
+  titleKey?: TranslationKey
   questions: Question[]
 }
 
-function questionsById(...ids: QuestionId[]): Question[] {
-  return ids.map((id) => QUESTIONS.find((question) => question.id === id) as Question)
+/** A few screens that belong together. */
+export interface QuestionnaireSection {
+  titleKey: TranslationKey
+  steps: Step[]
+}
+
+function step(...ids: QuestionId[]): Step {
+  return {
+    questions: ids.map((id) => QUESTIONS.find((question) => question.id === id) as Question),
+  }
 }
 
 /** The sections of the form, as in the prototype (DIP-8). */
 export const SECTIONS: QuestionnaireSection[] = [
   {
     titleKey: 'questionnaire.section_about',
-    questions: questionsById('age', 'sex', 'height', 'weight'),
+    steps: [step('age'), step('sex'), step('height'), step('weight')],
   },
   {
     titleKey: 'questionnaire.section_lifestyle',
-    questions: questionsById(
-      'smoking',
-      'physical_activity',
-      'hypertension',
-      'diabetes',
-      'family_history',
-    ),
+    steps: [
+      step('smoking'),
+      step('physical_activity'),
+      step('hypertension'),
+      step('diabetes'),
+      step('gestational_diabetes'),
+      step('family_diabetes'),
+      step('family_heart'),
+    ],
   },
   {
     titleKey: 'questionnaire.section_measurements',
-    questions: OPTIONAL_QUESTIONS,
+    steps: [
+      step('systolic_bp', 'pulse'),
+      step('total_cholesterol'),
+      step('hdl_cholesterol'),
+      step('fasting_glucose'),
+      { ...step('alt', 'ggt', 'triglycerides'), titleKey: 'questionnaire.liver_title' },
+    ],
   },
 ]
 
-/** The questions in the order in which the form asks them, one per screen. */
-export const STEPS: Question[] = SECTIONS.flatMap((section) => section.questions)
+const STEPS: Step[] = SECTIONS.flatMap((section) => section.steps)
+
+/** The screens in the order in which the form asks them. Men are not asked about a pregnancy. */
+export function stepsFor({ sex }: Pick<QuestionnaireValues, 'sex'>): Step[] {
+  return sex === 'male'
+    ? STEPS.filter(({ questions }) => questions[0].id !== 'gestational_diabetes')
+    : STEPS
+}
+
+/** The screen with the question, as an index of `steps`. */
+export function stepOf(steps: Step[], id: QuestionId): number {
+  return steps.findIndex(({ questions }) => questions.some((question) => question.id === id))
+}
 
 /** An empty answer set. */
 export const EMPTY_VALUES: QuestionnaireValues = QUESTIONS.reduce(

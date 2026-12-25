@@ -15,7 +15,9 @@
         "hypertension",
         "smoking_current",
         "smoking_former",
-        "family_history",
+        "family_diabetes",
+        "family_heart",
+        "diagnosed_diabetes",
         "active"
       ],
       "best_parameters": {
@@ -24,85 +26,87 @@
         "n_estimators": 200,
         "num_leaves": 7
       },
-      "cv_roc_auc_lightgbm": 0.8389,
-      "cv_roc_auc_logistic": 0.8385,
+      "cv_roc_auc_lightgbm": 0.8473,
+      "cv_roc_auc_logistic": 0.8472,
       "preferred_model": "logistic_regression",
       "test": {
         "n": 7325,
         "events": 830,
-        "roc_auc": 0.8367,
+        "roc_auc": 0.8463,
         "roc_auc_ci95": [
-          0.8236,
-          0.85
+          0.8333,
+          0.8589
         ],
-        "brier": 0.083,
+        "brier": 0.0813,
         "brier_ci95": [
-          0.081,
-          0.0849
+          0.0791,
+          0.0833
         ],
         "brier_prevalence_reference": 0.1005,
-        "calibration_slope": 1.024,
-        "calibration_intercept": 0.055,
-        "threshold": 0.1415,
-        "sensitivity": 0.7566,
+        "calibration_slope": 1.045,
+        "calibration_intercept": 0.093,
+        "threshold": 0.1032,
+        "sensitivity": 0.8241,
         "sensitivity_ci95": [
-          0.7265,
-          0.7855
+          0.7976,
+          0.8518
         ],
-        "specificity": 0.7535,
+        "specificity": 0.7016,
         "specificity_ci95": [
-          0.744,
-          0.7647
+          0.6908,
+          0.713
         ],
         "bootstrap_repetitions": 1000
       },
-      "test_auc_difference_to_logistic": -0.0015,
+      "test_auc_difference_to_logistic": -0.0006,
       "test_auc_difference_ci95": [
-        -0.0043,
-        0.0015
+        -0.0034,
+        0.0022
       ],
       "subgroups": {
         "female": {
           "n": 3740,
           "events": 399,
-          "roc_auc": 0.8203
+          "roc_auc": 0.834
         },
         "male": {
           "n": 3585,
           "events": 431,
-          "roc_auc": 0.8511
+          "roc_auc": 0.8577
         },
         "age 20-39": {
           "n": 2363,
           "events": 41,
-          "roc_auc": 0.8168
+          "roc_auc": 0.8316
         },
         "age 40-59": {
           "n": 2493,
           "events": 193,
-          "roc_auc": 0.772
+          "roc_auc": 0.7891
         },
         "age 60+": {
           "n": 2469,
           "events": 596,
-          "roc_auc": 0.7252
+          "roc_auc": 0.744
         }
       },
       "mean_absolute_shap": {
-        "age": 1.0761,
-        "sex_male": 0.0815,
-        "bmi": 0.0289,
-        "hdl_cholesterol": 0.1512,
-        "hypertension": 0.4503,
-        "smoking_current": 0.1528,
-        "smoking_former": 0.0933,
-        "family_history": 0.2211,
-        "active": 0.0685
+        "age": 1.0403,
+        "sex_male": 0.0906,
+        "bmi": 0.0231,
+        "hdl_cholesterol": 0.1201,
+        "hypertension": 0.4339,
+        "smoking_current": 0.1573,
+        "smoking_former": 0.1038,
+        "family_diabetes": 0.059,
+        "family_heart": 0.1518,
+        "diagnosed_diabetes": 0.1357,
+        "active": 0.0669
       },
       "test_survey_weighted": {
-        "roc_auc": 0.8587,
+        "roc_auc": 0.8694,
         "observed_share": 0.0883,
-        "predicted_share": 0.0938
+        "predicted_share": 0.0934
       }
     },
     "t2d": {
@@ -113,7 +117,9 @@
         "systolic_bp",
         "hdl_cholesterol",
         "hypertension",
-        "family_history",
+        "family_diabetes",
+        "gestational_diabetes",
+        "pulse",
         "active"
       ],
       "best_parameters": {
@@ -122,84 +128,86 @@
         "n_estimators": 200,
         "num_leaves": 3
       },
-      "cv_roc_auc_lightgbm": 0.8259,
-      "cv_roc_auc_logistic": 0.8211,
+      "cv_roc_auc_lightgbm": 0.8398,
+      "cv_roc_auc_logistic": 0.8365,
       "preferred_model": "logistic_regression",
       "test": {
         "n": 7072,
         "events": 1363,
-        "roc_auc": 0.8188,
+        "roc_auc": 0.8337,
         "roc_auc_ci95": [
-          0.8079,
-          0.8297
+          0.8227,
+          0.844
         ],
-        "brier": 0.122,
+        "brier": 0.1175,
         "brier_ci95": [
-          0.1189,
-          0.1252
+          0.1144,
+          0.1208
         ],
         "brier_prevalence_reference": 0.1556,
-        "calibration_slope": 0.959,
-        "calibration_intercept": -0.057,
-        "threshold": 0.1777,
-        "sensitivity": 0.8019,
+        "calibration_slope": 1.011,
+        "calibration_intercept": -0.018,
+        "threshold": 0.1774,
+        "sensitivity": 0.8136,
         "sensitivity_ci95": [
-          0.7814,
-          0.821
+          0.7938,
+          0.8327
         ],
-        "specificity": 0.6765,
+        "specificity": 0.6894,
         "specificity_ci95": [
-          0.664,
-          0.6887
+          0.6774,
+          0.7017
         ],
         "bootstrap_repetitions": 1000
       },
-      "test_auc_difference_to_logistic": 0.006,
+      "test_auc_difference_to_logistic": 0.005,
       "test_auc_difference_ci95": [
-        0.0027,
-        0.0095
+        0.0017,
+        0.0083
       ],
       "subgroups": {
         "female": {
           "n": 3585,
           "events": 674,
-          "roc_auc": 0.8109
+          "roc_auc": 0.8326
         },
         "male": {
           "n": 3487,
           "events": 689,
-          "roc_auc": 0.8284
+          "roc_auc": 0.8362
         },
         "age 20-39": {
           "n": 2182,
           "events": 92,
-          "roc_auc": 0.778
+          "roc_auc": 0.8152
         },
         "age 40-59": {
           "n": 2365,
           "events": 473,
-          "roc_auc": 0.7762
+          "roc_auc": 0.7966
         },
         "age 60+": {
           "n": 2525,
           "events": 798,
-          "roc_auc": 0.7433
+          "roc_auc": 0.7596
         }
       },
       "mean_absolute_shap": {
-        "age": 0.8905,
-        "sex_male": 0.1039,
-        "bmi": 0.3138,
-        "systolic_bp": 0.1006,
-        "hdl_cholesterol": 0.3441,
-        "hypertension": 0.321,
-        "family_history": 0.4882,
-        "active": 0.137
+        "age": 0.9314,
+        "sex_male": 0.1544,
+        "bmi": 0.2875,
+        "systolic_bp": 0.0886,
+        "hdl_cholesterol": 0.3165,
+        "hypertension": 0.2974,
+        "family_diabetes": 0.4932,
+        "gestational_diabetes": 0.0796,
+        "pulse": 0.1875,
+        "active": 0.1097
       },
       "test_survey_weighted": {
-        "roc_auc": 0.8383,
+        "roc_auc": 0.8517,
         "observed_share": 0.1519,
-        "predicted_share": 0.1763
+        "predicted_share": 0.1756
       }
     },
     "ckd": {

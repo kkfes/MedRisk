@@ -119,7 +119,7 @@ describe('the content of the sheet', () => {
     expect(sheet.factors).toEqual([
       'Used to smoke',
       'Diagnosed with high blood pressure',
-      'Heart disease or diabetes in parents or siblings',
+      'Diabetes in parents or siblings',
       'Moves less than 150 minutes a week',
       'Body mass index 25.7 kg/m²',
       'Systolic blood pressure 142 mmHg (2026-01-12: 130)',
@@ -127,7 +127,26 @@ describe('the content of the sheet', () => {
       'HDL cholesterol 1.1 mmol/L',
       'Fasting glucose 6.4 mmol/L',
     ])
-    expect(sheet.answers).toEqual(['no diagnosis of diabetes'])
+    expect(sheet.answers).toEqual([
+      'no diagnosis of diabetes',
+      'no diabetes during a pregnancy',
+      'no heart attack or angina before 50 in parents or siblings',
+      'Resting pulse 72 beats/min',
+    ])
+  })
+
+  it('names the family answer of an older questionnaire', () => {
+    const { family_diabetes, family_heart, ...input } = RECORD.input
+    expect([family_diabetes, family_heart]).toEqual(['yes', 'no'])
+    const { factors } = buildSheet({ ...RECORD, input: { ...input, family_history: 'yes' } }, [], [])
+    expect(factors).toContain('Heart disease or diabetes in parents or siblings')
+  })
+
+  it('shows no kidney estimate below 40 years', () => {
+    const at = (age: number) => buildSheet({ ...RECORD, input: { ...RECORD.input, age } }, [], []).estimates
+    expect(at(39)).toHaveLength(3)
+    expect(at(39).join()).not.toMatch(/kidney/i)
+    expect(at(40)).toHaveLength(4)
   })
 
   it('takes a laboratory result instead of the same value from the questionnaire', () => {

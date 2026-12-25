@@ -724,6 +724,11 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://www.healthdirect.gov.au/neutropenia',
   },
+  healthdirect_pulse: {
+    label: 'source.healthdirect_pulse',
+    language: 'en',
+    url: 'https://www.healthdirect.gov.au/resting-heart-rate',
+  },
 } satisfies Record<string, Source>
 
 export type SourceId = keyof typeof SOURCE_LIST
@@ -841,6 +846,7 @@ export const ADVICE_SOURCES: Record<RecommendationId, SourceId[]> = {
   pressure_urgent: ['aha_pressure'],
   glucose_urgent: ['rcpath', 'nhs_high_sugar'],
   glucose_very_low: ['rcpath', 'nhs_low_sugar'],
+  liver_urgent: ['rcpath', 'hse_liver', 'mayo_liver_failure'],
   quit_smoking: ['who_tobacco'],
   move_more: ['who_activity', 'who_activity_europe'],
   lose_weight: ['kz_obesity', 'cdc_weight', 'niddk_liver'],
@@ -850,7 +856,7 @@ export const ADVICE_SOURCES: Record<RecommendationId, SourceId[]> = {
   diabetes_checks: ['kz_t2d'],
   check_glucose: ['kz_prediabetes', 'ada'],
   glucose_raised: ['kz_prediabetes', 'ada'],
-  lipids_outside: ['kz_lipids', 'nhs_cholesterol'],
+  lipids_outside: ['kz_lipids', 'nhs_cholesterol', 'medline_triglycerides'],
   check_lipids: ['cdc_cholesterol'],
   check_kidneys: ['kz_ckd', 'kdigo'],
   check_liver: ['easl'],
@@ -858,6 +864,8 @@ export const ADVICE_SOURCES: Record<RecommendationId, SourceId[]> = {
   pressure_low: ['nhs_low_pressure'],
   glucose_high: ['kz_t2d', 'ada'],
   glucose_low: ['nhs_low_sugar'],
+  liver_outside: ['kz_fatty_liver', 'aafp_liver', 'medline_alt'],
+  pulse_outside: ['healthdirect_pulse'],
   underweight: ['who_diet_europe', 'nhs_malnutrition'],
   raised_estimates: [],
   routine_visit: [],

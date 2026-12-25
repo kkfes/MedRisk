@@ -9,7 +9,7 @@ import { findSigns, type LabSign } from '../labs/signs'
 import { formatDay, rangeText, seriesName } from '../labs/text'
 import type { LabTestId } from '../labs/tests'
 import { variationOf } from '../labs/variation'
-import { RISK_CATEGORY_LABELS, RISK_TARGETS, formatProbability } from '../risk/format'
+import { RISK_CATEGORY_LABELS, RISK_TARGETS, formatProbability, withoutWithheld } from '../risk/format'
 import { MEASURES, formatDate, measurePoints, type MeasureId } from '../risk/trend'
 import { buildQuestions, type DoctorQuestion } from './questions'
 
@@ -195,19 +195,34 @@ const LAB_OF: Partial<Record<MeasureId, LabTestId>> = {
   total_cholesterol: 'total_cholesterol',
   hdl_cholesterol: 'hdl',
   fasting_glucose: 'glucose',
+  alt: 'alt',
+  triglycerides: 'triglycerides',
 }
 
 const MEASURE_UNITS: Record<MeasureId, TranslationKey> = {
   weight: 'unit.kg',
   bmi: 'unit.bmi',
   systolic_bp: 'unit.mmhg',
+  pulse: 'unit.bpm',
   total_cholesterol: 'unit.mmol',
   hdl_cholesterol: 'unit.mmol',
   fasting_glucose: 'unit.mmol',
+  alt: 'unit.per_litre',
+  ggt: 'unit.per_litre',
+  triglycerides: 'unit.mmol',
 }
 
 const measureName = (id: MeasureId) =>
   id === 'weight' || id === 'bmi' ? t('measure.bmi') : t(`question.${id}.label`)
+
+type Told =
+  | 'active'
+  | 'hypertension'
+  | 'diabetes'
+  | 'gestational'
+  | 'family_diabetes'
+  | 'family_heart'
+  | 'family'
 
 function answerParts(result: AssessmentResult, history: AssessmentSummary[], known: Set<LabTestId>) {
   const { input } = result
@@ -217,9 +232,12 @@ function answerParts(result: AssessmentResult, history: AssessmentSummary[], kno
   if (input.smoking_status === 'yes') factors.push(t('doctor.smokes'))
   if (input.smoking_status === 'former') factors.push(t('doctor.smoked'))
   if (input.smoking_status === 'no') answers.push(t('doctor.smokes_not'))
-  const told: Array<['active' | 'hypertension' | 'diabetes' | 'family', string | undefined, string]> = [
+  const told: Array<[Told, string | undefined, string]> = [
     ['hypertension', input.diagnosed_hypertension, 'yes'],
     ['diabetes', input.diagnosed_diabetes, 'yes'],
+    ['gestational', input.gestational_diabetes, 'yes'],
+    ['family_diabetes', input.family_diabetes, 'yes'],
+    ['family_heart', input.family_heart, 'yes'],
     ['family', input.family_history, 'yes'],
     ['active', input.physical_activity_150min, 'no'],
   ]
@@ -255,11 +273,12 @@ function answerParts(result: AssessmentResult, history: AssessmentSummary[], kno
 }
 
 export function buildSheet(
-  result: AssessmentResult | null,
+  record: AssessmentResult | null,
   history: AssessmentSummary[],
   reports: LabReport[],
   owner: Person = UNKNOWN_PERSON,
 ): DoctorSheet {
+  const result = record && withoutWithheld(record)
   const { important, known, ...labs } = labParts(reports, owner)
   const { signs } = findSigns(reports, owner.birthDate)
   const input = result?.input

@@ -48,8 +48,8 @@ export type FactorDirection = 'increases' | 'decreases';
 /**
  * The questionnaire input (FR-01).
  *
- * Nine answers are mandatory, four are optional; the optional ones are the
- * laboratory and blood-pressure measurements that the participant may not know.
+ * The optional ones are the measurements that the participant may not know, and answers
+ * that records of older versions of the questionnaire do not have.
  */
 export interface AssessmentInput {
   /** Age in years, 18 … 90. */
@@ -61,19 +61,34 @@ export interface AssessmentInput {
   weight_kg: number;
   /** Systolic blood pressure in mmHg, 80 … 250. Optional. */
   systolic_bp?: number;
+  /** Resting pulse in beats per minute, 30 … 220. Optional. */
+  pulse?: number;
   /** Total cholesterol in mmol/L, 2 … 15. Optional. */
   total_cholesterol?: number;
   /** HDL cholesterol in mmol/L, 0.5 … 4. Optional. */
   hdl_cholesterol?: number;
   /** Fasting glucose in mmol/L, 2 … 30. Optional. */
   fasting_glucose?: number;
+  /** ALT in U/L, 1 … 20000. Optional. */
+  alt?: number;
+  /** GGT in U/L, 1 … 20000. Optional. */
+  ggt?: number;
+  /** Triglycerides in mmol/L, 0.1 … 60. Optional. */
+  triglycerides?: number;
   smoking_status: SmokingStatus;
   /** At least 150 minutes of physical activity per week. */
   physical_activity_150min: YesNo;
   diagnosed_hypertension: YesNo;
   /** Missing in the records made before version 0.3.0 of the models. */
   diagnosed_diabetes?: YesNo;
-  family_history: YesNo;
+  /** Diabetes in a pregnancy; women only. */
+  gestational_diabetes?: YesNo;
+  /** Diabetes of a parent, brother or sister. */
+  family_diabetes?: YesNo;
+  /** Heart attack or angina of a parent, brother or sister before the age of 50. */
+  family_heart?: YesNo;
+  /** Heart disease or diabetes in the family: only in records made before version 0.5.0. */
+  family_history?: YesNo;
 }
 
 /** One risk estimate (FR-02, FR-03). */
@@ -108,6 +123,7 @@ export type RecommendationId =
   | 'pressure_urgent'
   | 'glucose_urgent'
   | 'glucose_very_low'
+  | 'liver_urgent'
   | 'quit_smoking'
   | 'move_more'
   | 'lose_weight'
@@ -125,6 +141,8 @@ export type RecommendationId =
   | 'pressure_low'
   | 'glucose_high'
   | 'glucose_low'
+  | 'liver_outside'
+  | 'pulse_outside'
   | 'underweight'
   | 'raised_estimates'
   | 'routine_visit';
@@ -157,7 +175,7 @@ export interface AssessmentResult {
   input: AssessmentInput;
   /** Answers the current model cannot use, as keys of `AssessmentInput`. */
   unused_inputs?: string[];
-  /** Skipped answers that the model replaced with a typical value. */
+  /** Skipped answers: the estimates were made without them. */
   imputed_inputs?: string[];
 }
 

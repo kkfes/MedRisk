@@ -200,6 +200,8 @@ const QUESTION_OF: Partial<Record<LabTestId, QuestionId>> = {
   total_cholesterol: 'total_cholesterol',
   hdl: 'hdl_cholesterol',
   glucose: 'fasting_glucose',
+  alt: 'alt',
+  triglycerides: 'triglycerides',
 }
 
 /**
@@ -209,17 +211,26 @@ const QUESTION_OF: Partial<Record<LabTestId, QuestionId>> = {
 export function questionnaireAnswers(
   entries: LabEntry[],
   fasting: LabConditions['fasting'] = null,
+  others: OtherResult[] = [],
 ): Partial<QuestionnaireValues> {
   const answers: Partial<QuestionnaireValues> = {}
+  const add = (id: QuestionId | undefined, value: number | null) => {
+    const question = QUESTIONS.find((entry) => entry.id === id)
+    if (question?.kind !== 'number' || value === null) return
+    const rounded = Math.round(value * 100) / 100
+    if (rounded >= question.min && rounded <= question.max) answers[question.id] = String(rounded)
+  }
   for (const entry of entries) {
-    const question = QUESTIONS.find(({ id }) => id === QUESTION_OF[entry.testId])
-    const value = parseValue(entry.value)
     if (entry.testId === 'glucose' && fasting === 'no') continue
-    if (question?.kind !== 'number' || value === null) continue
-    const rounded = Math.round(value * factorOf(entry) * 100) / 100
-    if (rounded >= question.min && rounded <= question.max) {
-      answers[question.id] = String(rounded)
-    }
+    const value = parseValue(entry.value)
+    add(QUESTION_OF[entry.testId], value && value * factorOf(entry))
+  }
+  // GGT has no explanation of its own, so it stands among the other results.
+  for (const result of others) {
+    const known = findReference(result)
+    if (known?.test.id !== 'ggt') continue
+    const value = parseValue(result.value)
+    add('ggt', value && value * known.unit.factor)
   }
   return answers
 }

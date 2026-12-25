@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 from ml.train import baseline, candidate, curves
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 BUNDLE_PATH = baseline.ROOT / "models" / "risk_model.json"
 
 if __name__ == "__main__":
@@ -19,7 +19,7 @@ if __name__ == "__main__":
     baseline.write_json(
         BUNDLE_PATH,
         {
-            "schema_version": 2,
+            "schema_version": 3,
             "version": VERSION,
             "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "models": served,

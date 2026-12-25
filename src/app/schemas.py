@@ -25,6 +25,7 @@ RecommendationId = Literal[
     "pressure_urgent",
     "glucose_urgent",
     "glucose_very_low",
+    "liver_urgent",
     "quit_smoking",
     "move_more",
     "lose_weight",
@@ -38,8 +39,10 @@ RecommendationId = Literal[
     "check_lipids",
     "check_kidneys",
     "check_liver",
+    "liver_outside",
     "pressure_high",
     "pressure_low",
+    "pulse_outside",
     "glucose_high",
     "glucose_low",
     "underweight",
@@ -55,7 +58,7 @@ def measurement(low: float, high: float):
 
 
 class AssessmentInput(BaseModel):
-    """The questionnaire (FR-01). The four laboratory and pressure values are optional."""
+    """The questionnaire (FR-01). The laboratory values, the pressure and the pulse are optional."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -64,15 +67,33 @@ class AssessmentInput(BaseModel):
     height_cm: Annotated[float, measurement(120, 230)]
     weight_kg: Annotated[float, measurement(30, 250)]
     systolic_bp: Annotated[int, Field(ge=80, le=250)] | None = None
+    pulse: Annotated[int, Field(ge=30, le=220)] | None = None
     total_cholesterol: Annotated[float, measurement(2, 15)] | None = None
     hdl_cholesterol: Annotated[float, measurement(0.5, 4)] | None = None
     fasting_glucose: Annotated[float, measurement(2, 30)] | None = None
+    alt: Annotated[float, measurement(1, 20000)] | None = None
+    ggt: Annotated[float, measurement(1, 20000)] | None = None
+    triglycerides: Annotated[float, measurement(0.1, 60)] | None = None
     smoking_status: Literal["no", "yes", "former"]
     physical_activity_150min: YesNo
     diagnosed_hypertension: YesNo
     # Optional, because the records made before version 0.3.0 do not have it.
     diagnosed_diabetes: YesNo | None = None
-    family_history: YesNo
+    # Only women are asked.
+    gestational_diabetes: YesNo | None = None
+    family_diabetes: YesNo | None = None
+    # A heart attack or angina of a parent, a brother or a sister before the age of 50.
+    family_heart: YesNo | None = None
+    # The one question about heart disease or diabetes before version 0.5.0 of the models.
+    family_history: YesNo | None = None
+
+    @model_validator(mode="after")
+    def check_answers(self):
+        if self.family_history is None and None in (self.family_diabetes, self.family_heart):
+            raise ValueError("family_diabetes and family_heart are required")
+        if self.sex == "male" and self.gestational_diabetes is not None:
+            raise ValueError("gestational_diabetes is a question for women")
+        return self
 
     @model_serializer(mode="wrap")
     def omit_skipped_answers(self, handler):
@@ -122,7 +143,9 @@ class AssessmentResult(BaseModel):
     disclaimer: str
     input: AssessmentInput
     unused_inputs: list[str] = Field(description="Answers that did not influence the estimates.")
-    imputed_inputs: list[str] = Field(description="Skipped answers replaced by a typical value.")
+    imputed_inputs: list[str] = Field(
+        description="Skipped answers: the estimates were made without them."
+    )
 
 
 class WhatIfChange(BaseModel):

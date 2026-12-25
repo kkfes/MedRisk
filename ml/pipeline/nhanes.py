@@ -11,7 +11,7 @@ import pandas as pd
 CYCLES = ("G", "H", "I", "P")  # 2011-2012, 2013-2014, 2015-2016, 2017-March 2020
 LATER_CYCLE = "L"  # August 2021-August 2023, never used for training or for a choice
 FILES = ("DEMO", "BMX", "TCHOL", "HDL", "GLU", "GHB", "MCQ", "DIQ", "BPQ", "SMQ", "PAQ",
-         "BIOPRO", "ALB_CR")  # fmt: skip
+         "BIOPRO", "ALB_CR", "RHQ")  # fmt: skip
 OUTCOMES = ("cvd", "t2d", "ckd", "fld")
 CARDIOVASCULAR = ["MCQ160B", "MCQ160C", "MCQ160D", "MCQ160E", "MCQ160F"]
 # Question, days per week, minutes per day, and the WHO weight: a vigorous minute counts twice.
@@ -25,7 +25,8 @@ ACTIVITIES = (
 # The later cycle asks about leisure only: times, unit of time, minutes, and the same weight.
 LATER_ACTIVITIES = (("PAD790Q", "PAD790U", "PAD800", 1), ("PAD810Q", "PAD810U", "PAD820", 2))
 TIMES_PER_WEEK = {b"D": 7, b"W": 1, b"M": 12 / 52, b"Y": 1 / 52}
-NOT_ASKED_LATER = ("MCQ300A", "MCQ300C")  # the family history
+# The family history and diabetes in a pregnancy.
+NOT_ASKED_LATER = ("MCQ300A", "MCQ300C", "RHQ162")
 SURVEY_YEARS = 9.2
 FATTY_LIVER_CAP = 285  # dB/m, ultrasound attenuation of the liver (Siddiqui et al., 2019)
 
@@ -55,9 +56,20 @@ def load_cycle(directory: Path, cycle: str) -> pd.DataFrame:
     # Since 2017 the pressure is measured by another device and stored under other names.
     pressure, prefix = (read("BPXO"), "BPXOSY") if prepandemic or later else (read("BPX"), "BPXSY")
     frame["systolic_bp"] = pressure[[f"{prefix}{i}" for i in (1, 2, 3)]].mean(axis=1)
+    frame["pulse"] = resting_pulse(pressure)
     weight, years = ("WTMECPRP", 3.2) if prepandemic else ("WTMEC2YR", 2)
     frame["survey_weight"] = frame[weight] * years / SURVEY_YEARS
     return frame
+
+
+def resting_pulse(pressure: pd.DataFrame) -> pd.Series:
+    """Beats per minute, measured together with the pressure.
+
+    A zero means "not measured", and the SAS files store it as a tiny number.
+    """
+    if "BPXPLS" in pressure:
+        return pressure["BPXPLS"].where(pressure["BPXPLS"] >= 1)
+    return pressure[["BPXOPLS1", "BPXOPLS2", "BPXOPLS3"]].mean(axis=1)
 
 
 def yes(answers: pd.Series) -> pd.Series:
@@ -69,6 +81,14 @@ def any_yes(answers: pd.DataFrame) -> np.ndarray:
     """One yes is enough, but a no needs every answer to be a no."""
     known = answers.apply(yes)
     return np.where((known == 1).any(axis=1), 1.0, np.where((known == 0).all(axis=1), 0.0, np.nan))
+
+
+def gestational_diabetes(raw: pd.DataFrame) -> np.ndarray:
+    """A doctor has found diabetes in a pregnancy. Borderline is not a diagnosis.
+
+    Only women who have been pregnant were asked, so for everybody else the answer is no.
+    """
+    return ((raw["RIAGENDR"] == 2) & (raw["RHQ162"] == 1)).astype(float).to_numpy()
 
 
 def active_150_minutes(raw: pd.DataFrame) -> np.ndarray:
@@ -136,9 +156,16 @@ def prepare(raw: pd.DataFrame) -> pd.DataFrame:
             "hypertension": yes(raw["BPQ020"]),
             "smoking_current": np.where(smoked == 0, 0.0, np.where(smoked == 1, now, np.nan)),
             "smoking_former": np.where(smoked == 0, 0.0, np.where(smoked == 1, 1 - now, np.nan)),
-            "family_history": any_yes(raw[["MCQ300A", "MCQ300C"]]),
+            "family_diabetes": yes(raw["MCQ300C"]),
+            # A heart attack or angina before the age of 50.
+            "family_heart": yes(raw["MCQ300A"]),
             # Borderline diabetes is not a diagnosis.
             "diagnosed_diabetes": raw["DIQ010"].map({1: 1.0, 2: 0.0, 3: 0.0}),
+            "gestational_diabetes": gestational_diabetes(raw),
+            "pulse": raw["pulse"],
+            "alt": raw["LBXSATSI"],
+            "ggt": raw["LBXSGTSI"],
+            "triglycerides": raw["LBDSTRSI"],
             "active": raw["active"] if "active" in raw else active_150_minutes(raw),
             "survey_weight": raw["survey_weight"],
             "cvd": any_yes(raw[CARDIOVASCULAR]),

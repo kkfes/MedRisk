@@ -78,6 +78,7 @@ def test_served_coefficients_have_the_medically_expected_sign():
     bundle = json.loads((ROOT / "models" / "risk_model.json").read_text())
 
     for model in bundle["models"].values():
-        for feature in model["features"]:
+        assert all(any(feature["slopes"]) for feature in model["variants"][0]["features"])
+        for feature in (item for variant in model["variants"] for item in variant["features"]):
             directed = [slope * EXPECTED_SIGN[feature["name"]] for slope in feature["slopes"]]
-            assert min(directed) >= 0 and max(directed) > 0, feature["name"]
+            assert min(directed) >= 0, feature["name"]

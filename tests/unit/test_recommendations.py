@@ -12,7 +12,7 @@ HEALTHY = {
     "age": 30, "sex": "female", "height_cm": 165, "weight_kg": 60, "systolic_bp": 112,
     "total_cholesterol": 4.5, "hdl_cholesterol": 1.5, "fasting_glucose": 5.0,
     "smoking_status": "no", "physical_activity_150min": "yes", "diagnosed_hypertension": "no",
-    "diagnosed_diabetes": "no", "family_history": "no",
+    "diagnosed_diabetes": "no", "family_diabetes": "no", "family_heart": "no",
 }  # fmt: skip
 SITE_FILES = {"en": "advice.ts", "ru": "advice.ru.ts", "kk": "advice.kk.ts"}
 SITE_TEXTS = [ROOT / "frontend/src/i18n" / name for name in SITE_FILES.values()]
@@ -47,8 +47,15 @@ def test_a_healthy_person_gets_only_the_advice_for_everybody():
         ({"systolic_bp": None}, "tests", "measure_pressure"),
         ({"fasting_glucose": 5.6}, "tests", "glucose_raised"),
         ({"fasting_glucose": None, "age": 35}, "tests", "check_glucose"),
-        ({"fasting_glucose": None, "weight_kg": 80, "family_history": "yes"}, "tests",
+        ({"fasting_glucose": None, "weight_kg": 80, "family_diabetes": "yes"}, "tests",
          "check_glucose"),
+        ({"fasting_glucose": None, "gestational_diabetes": "yes"}, "tests", "check_glucose"),
+        ({"triglycerides": 1.8}, "tests", "lipids_outside"),
+        ({"alt": 41}, "doctor", "liver_outside"),
+        ({"ggt": 41}, "doctor", "liver_outside"),
+        ({"alt": 600}, "today", "liver_urgent"),
+        ({"pulse": 101}, "doctor", "pulse_outside"),
+        ({"pulse": 49}, "doctor", "pulse_outside"),
         ({"diagnosed_diabetes": "yes"}, "tests", "diabetes_checks"),
         ({"total_cholesterol": None}, "tests", "check_lipids"),
         ({"total_cholesterol": 5.1}, "tests", "lipids_outside"),
@@ -83,6 +90,10 @@ def test_an_answer_leads_to_its_advice(changes, group, expected):
         ({"total_cholesterol": None, "hdl_cholesterol": 1.1}, "check_lipids"),
         ({"diagnosed_diabetes": "yes", "fasting_glucose": 6.0}, "glucose_raised"),
         ({"weight_kg": 50}, "lose_weight"),
+        ({"ggt": 41, "sex": "male"}, "liver_outside"),
+        ({"alt": 600}, "liver_outside"),
+        ({"alt": 41, "raised": ["fld"]}, "check_liver"),
+        ({"pulse": 100}, "pulse_outside"),
     ],
 )  # fmt: skip
 def test_advice_that_does_not_fit_is_left_out(changes, absent):

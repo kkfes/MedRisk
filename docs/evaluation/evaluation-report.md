@@ -1,6 +1,6 @@
-# Evaluation Report v4 (DIP-15, DIP-21 to DIP-24, DIP-27)
+# Evaluation Report v5 (DIP-15, DIP-21 to DIP-24, DIP-27)
 
-**Date:** 25 December 2026 · **Served version:** `0.4.0`, curved logistic regression trained on NHANES
+**Date:** 25 December 2026 · **Served version:** `0.5.0`, curved logistic regression trained on NHANES
 **Machine-readable results:** `ml/reports/served/metrics.json`, `ml/reports/baseline/metrics.json`,
 `ml/reports/lightgbm/metrics.json`
 
@@ -11,35 +11,34 @@ python -m ml.train     # downloads the data, trains, writes the reports and mode
 Method: stratified 70/30 split with seed 42; tuning on the training part only; 95 % intervals from
 1,000 stratified bootstrap draws of the test part.
 
-## What changed in version 0.4.0
+## What changed in version 0.5.0
 
-The questionnaire stays the same. Three things are new:
+1. **A better family question.** "Heart disease or diabetes in the family" was one question. Now there are
+   two: diabetes, and a heart attack or angina before the age of 50, as NHANES asks it.
+2. **Two new questions**: diabetes in a pregnancy (women only) and the resting pulse, which can be skipped.
+3. **A second step for the liver.** ALT, GGT and triglycerides are optional. The estimate without them stays
+   as it was in 0.4.0.
+4. **The heart model uses the diagnosis of diabetes**, which the questionnaire asks for anyway.
+5. **A model for every combination of skipped answers.** Before, the typical value took the place of a skipped
+   one. That made some estimates too low: for people of 65 and older who skipped pressure and HDL
+   cholesterol the kidney estimate was 31 % on average, but 37 % had signs of the disease.
 
-1. **Curves.** Age, BMI, pressure and cholesterol may act with a different strength in different
-   ranges: three straight pieces, joined at the thirds of the training sample. For example, the
-   kidney estimate hardly depends on age below 60 and strongly above it. No piece may point against
-   medical knowledge, so a healthier answer never raises an estimate.
-2. **Survey weights** in the training. NHANES invites some groups more often than others. Without
-   the weights the diabetes estimates were too high for the general population.
-3. **A corrected sample.** Up to version 0.3.0 the data contained 1,355 people who were interviewed
-   but never examined, although the reports said that everybody was examined. In the heart data they
-   were 5 %, in the diabetes data 0.7 % and all of them ill; the kidney and liver data had none.
-   They are removed now from both parts, and nobody moved between the training and the test part.
-   This is why the heart and diabetes results of the plain logistic regression below differ from
-   report v3 (0.842 and 0.815 there).
+The kidney model did not change. The site shows no kidney percentage below 40 years any more, see the subgroups.
 
 ## Results on the held-out test set
 
 | Outcome | Model | CV AUC (train) | Test AUC (95 % CI) | Brier | Prevalence only |
 |---|---|---|---|---|---|
 | Cardiovascular disease | Age only | 0.795 | 0.792 (0.777 to 0.807) | 0.088 | 0.101 |
-| Cardiovascular disease | Plain logistic | 0.839 | 0.838 (0.825 to 0.851) | 0.083 | 0.101 |
-| Cardiovascular disease | Curved logistic, **served** | 0.838 | **0.838 (0.825 to 0.851)** | 0.083 | 0.101 |
-| Cardiovascular disease | LightGBM | 0.839 | 0.837 (0.824 to 0.850) | 0.083 | 0.101 |
+| Cardiovascular disease | Version 0.4.0 | 0.838 | 0.838 (0.825 to 0.851) | 0.083 | 0.101 |
+| Cardiovascular disease | Plain logistic | 0.847 | 0.847 (0.834 to 0.860) | 0.081 | 0.101 |
+| Cardiovascular disease | Curved logistic, **served** | 0.846 | **0.846 (0.833 to 0.859)** | 0.081 | 0.101 |
+| Cardiovascular disease | LightGBM | 0.847 | 0.846 (0.833 to 0.859) | 0.081 | 0.101 |
 | Diabetes | Age only | 0.728 | 0.710 (0.696 to 0.722) | 0.145 | 0.156 |
-| Diabetes | Plain logistic | 0.821 | 0.813 (0.802 to 0.824) | 0.124 | 0.156 |
-| Diabetes | Curved logistic, **served** | 0.824 | **0.817 (0.806 to 0.828)** | 0.124 | 0.156 |
-| Diabetes | LightGBM | 0.826 | 0.819 (0.808 to 0.830) | 0.122 | 0.156 |
+| Diabetes | Version 0.4.0 | 0.824 | 0.817 (0.806 to 0.828) | 0.124 | 0.156 |
+| Diabetes | Plain logistic | 0.837 | 0.829 (0.817 to 0.839) | 0.119 | 0.156 |
+| Diabetes | Curved logistic, **served** | 0.838 | **0.832 (0.821 to 0.843)** | 0.119 | 0.156 |
+| Diabetes | LightGBM | 0.840 | 0.834 (0.823 to 0.844) | 0.118 | 0.156 |
 | Chronic kidney disease | Age only | 0.744 | 0.739 (0.723 to 0.755) | 0.133 | 0.153 |
 | Chronic kidney disease | Plain logistic | 0.783 | 0.775 (0.761 to 0.791) | 0.126 | 0.153 |
 | Chronic kidney disease | Curved logistic, **served** | 0.790 | **0.785 (0.770 to 0.800)** | 0.123 | 0.153 |
@@ -48,6 +47,7 @@ The questionnaire stays the same. Three things are new:
 | Fatty liver disease | Plain logistic | 0.805 | 0.810 (0.792 to 0.827) | 0.171 | 0.234 |
 | Fatty liver disease | Curved logistic, **served** | 0.807 | **0.818 (0.801 to 0.835)** | 0.167 | 0.234 |
 | Fatty liver disease | LightGBM | 0.808 | 0.818 (0.801 to 0.835) | 0.166 | 0.234 |
+| Fatty liver disease | **Served, with ALT, GGT and triglycerides** | 0.828 | **0.837** | | 0.234 |
 
 The test parts have 7,325 people (830 events), 7,072 (1,363), 6,901 (1,307) and 2,219 (825).
 
@@ -58,36 +58,70 @@ finished models work on people who were examined later.
 
 | Outcome | People (events) | Plain logistic | Curved logistic, **served** (95 % CI) | Difference (95 % CI) |
 |---|---|---|---|---|
-| Cardiovascular disease | 5,995 (773) | 0.828 | **0.828 (0.814 to 0.841)** | −0.002 to 0.001 |
-| Diabetes | 5,779 (1,091) | 0.794 | **0.802 (0.789 to 0.815)** | 0.005 to 0.011 |
+| Cardiovascular disease | 5,995 (773) | 0.835 | **0.834 (0.821 to 0.848)** | −0.002 to 0.001 |
+| Diabetes | 5,779 (1,091) | 0.803 | **0.810 (0.797 to 0.822)** | 0.004 to 0.010 |
 | Chronic kidney disease | 5,437 (1,053) | 0.789 | **0.799 (0.784 to 0.814)** | 0.005 to 0.016 |
 | Fatty liver disease | 5,276 (1,828) | 0.822 | **0.827 (0.815 to 0.838)** | 0.002 to 0.007 |
 
-This cycle does not ask about the family history, and it asks about activity in another way. The
-family history is therefore treated as a skipped answer, which means "no". So the heart and diabetes
-models give too low values here (7.9 % against 9.7 %, and 9.9 % against 15.6 %), and this check says
-nothing about their calibration. The kidney and liver models do not use the family history: 15.4 %
-against 15.7 %, and 36.2 % against 34.7 %.
+With ALT, GGT and triglycerides the liver model reaches 0.846 on these people.
+
+This cycle asks neither about the family nor about diabetes in a pregnancy, and it asks about activity in
+another way. The missing answers count as "no". So the heart and diabetes models give too low values here
+(8.5 % against 9.7 %, and 9.6 % against 15.6 %), and this check says nothing about their calibration. It also
+cannot confirm the gain of the new family questions, only of the pulse and of the diagnosis of diabetes. The kidney
+and liver models do not use these answers: 15.4 % against 15.7 %, and 36.2 % against 34.7 %.
+
+## Skipped answers
+
+Every combination of skipped answers has its own model. The table shows the case in which a person skips
+everything that can be skipped, on the test set.
+
+| Outcome | AUC, all answers | AUC, all skipped | Weighted to the population: observed / predicted, all skipped |
+|---|---|---|---|
+| Cardiovascular disease | 0.846 | 0.845 | 8.8 % / 9.2 % |
+| Diabetes | 0.832 | 0.818 | 15.2 % / 14.9 % |
+| Chronic kidney disease | 0.785 | 0.776 | 14.5 % / 14.9 % |
+| Fatty liver disease | 0.818, with the liver tests 0.837 | 0.806 | 36.9 % / 36.4 % |
 
 ## Conclusions
 
 1. **All four served models reach the project target**: AUC of at least 0.78 with a lower bound above
    0.70, on the test set and on the new people.
-2. **The gain is small and below our own rule.** The rule asks for at least 0.01 in cross-validated
-   AUC before a more complex model replaces a simpler one. The curves gained 0.000, 0.002, 0.007 and
-   0.002. The version was changed all the same, by a decision of the project owner of 25 December
-   2026, because the kidney model reaches the target, the diabetes estimates fit the population
-   better, and the questionnaire stays as it is.
-3. **The test set was seen before.** Its results for version 0.3.0 were known when 0.4.0 was made.
-   The curves were chosen by cross-validation, but the people of 2021 to 2023 are the cleaner check.
+2. **The gain in cross-validation passes our own rule of 0.01 for diabetes (+0.014) and for the liver with the
+   blood tests (+0.021).** For the heart it is +0.008, below the rule. It was taken all the same, because it needs
+   no extra question: the family question had to be split for diabetes, and the diagnosis is asked anyway.
+3. **The test set was seen before**, for versions 0.3.0 and 0.4.0. The changes of 0.5.0 were chosen by
+   cross-validation on the training part only. The people of 2021 to 2023 were also seen for 0.4.0.
 4. **A large part of the heart result comes from age.** Age alone gives 0.792.
 5. **LightGBM is not served.** Its cross-validated gain over the plain logistic regression is 0.000,
-   0.005, 0.007 and 0.002, and it does not differ from the curved model by more than 0.003.
+   0.003, 0.007 and 0.002, and it does not differ from the curved model by more than 0.002.
 
 An earlier LightGBM variant read missing values itself and gained 0.013 for diabetes (test 0.829).
 It was rejected: in a survey a missing value shows that a person skipped the examination, and a
 visitor of the site gives no such signal. This change was made after the test result of that variant
 was known.
+
+## What else was tried for version 0.5.0
+
+Only the cross-validated AUC on the training part was used.
+
+| Idea | Change of the AUC | Decision |
+|---|---|---|
+| Highest weight in life, a new question | diabetes +0.006 | not used: people without a diagnosis are found worse (0.784 instead of 0.786). It recognises those who lost weight after the diagnosis |
+| Medicine against high cholesterol | heart +0.009, diabetes +0.011 | not used: it is prescribed to people who are already ill |
+| Waist | liver +0.006 | not used |
+| Pulse, heart disease, insulin and nightly urination together | kidney +0.010 | not used: several questions for a gain at the limit |
+| Alcohol, sleep, sitting, education, menopause, height, lower pressure, snoring | at most +0.001 | not used |
+| HbA1c and creatinine | heart +0.001 | not used |
+| Training on a kidney disease confirmed by a second sample | 0.863 instead of 0.862 | not used |
+
+**The kidney outcome is noisy.** In 2009 and 2010 a second urine sample was taken. Raised albumin was found
+again in only 42 % of the people. Against the confirmed disease the model has an AUC of 0.862, against a single
+sample 0.812 in the same people. So the percentage on the site is higher than the share with a lasting disease.
+
+**Participants of Asian origin**, the nearest group to Kazakhstan in this survey: the order of the people is right (AUC
+0.83 for diabetes), but the diabetes estimate is too low (9.2 % against 16.3 %). Most of them come from other
+countries, so nothing was shifted for Kazakhstan. This was measured with version 0.4.0.
 
 ## What else was tried for version 0.4.0
 
@@ -96,12 +130,12 @@ Only the cross-validated AUC on the training part was used, before the correctio
 | Idea | Change of the AUC | Decision |
 |---|---|---|
 | Four more years of data, 2007 to 2010 | 0.000 | not used |
-| Diagnosed diabetes in the heart model | +0.004 | not used |
+| Diagnosed diabetes in the heart model | +0.004 | not used then, added in version 0.5.0 |
 | Self-rated health, a new question | heart +0.018, diabetes +0.014 | not used: it recognises people who know their diagnosis. Among people without one, diabetes is found worse (0.762 instead of 0.766) |
 | Chest pain, a new question | heart +0.027 | not used: angina is a part of the outcome |
 | "Have you been told that you have weak kidneys?" | kidney +0.013 | not used: this is the diagnosis itself |
 | Waist, a new question | liver +0.007, others at most +0.001 | not used |
-| ALT, GGT and triglycerides | liver +0.025 | possible later: it needs three more optional values |
+| ALT, GGT and triglycerides | liver +0.025 | added in version 0.5.0 as an optional step |
 | Uric acid, HbA1c and haemoglobin | kidney +0.026 | not used: the same blood test has creatinine, which answers directly |
 
 ## Calibration and subgroups of the served models
@@ -109,7 +143,7 @@ Only the cross-validated AUC on the training part was used, before the correctio
 | Outcome | Slope (ideal 1) | Intercept (ideal 0) | Weighted to the population: observed / predicted | Predicted by the plain model |
 |---|---|---|---|---|
 | Cardiovascular disease | 0.97 | 0.00 | 8.8 % / 9.2 % | 9.4 % |
-| Diabetes | 0.92 | 0.17 | 15.2 % / 14.8 % | 17.6 % |
+| Diabetes | 0.93 | 0.14 | 15.2 % / 14.9 % | 17.5 % |
 | Chronic kidney disease | 0.96 | 0.06 | 14.5 % / 15.0 % | 16.4 % |
 | Fatty liver disease | 0.93 | −0.08 | 36.9 % / 37.3 % | 36.0 % |
 
@@ -118,11 +152,11 @@ weights, so for diabetes it reflects that the survey invites groups with more di
 
 | Subgroup | Cardiovascular: n (events), AUC | Diabetes: n (events), AUC |
 |---|---|---|
-| Women | 3,740 (399), 0.822 | 3,585 (674), 0.809 |
-| Men | 3,585 (431), 0.855 | 3,487 (689), 0.827 |
-| 20 to 39 years | 2,363 (41), 0.820 | 2,182 (92), 0.774 |
-| 40 to 59 years | 2,493 (193), 0.765 | 2,365 (473), 0.776 |
-| 60 and older | 2,469 (596), 0.729 | 2,525 (798), 0.740 |
+| Women | 3,740 (399), 0.833 | 3,585 (674), 0.830 |
+| Men | 3,585 (431), 0.860 | 3,487 (689), 0.836 |
+| 20 to 39 years | 2,363 (41), 0.831 | 2,182 (92), 0.810 |
+| 40 to 59 years | 2,493 (193), 0.779 | 2,365 (473), 0.797 |
+| 60 and older | 2,469 (596), 0.748 | 2,525 (798), 0.756 |
 
 The gap to the overall AUC exceeds 0.05 for people aged 60 and older in both models and for those
 aged 40 to 59 in the cardiovascular one. No sex gap exceeds it.
@@ -136,7 +170,8 @@ aged 40 to 59 in the cardiovascular one. No sex gap exceeds it.
 | 60 and older | 2,337 (825), 0.739 | 791 (325), 0.780 |
 
 **Below 40 years the kidney model is still hardly better than chance** (0.662 among the new people).
-The service says so next to the estimate. The model is also weaker in every single age group,
+The site and the letters show no kidney percentage there. They name the blood and urine
+tests that answer the question. The model is also weaker in every single age group,
 because age carries much of it.
 
 ## How the two new diseases were chosen (23 December 2026)

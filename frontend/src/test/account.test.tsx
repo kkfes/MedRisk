@@ -142,9 +142,9 @@ describe('the account page', () => {
 
     const measures = within(await region('Your measurements'))
     const titles = measures.getAllByRole('heading', { level: 3 }).map((title) => title.textContent)
-    expect(titles).toEqual(['Weight', 'Body mass index', 'HDL cholesterol', 'Fasting glucose'])
+    expect(titles).toEqual(['Weight', 'Body mass index', 'Resting pulse', 'HDL cholesterol', 'Fasting glucose'])
     expect(measures.getByText('Usually from 1.2')).toBeInTheDocument()
-    expect(measures.getByText(/^Not given yet: Systolic blood pressure, Total cholesterol\./)).toBeInTheDocument()
+    expect(measures.getByText(/^Not given yet: Systolic blood pressure, Total cholesterol, ALT, GGT, Triglycerides\./)).toBeInTheDocument()
   })
 
   it('explains itself after the first assessment and before it', async () => {

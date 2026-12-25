@@ -15,7 +15,8 @@ from uuid import uuid4
 ANSWERS = {
     "age": 52, "sex": "female", "height_cm": 165, "weight_kg": 70, "smoking_status": "no",
     "physical_activity_150min": "yes", "diagnosed_hypertension": "no", "diagnosed_diabetes": "no",
-    "family_history": "no",
+    "family_diabetes": "no",
+    "family_heart": "no",
 }  # fmt: skip
 
 
