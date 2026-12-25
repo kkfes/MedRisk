@@ -19,6 +19,7 @@ import {
   toLabState,
   type ComparedSeries,
 } from '../labs/history'
+import { usePerson, type Person } from '../labs/person'
 import { useLabs } from '../labs/store'
 import { formatDay, rangeText, seriesName } from '../labs/text'
 import { usePageTitle } from './usePageTitle'
@@ -28,6 +29,7 @@ export function LabHistoryPage() {
   const api = useApi()
   const navigate = useNavigate()
   const [, setLabs] = useLabs()
+  const person = usePerson()
   const [reports, setReports] = useState<LabReport[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -104,7 +106,7 @@ export function LabHistoryPage() {
       ) : (
         <>
           <LabSigns reports={reports} />
-          <Changes reports={reports} />
+          <Changes reports={reports} person={person} />
           <section className="card section" aria-labelledby="lab-reports-title">
             <h2 id="lab-reports-title">{t('labs.reports_title')}</h2>
             <table className="result-table history-table">
@@ -124,7 +126,7 @@ export function LabHistoryPage() {
                     <td data-label={t('labs.reports_values')}>
                       {report.entries.length + report.others.length}
                     </td>
-                    <td data-label={t('labs.reports_outside')}>{outsideCount(report, reports)}</td>
+                    <td data-label={t('labs.reports_outside')}>{outsideCount(report, reports, person)}</td>
                     <td>
                       {pendingDelete === report.id ? (
                         <div className="history__confirm">
@@ -186,13 +188,13 @@ export function LabHistoryPage() {
 }
 
 /** The number of values outside, with the ranges that the comparison uses. */
-function outsideCount(report: LabReport, reports: LabReport[]): number {
-  return buildSeries(reports)
+function outsideCount(report: LabReport, reports: LabReport[], person: Person): number {
+  return buildSeries(reports, person)
     .flatMap(({ points }) => points)
     .filter(({ reportId, status }) => reportId === report.id && status && status !== 'normal').length
 }
 
-function Changes({ reports }: { reports: LabReport[] }) {
+function Changes({ reports, person }: { reports: LabReport[]; person: Person }) {
   if (reports.length < 2) {
     return (
       <p className="note" role="note">
@@ -201,7 +203,7 @@ function Changes({ reports }: { reports: LabReport[] }) {
       </p>
     )
   }
-  const all = buildSeries(reports)
+  const all = buildSeries(reports, person)
   const compared = comparedSeries(all)
   const returned = compared.filter(({ change }) => change === 'returned')
   const steady = compared.filter(({ change }) => change === 'normal' || change === 'unknown')

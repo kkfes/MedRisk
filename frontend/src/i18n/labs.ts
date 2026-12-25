@@ -82,8 +82,8 @@ export const labs = {
 
   'labs.others_title': 'Other values outside the range',
   'labs.others_text':
-    'MedRisk compares these values with the range printed in your report, but has no explanation ' +
-    'for them. Show them to a doctor.',
+    'MedRisk only compares these values with the normal range and has no explanation for them. ' +
+    'Show them to a doctor.',
   'labs.others_note':
     'Tests without an explanation keep the name from your report. Results in words, such as ' +
     '"not detected", are not shown.',

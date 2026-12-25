@@ -4,6 +4,7 @@ import { labs } from './labs'
 import { signs } from './signs'
 import { variation } from './variation'
 import { screenings } from './screenings'
+import { labsReference } from './labsReference'
 import { whatIf } from './whatIf'
 
 /**
@@ -15,6 +16,7 @@ import { whatIf } from './whatIf'
  */
 export const en = {
   ...labs,
+  ...labsReference,
   ...advice,
   ...install,
   ...signs,
