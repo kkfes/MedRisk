@@ -1,4 +1,5 @@
 import { adviceKk } from './advice.kk'
+import { doctorSheetKk } from './doctorSheet.kk'
 import type { TranslationKey } from './en'
 import { installKk } from './install.kk'
 import { labsKk } from './labs.kk'
@@ -16,6 +17,7 @@ export const kk: Record<TranslationKey, string> = {
   ...adviceKk,
   ...installKk,
   ...whatIfKk,
+  ...doctorSheetKk,
 
   /* ------------------------------------------------------------------ app */
   'app.name': 'MedRisk',

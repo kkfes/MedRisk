@@ -1,4 +1,4 @@
-import { ChartSpline, Info } from 'lucide-react'
+import { ChartSpline, Info, Stethoscope } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Comparison } from '../account/Comparison'
@@ -98,6 +98,15 @@ export function AccountPage() {
       )}
 
       <LabCharts />
+
+      <section className="card section" aria-labelledby="account-doctor-title">
+        <h2 id="account-doctor-title">{t('doctor.title')}</h2>
+        <p>{t('doctor.card_text')}</p>
+        <Link className="btn btn--secondary" to="/doctor">
+          <Stethoscope aria-hidden="true" />
+          {t('doctor.open')}
+        </Link>
+      </section>
 
       <PrefillCard />
 

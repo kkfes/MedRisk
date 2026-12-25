@@ -1,4 +1,4 @@
-import { FlaskConical, Info } from 'lucide-react'
+import { FlaskConical, Info, Stethoscope } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
@@ -173,6 +173,10 @@ export function LabHistoryPage() {
             <p className="actions labs-history__add">
               <Link className="btn" to="/labs">
                 {t('labs.history_add')}
+              </Link>
+              <Link className="btn btn--secondary" to="/doctor">
+                <Stethoscope aria-hidden="true" />
+                {t('doctor.open')}
               </Link>
             </p>
           </section>
