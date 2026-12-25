@@ -150,7 +150,7 @@ class LabReport(Base):
     sex: Mapped[str | None] = mapped_column(String(6))
     entries: Mapped[list] = mapped_column(JSON)
     others: Mapped[list] = mapped_column(JSON)
-    # Fasting, an illness and medicines at the test; NULL when nothing was answered.
+    # Fasting, an illness, medicines and a pregnancy at the test; NULL when nothing was answered.
     conditions: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
 
 

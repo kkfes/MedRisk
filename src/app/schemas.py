@@ -230,6 +230,9 @@ class LabConditions(BaseModel):
         default=None, description="An infection at the test or in the two weeks before it."
     )
     medicines: list[LabMedicine] = Field(default=[], max_length=7)
+    pregnancy: Literal["no", "first", "second", "third"] | None = Field(
+        default=None, description="The trimester on the day of the sample (FR-29)."
+    )
 
 
 class LabReportInput(BaseModel):

@@ -218,6 +218,8 @@ export interface LabConditions {
   medicines: Array<
     'steroids' | 'diuretics' | 'ace_arb' | 'statins' | 'glucose_lowering' | 'iron' | 'biotin'
   >;
+  /** The trimester on the day of the sample (FR-29). Missing in older reports. */
+  pregnancy?: 'no' | 'first' | 'second' | 'third' | null;
 }
 
 /** The values of one laboratory report that the user saves (FR-14). */

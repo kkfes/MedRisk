@@ -1,5 +1,6 @@
 import { advice } from './advice'
 import { conditions } from './conditions'
+import { known } from './known'
 import { doctorSheet } from './doctorSheet'
 import { install } from './install'
 import { labs } from './labs'
@@ -21,6 +22,7 @@ export const en = {
   ...labs,
   ...labsReference,
   ...conditions,
+  ...known,
   ...advice,
   ...install,
   ...signs,

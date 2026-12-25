@@ -1,6 +1,6 @@
 import type { LabReport, Sex } from '../api/types'
 import { ageOn } from '../questionnaire/prefill'
-import { buildSeries, exactPoints, hasMixedSex, toLabState } from './history'
+import { buildSeries, exactPoints, hasMixedSex, isPregnant, toLabState } from './history'
 import { factorOf, GLUCOSE_AFTER_FOOD, interpret, parseValue } from './interpret'
 import { labTest, type LabTestId } from './tests'
 
@@ -170,7 +170,8 @@ export function findSigns(reports: LabReport[], birthDate: string | null): LabSi
   // Values of two people must not be read as a change of one.
   if (hasMixedSex(reports)) return { signs: [], compared: [], missing: null }
 
-  const ordered = [...reports].sort(
+  // Every rule is meant for people who are not pregnant (FR-29).
+  const ordered = reports.filter((report) => !isPregnant(report)).sort(
     (a, b) => a.taken_on.localeCompare(b.taken_on) || a.created_at.localeCompare(b.created_at),
   )
   const sex = ordered.find((report) => report.sex)?.sex ?? null

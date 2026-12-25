@@ -439,6 +439,81 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://medlineplus.gov/ency/article/003488.htm',
   },
+  kz_pregnancy_diabetes: {
+    label: 'source.kz_pregnancy_diabetes',
+    language: 'ru',
+    url: 'https://diseases.medelement.com/disease/%D1%81%D0%B0%D1%85%D0%B0%D1%80%D0%BD%D1%8B%D0%B9-%D0%B4%D0%B8%D0%B0%D0%B1%D0%B5%D1%82-%D0%BF%D1%80%D0%B8-%D0%B1%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8-%D0%B2-%D1%80%D0%BE%D0%B4%D0%B0%D1%85-%D0%B8-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D1%80%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%BC-%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%B5-%D0%BA%D0%BF-%D1%80%D0%BA-2024/18226',
+  },
+  ada_pregnancy: {
+    label: 'source.ada_pregnancy',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690181',
+  },
+  ada_goals: {
+    label: 'source.ada_goals',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178',
+  },
+  esc_lipids: {
+    label: 'source.esc_lipids',
+    language: 'en',
+    url: 'https://www.escardio.org/communities/councils/cardiology-practice/education/cardiopractice/lipidology-update-targets-and-timing-of-well-established-therapies/',
+  },
+  pregnancy_creatinine: {
+    label: 'source.pregnancy_creatinine',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6409397',
+  },
+  pregnancy_liver: {
+    label: 'source.pregnancy_liver',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8928321',
+  },
+  pregnancy_white_cells: {
+    label: 'source.pregnancy_white_cells',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8626574',
+  },
+  pregnancy_platelets: {
+    label: 'source.pregnancy_platelets',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4950432',
+  },
+  pregnancy_thyroid: {
+    label: 'source.pregnancy_thyroid',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7947825',
+  },
+  pregnancy_iron: {
+    label: 'source.pregnancy_iron',
+    language: 'en',
+    url: 'https://www.rightdecisions.scot.nhs.uk/maternity-gynaecology-guidelines/maternity/antenatal-general/prevention-and-management-of-iron-deficiency-anaemia-in-pregnancy-and-the-puerperium-1195/',
+  },
+  pregnancy_changes: {
+    label: 'source.pregnancy_changes',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6295771/',
+  },
+  pregnancy_lipids: {
+    label: 'source.pregnancy_lipids',
+    language: 'en',
+    url: 'https://heartuk.org.uk/cholesterol/pregnancy-and-blood-fats',
+  },
+  nhs_preeclampsia: {
+    label: 'source.nhs_preeclampsia',
+    language: 'en',
+    url: 'https://www.nhs.uk/conditions/pre-eclampsia/symptoms',
+  },
+  mhra_pressure_pregnancy: {
+    label: 'source.mhra_pressure_pregnancy',
+    language: 'en',
+    url: 'https://www.gov.uk/drug-safety-update/ace-inhibitors-and-angiotensin-ii-receptor-antagonists-not-for-use-in-pregnancy',
+  },
+  nhs_statins_pregnancy: {
+    label: 'source.nhs_statins_pregnancy',
+    language: 'en',
+    url: 'https://www.nhs.uk/medicines/pravastatin/pregnancy-breastfeeding-and-fertility-while-taking-pravastatin',
+  },
 } satisfies Record<string, Source>
 
 export type SourceId = keyof typeof SOURCE_LIST

@@ -4,6 +4,7 @@ import { unitText } from '../i18n/serverText'
 import { buildSeries, compareLast, type LabChange, type LabPoint, type LabSeries } from '../labs/history'
 import { interpret } from '../labs/interpret'
 import { UNKNOWN_PERSON, type Person } from '../labs/person'
+import { trimesterOf } from '../labs/pregnancy'
 import { formatDay, rangeText, seriesName } from '../labs/text'
 import type { LabTestId } from '../labs/tests'
 import { RISK_CATEGORY_LABELS, RISK_TARGETS, formatProbability } from '../risk/format'
@@ -81,15 +82,15 @@ function cell(point: LabPoint, unit: string): LabCell {
   return { text: text.trim(), date: formatDay(point.takenOn) }
 }
 
-/** `fasting`: the answer of the newest report, glucose after a meal has a higher limit. */
-function labRow(series: LabSeries, fasting: LabConditions['fasting']): LabRow {
+/** `conditions` of the newest report: a meal and a pregnancy change the limits. */
+function labRow(series: LabSeries, conditions: LabConditions | null): LabRow {
   const [last, before] = [...series.points].reverse()
   const exact = (point: LabPoint | undefined): point is LabPoint & { value: number } =>
     point !== undefined && point.value !== null
   const change = exact(before) && exact(last) ? compareLast([before, last]) : 'unknown'
   const outside = last.status === 'low' || last.status === 'high'
   const { urgent, diabetesRange } = series.testId
-    ? interpret({ testId: series.testId, ...last.printed }, '', null, fasting)
+    ? interpret({ testId: series.testId, ...last.printed }, '', null, conditions?.fasting, conditions?.pregnancy)
     : { urgent: false, diabetesRange: false }
   return {
     key: series.key,
@@ -117,10 +118,10 @@ const rank = ({ urgent, outside, change }: LabRow) =>
 
 function labParts(reports: LabReport[], person: Person) {
   const series = buildSeries(reports, person)
-  const fasting = new Map(reports.map(({ id, conditions }) => [id, conditions?.fasting ?? null]))
+  const conditions = new Map(reports.map((report) => [report.id, report.conditions ?? null]))
   const all = series.map((item) => ({
     item,
-    row: labRow(item, fasting.get(item.points[item.points.length - 1].reportId) ?? null),
+    row: labRow(item, conditions.get(item.points[item.points.length - 1].reportId) ?? null),
   }))
   const important = all
     .map(({ row }) => row)
@@ -218,6 +219,11 @@ export function buildSheet(
 ): DoctorSheet {
   const { important, known, ...labs } = labParts(reports, owner)
   const input = result?.input
+  const newest = [...reports].sort((a, b) => a.taken_on.localeCompare(b.taken_on)).pop()
+  const trimester = trimesterOf(newest?.conditions?.pregnancy)
+  const { factors, answers } = result
+    ? answerParts(result, history, known)
+    : { factors: [], answers: [] }
   const today = (result?.recommendations ?? []).filter(({ group }) => group === 'today')
   return {
     ...labs,
@@ -231,7 +237,17 @@ export function buildSheet(
         ].join(', ')
       : '',
     assessedOn: result ? formatDate(result.created_at) : null,
-    ...(result ? answerParts(result, history, known) : { factors: [], answers: [] }),
+    factors:
+      newest && trimester
+        ? [
+            t('pregnancy.sheet', {
+              trimester: t(`pregnancy.${trimester}`),
+              date: formatDay(newest.taken_on),
+            }),
+            ...factors,
+          ]
+        : factors,
+    answers,
     estimates: RISK_TARGETS.flatMap((target) => {
       const risk = result?.risks.find((entry) => entry.target === target)
       return risk
