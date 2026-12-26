@@ -1,3 +1,4 @@
+import { score2Ru } from './score2.ru'
 import { adviceRu } from './advice.ru'
 import { briefRu } from './brief.ru'
 import { complaintsRu } from './complaints.ru'
@@ -30,6 +31,7 @@ export const ru: Record<TranslationKey, string> = {
   ...linksRu,
   ...signsRu,
   ...whatIfRu,
+  ...score2Ru,
   ...urgentRu,
   ...variationRu,
   ...screeningsRu,

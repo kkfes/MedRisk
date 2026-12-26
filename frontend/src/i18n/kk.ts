@@ -1,3 +1,4 @@
+import { score2Kk } from './score2.kk'
 import { adviceKk } from './advice.kk'
 import { briefKk } from './brief.kk'
 import { complaintsKk } from './complaints.kk'
@@ -37,6 +38,7 @@ export const kk: Record<TranslationKey, string> = {
   ...linksKk,
   ...signsKk,
   ...whatIfKk,
+  ...score2Kk,
   ...urgentKk,
   ...variationKk,
   ...screeningsKk,

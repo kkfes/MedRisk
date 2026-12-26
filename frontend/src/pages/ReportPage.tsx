@@ -8,7 +8,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useApi } from '../api/ApiContext'
 import type { AssessmentResult, RiskEstimate } from '../api/types'
@@ -24,6 +24,7 @@ import { LabEvidence } from '../components/LabEvidence'
 import { QUESTION_ICONS, TARGET_ICONS, factorIcon } from '../components/icons'
 import { ReportSummary } from '../components/ReportSummary'
 import { RiskBadge, RiskRing } from '../components/RiskLevel'
+import { TenYearRisk } from '../components/TenYearRisk'
 import { WhatIf } from '../components/WhatIf'
 import { useInView } from '../components/useInView'
 import { t } from '../i18n'
@@ -131,7 +132,10 @@ export function ReportPage() {
         <p>{t('report.overview_note')}</p>
         <div className="risk-grid">
           {result.risks.map((risk) => (
-            <RiskBlock key={risk.target} risk={risk} result={result} />
+            <Fragment key={risk.target}>
+              <RiskBlock risk={risk} result={result} />
+              {risk.target === 'cvd' ? <TenYearRisk input={result.input} /> : null}
+            </Fragment>
           ))}
           {isWithheld('ckd', result.input) ? <KidneysWithoutEstimate result={result} /> : null}
         </div>

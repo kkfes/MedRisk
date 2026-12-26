@@ -369,6 +369,13 @@ half of the values, mostly because of table lines and coloured cells.
   plain-language summary of the API. HbA1c, glucose and creatinine from the lab page stand above it
   (`src/components/LabEvidence.tsx`), because a measured value says more than the estimate. Below 40 years the
   kidneys get no percentage (`isWithheld` in `src/risk/format.ts`, the same rule as in the service);
+- the **risk within ten years** (FR-32, `src/components/TenYearRisk.tsx`) after the card of the heart: the
+  European scale SCORE2 for countries of high risk, calculated in the browser from the answers
+  (`src/risk/score2.ts`). A number is shown for ages 40 to 69 without diabetes and with systolic pressure,
+  total cholesterol and HDL; otherwise the block says what is missing. SCORE2-OP for 70 and more is left
+  out: we could not reproduce the example for smokers in its paper. The questionnaire does not ask about
+  an earlier heart attack or stroke, so the block says whom the number does not fit. The letters and
+  the sheet for the doctor do not contain it;
 - the **warnings** of the API, the answers the model did not use and the skipped
   measurements it replaced with a typical value;
 - the **factor list**, one per risk when the API names the risk of a factor: every factor with its direction (a word and a symbol, never
