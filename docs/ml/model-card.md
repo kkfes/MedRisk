@@ -18,7 +18,9 @@ treatment, triage or any medical decision.
 ## What the number means
 
 The share of survey participants with similar answers who **already had** the disease. It is **not**
-the probability of falling ill in the future: the data support no time horizon.
+the probability of falling ill in the future: the data support no time horizon. The report shows the risk
+of a heart attack and a stroke within ten years separately, by the published scale SCORE2 and not by
+these models (FR-32).
 
 The categories are quarters of the survey participants (low, moderate, high, very high). They are not
 clinical thresholds.

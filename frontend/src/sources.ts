@@ -459,6 +459,21 @@ const SOURCE_LIST = {
     language: 'en',
     url: 'https://www.escardio.org/communities/councils/cardiology-practice/education/cardiopractice/lipidology-update-targets-and-timing-of-well-established-therapies/',
   },
+  esc_risk_categories: {
+    label: 'source.esc_risk_categories',
+    language: 'en',
+    url: 'https://iris.unisr.it/retrieve/b37cfbbe-c0b1-472e-a388-b0a611a8decc/ehaf190.pdf',
+  },
+  score2: {
+    label: 'source.score2',
+    language: 'en',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8248998',
+  },
+  heartscore: {
+    label: 'source.heartscore',
+    language: 'en',
+    url: 'https://www.heartscore.org/en_GB/faq',
+  },
   hee_inherited_cholesterol: {
     label: 'source.hee_inherited_cholesterol',
     language: 'en',
@@ -872,3 +887,6 @@ export const ADVICE_SOURCES: Record<RecommendationId, SourceId[]> = {
 }
 
 export const EMERGENCY_SOURCES: SourceId[] = ['aha_pressure']
+
+/** The sources of the block on the risk within ten years (FR-32). */
+export const SCORE2_SOURCES: SourceId[] = ['kz_lipids', 'esc_risk_categories', 'score2', 'heartscore']

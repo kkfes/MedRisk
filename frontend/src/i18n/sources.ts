@@ -62,6 +62,11 @@ export const sources = {
   'source.kz_pregnancy_diabetes': 'Kazakhstan clinical protocol: diabetes in pregnancy, 2024',
   'source.ada_pregnancy': 'American Diabetes Association: pregnancy, 2026',
   'source.ada_goals': 'American Diabetes Association: goals for blood sugar, 2026',
+  'source.esc_risk_categories':
+    'European guideline on lipid disorders, update of 2025',
+  'source.score2': 'SCORE2: the paper with the scale, 2021',
+  'source.heartscore':
+    'HeartScore, European Society of Cardiology: questions and answers',
   'source.esc_lipids': 'European Society of Cardiology: goals for LDL',
   'source.hee_inherited_cholesterol': 'NHS England, Genomics Education: inherited high cholesterol',
   'source.pregnancy_creatinine': 'Kidney International Reports: creatinine in pregnancy, 2019',

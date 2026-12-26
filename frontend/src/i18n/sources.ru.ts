@@ -63,6 +63,11 @@ export const sourcesRu: Record<keyof typeof sources, string> = {
   'source.kz_pregnancy_diabetes': 'Клинический протокол РК: диабет при беременности, 2024',
   'source.ada_pregnancy': 'Американская диабетическая ассоциация: беременность, 2026',
   'source.ada_goals': 'Американская диабетическая ассоциация: цели по сахару, 2026',
+  'source.esc_risk_categories':
+    'Европейские рекомендации по нарушениям липидного обмена, обновление 2025 года',
+  'source.score2': 'SCORE2: статья со шкалой, 2021',
+  'source.heartscore':
+    'HeartScore, Европейское общество кардиологов: вопросы и ответы',
   'source.esc_lipids': 'Европейское общество кардиологов: цели по ЛПНП',
   'source.hee_inherited_cholesterol': 'NHS England, Великобритания: наследственный высокий холестерин',
   'source.pregnancy_creatinine': 'Kidney International Reports: креатинин при беременности, 2019',

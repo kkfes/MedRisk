@@ -1,3 +1,4 @@
+import { score2En } from './score2'
 import { advice } from './advice'
 import { briefEn } from './brief'
 import { complaints } from './complaints'
@@ -36,6 +37,7 @@ export const en = {
   ...links,
   ...signs,
   ...whatIf,
+  ...score2En,
   ...urgent,
   ...variation,
   ...screenings,
